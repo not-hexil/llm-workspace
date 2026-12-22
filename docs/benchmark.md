@@ -565,6 +565,21 @@ Same Pi harness, prompts, thinking level and sampling (temperature 1.0) for all 
 - **vx memory:** with sampling on, the automatic settings ran out of VRAM on the first request, and every later request failed too. The gate ran with `VX_S3="reserve_extra_mb=1200;grow=512"` and had no server errors.
 - **Regraded:** `co-k02` for vx was first marked failed because the banned-word check matched `syscall` in a `/* */` comment. The check now strips all comments (same fix for `co-c04`). After it, all three answers pass; the table uses the corrected result, and `raw.jsonl` keeps the original.
 
+### VoltaXceed with expert skipping off (2026-12-23)
+
+`VX_S3="reserve_extra_mb=1200;grow=512;tail_skip=-1;tail_depth=-1"`, otherwise default mode + MTP with `--no-relax`. Decode tok/s, first pass per prompt, greedy.
+
+| Expert skipping | code | code | json | json | prose | prose | code 16K | edit | edit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| on (default) | 231.5 | 262.3 | 242.0 | 275.3 | 176.6 | 186.4 | 208.3 | 262.0 | 262.2 |
+| off | 197.9 | 233.1 | 209.0 | 233.2 | 163.7 | 170.3 | 161.7 | 213.9 | 214.2 |
+| change | -15% | -11% | -14% | -15% | -7% | -9% | -22% | -18% | -18% |
+
+- **Still 2.3-3.3x the live llama.cpp entry.**
+- **Closer to the strict mode:** with skipping off, 7/9 outputs equal `--mode reproducible` without speculation, which runs at 34-50 tok/s. Both passes also gave identical text on 9/9 prompts (4/9 with skipping on). Skipping was the main source of variation; the other lossy kernels still on (`hc3_expert`, `moe_cpu_act`, FP16 KV) rarely change a greedy token on these prompts.
+- **Quality screen (20 tasks, one pass):** extraction F1 0.964, planner 5/8, 13.5K tokens. Within the range of the three passes with skipping on (0.961-0.975, 5-6/8). `ex-08` scores 0.774 here too, so skipping is not what costs those points.
+- **The PLE table must be in RAM.** It is an 11.5 GB file (GGUF shard 2) read per token through the page cache. After the llama.cpp gate it was mostly evicted: decode fell to 50-113 tok/s and a 13.7K-token prompt took 78 s. Reading the file again was not enough, because shard 1 kept about 14 GB of page cache that is useless after loading. `b3.sh` and `gateserve.sh` now drop shard 1 from the cache, read shard 2, and abort if it is not resident. The VoltaXceed gate run above did not check this, so its times may be too high.
+
 ### B0: VoltaXceed host-only build (2026-12-22)
 
 Built from commit 368e8b3 with `-DVX_CUDA=OFF`, GCC 16, inside bwrap (no network, source read-only, only `build-host/` writable). `ctest`: 11/11 passed. `vx plan` on our UD-Q4_K_XL for one 16 GB card, 48 GB RAM and 128K context accepts the model:
@@ -575,6 +590,7 @@ Built from commit 368e8b3 with `-DVX_CUDA=OFF`, GCC 16, inside bwrap (no network
 
 ## Changelog
 
+- 2026-12-23: VoltaXceed with expert skipping off: 7-22 % slower, 2.3-3.3x live, output matches its strict mode on 7/9 prompts. Found the PLE page-cache slowdown.
 - 2026-12-23: Three-way quality gate (section 8): no-MTP 29/34, llama.cpp MTP 29/34, VoltaXceed 30/34. Added the `coder-mini` suite (12 short self-scoring tasks, not run yet). Fixed comment handling in the `co-k02` and `co-c04` checks.
 - 2026-12-22: Qwen4 speed B1, B2, B3 (VoltaXceed default + MTP: 2.2-3.7x live, lossless parity confirmed in reproducible mode only) and a 20-task quality screen, section 8.
 - 2026-12-22: Qwen4 speed A1 (MTP draft length sweep and the lossless finding), A2 (DFlash2 drafter: no gain over MTP), A3/A4 (ngram-mod: 2.4–2.7× on edits; VRAM tuning: no gain) and B0 (VoltaXceed host build, 11/11 tests, planner accepts our GGUF), section 8.

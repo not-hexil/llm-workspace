@@ -12,6 +12,13 @@ SP=$!
 until curl -sf http://127.0.0.1:8092/health >/dev/null 2>&1; do kill -0 $SP 2>/dev/null || { tail -5 "$R/gate-serve.log" | cut -c1-300; exit 1; }; sleep 1; done
 grep -q "link H2D [45][0-9]\." "$R/gate-serve.log" || { echo "ABORT: slow link"; kill $SP; exit 2; }
 socat UNIX-LISTEN:"$R/vx.sock",fork,mode=600 TCP:127.0.0.1:8092 & 
+# WARM: the PLE table (shard 2) is read per token through the page cache; loading the experts can evict it.
+P="$1"; P="${P/-00001-of-/-00002-of-}"; PF=$(readlink -f "$P"); M1=$(readlink -f "$1")
+dd if="$M1" iflag=nocache count=0 status=none   # the experts are in pinned RAM now: release shard 1's page cache
+cat "$PF" | tail -c 1 > /dev/null; free -m | sed -n 2p
+echo "shard 1 in page cache: $(fincore -b -n -o RES "$M1")"
+echo "PLE shard in page cache: $(fincore -b -n -o RES "$PF") of $(stat -c %s "$PF") bytes"
+[ "$(fincore -b -n -o RES "$PF")" -gt 11000000000 ] || { echo "ABORT: PLE table is not in RAM"; kill $SP; wait $SP 2>/dev/null; exit 3; }
 touch "$R/ready"; echo ready
 while [ ! -e "$R/stop" ] && kill -0 $SP 2>/dev/null; do sleep 1; done
 curl -s http://127.0.0.1:8092/metrics > "$R/gate-metrics.txt"; kill $SP; wait $SP 2>/dev/null; rm -f "$R/stop" "$R/vx.sock" "$R/ready"

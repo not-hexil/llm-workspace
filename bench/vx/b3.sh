@@ -17,7 +17,15 @@ done
 echo "== $TAG ready after ${i}s"
 grep -iE "^  (link|GPU 0|engine|lossy on|MTP|expected)|drafter|dflash2|experts: VRAM" "$R/b3-$TAG.log" | cut -c1-330 | head -20
 grep -q "link H2D [45][0-9]\." "$R/b3-$TAG.log" || { echo "ABORT: slow link at load, result not comparable"; kill $SP; wait $SP 2>/dev/null; exit 2; }
+# WARM: the PLE table (shard 2) is read per token through the page cache; loading the experts can evict it.
+P="$G"; P="${P/-00001-of-/-00002-of-}"; PF=$(readlink -f "$P"); M1=$(readlink -f "$G")
+dd if="$M1" iflag=nocache count=0 status=none   # the experts are in pinned RAM now: release shard 1's page cache
+cat "$PF" | tail -c 1 > /dev/null; free -m | sed -n 2p
+echo "shard 1 in page cache: $(fincore -b -n -o RES "$M1")"
+echo "PLE shard in page cache: $(fincore -b -n -o RES "$PF") of $(stat -c %s "$PF") bytes"
+[ "$(fincore -b -n -o RES "$PF")" -gt 11000000000 ] || { echo "ABORT: PLE table is not in RAM"; kill $SP; wait $SP 2>/dev/null; exit 3; }
 python3 "$R/${CLIENT:-b3client.py}" "$R/${PROMPTS:-prompts.json}" "$R/b3-$TAG.json"; rc=$?
 nvidia-smi --query-gpu=memory.used,pcie.link.gen.current --format=csv,noheader
+echo "PLE shard in page cache at end: $(fincore -b -n -o RES "$PF")"
 kill $SP; wait $SP 2>/dev/null
 exit $rc
