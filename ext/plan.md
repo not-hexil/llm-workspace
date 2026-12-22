@@ -149,7 +149,9 @@ B4 kernel list, in order of expected gain:
 - llama.cpp MTP is dropped as a candidate for the live entry: no gain on thinking-heavy work. `ngram-mod` alone stays a candidate.
 - VoltaXceed default + MTP passes the gate within noise. Open: longer coder answers, and out-of-memory with automatic settings.
 - Expert skipping off costs 7-22 % speed and matches the strict mode on 7/9 prompts. Use it as the base for tuning.
-- Roadmap: (1) B5 tuning: keep the PLE table in RAM, VRAM margins, CPU workers, AVX-512, draft length; (2) `coder-mini` on tuned VoltaXceed, current VoltaXceed and plain llama.cpp; (3) profile, and do B4 only if the kernels are the bottleneck; (4) full `coder` suite once on the winner, then decide on going live.
+- B5 done: use `--ctx 65536` with skipping off (mean 222 tok/s, 3.1x live). Open: locking the PLE table in RAM needs a higher locked-memory limit.
+- Going live, if approved: llama-swap starts VoltaXceed through a launcher and its own sandboxed systemd service; llama.cpp stays for the other models.
+- Roadmap: (1) B5 tuning, done; (2) `coder-mini` on tuned VoltaXceed, current VoltaXceed and plain llama.cpp; (3) profile, and do B4 only if the kernels are the bottleneck; (4) full `coder` suite once on the winner, then decide on going live.
 
 ## 8. Order of work
 1. After the coder run: A1, then A2 (needs the RadixArk drafter download, about 0.8 GB), then A3 and A4.

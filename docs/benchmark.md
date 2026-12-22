@@ -580,6 +580,26 @@ Same Pi harness, prompts, thinking level and sampling (temperature 1.0) for all 
 - **Quality screen (20 tasks, one pass):** extraction F1 0.964, planner 5/8, 13.5K tokens. Within the range of the three passes with skipping on (0.961-0.975, 5-6/8). `ex-08` scores 0.774 here too, so skipping is not what costs those points.
 - **The PLE table must be in RAM.** It is an 11.5 GB file (GGUF shard 2) read per token through the page cache. After the llama.cpp gate it was mostly evicted: decode fell to 50-113 tok/s and a 13.7K-token prompt took 78 s. Reading the file again was not enough, because shard 1 kept about 14 GB of page cache that is useless after loading. `b3.sh` and `gateserve.sh` now drop shard 1 from the cache, read shard 2, and abort if it is not resident. The VoltaXceed gate run above did not check this, so its times may be too high.
 
+### B5: VoltaXceed settings for this card (2026-12-23)
+
+Base: default mode + MTP, `--no-relax`, expert skipping off, `reserve_extra_mb=1200;grow=512`, 128K context. One change per run; harmonic mean of the first-pass decode tok/s over the 9 prompts.
+
+| Setting | Mean tok/s | Expert misses per window | Verdict |
+| --- | --- | --- | --- |
+| base, first / last run | 196.7 / 199.7 | 105 / 104 | run-to-run spread about 1.5% |
+| **`--ctx 65536`** | **222.1** | **62** | keep; same text as base on 9/9 prompts |
+| `--prefill-ws-mb 1600` | 189.6 | 122 | slower |
+| `ws_lend=1` | 199.3 | 105 | no slots were lent |
+| `cpus=1-6` + `VX_CPU_ISA=avx512vnni` | 196.8 | 104 | not a valid test: the log still shows AVX2 and 2 workers |
+| `--draft 4` | 194.7 | 79 | faster on prose and code 16K, slower on edits |
+| 64K, `reserve_extra_mb=1200;grow=256` | 221.7 | 56 | no gain, less free VRAM |
+| 64K, `reserve_extra_mb=600;grow=256` | 223.1 | 56 | within noise, less free VRAM |
+
+- **Tuned setup:** `--ctx 65536` with `VX_S3="reserve_extra_mb=1200;grow=512;tail_skip=-1;tail_depth=-1"`. About 3.1x the live llama.cpp entry (which runs at 128K), and 3% below the 128K run with expert skipping on (mean 229).
+- **Stress test:** two prompts of 53-55K tokens, one of 19K, temperature 1.0 and a dropped connection, on the same server after the speed run. All three 64K margin settings passed with no out-of-memory error. Lowest free VRAM: 228 MiB with `grow=512`, 128 MiB with `grow=256`. This is one short pass per setting, not a long soak, and other programs using the GPU reduce the margin.
+- The CPU lane did no expert work in any run (`cpu items 0.0`).
+- The PLE table cannot be locked in RAM yet: the locked-memory limit is 8 MB.
+
 ### B0: VoltaXceed host-only build (2026-12-22)
 
 Built from commit 368e8b3 with `-DVX_CUDA=OFF`, GCC 16, inside bwrap (no network, source read-only, only `build-host/` writable). `ctest`: 11/11 passed. `vx plan` on our UD-Q4_K_XL for one 16 GB card, 48 GB RAM and 128K context accepts the model:
@@ -590,6 +610,7 @@ Built from commit 368e8b3 with `-DVX_CUDA=OFF`, GCC 16, inside bwrap (no network
 
 ## Changelog
 
+- 2026-12-23: B5 tuning: 64K context gives 11-13 % over 128K; other settings gave nothing. Memory stress test passed.
 - 2026-12-23: VoltaXceed with expert skipping off: 7-22 % slower, 2.3-3.3x live, output matches its strict mode on 7/9 prompts. Found the PLE page-cache slowdown.
 - 2026-12-23: Three-way quality gate (section 8): no-MTP 29/34, llama.cpp MTP 29/34, VoltaXceed 30/34. Added the `coder-mini` suite (12 short self-scoring tasks, not run yet). Fixed comment handling in the `co-k02` and `co-c04` checks.
 - 2026-12-22: Qwen4 speed B1, B2, B3 (VoltaXceed default + MTP: 2.2-3.7x live, lossless parity confirmed in reproducible mode only) and a 20-task quality screen, section 8.
