@@ -1,0 +1,179 @@
+# coder-mini: 12 short single-file tasks, one coding skill each, for comparing engines and settings quickly.
+# Graded only by hidden tests (no judge, no rubric), so a run scores itself. Every task runs 3 times.
+# Run:    uv run bench.py run coder-mini --harness direct --models <id> --deadline 300
+# Verify: uv run python keys/verify_coder.py --cat coder-mini      (stub must fail, reference must pass)
+tasks:
+  - id: cm-01-ttl-cache
+    lang: python
+    skill: "data structures from a spec"
+    files: [fixtures/coder-mini/ttl-cache/ttl_cache.py]
+    prompt: |
+      Implement `TTLCache` in ttl_cache.py. The contract is in the module docstring.
+    check:
+      fixture: fixtures/coder-mini/ttl-cache
+      file: ttl_cache.py
+      hidden: [hidden.py]
+      cmd: "python3 hidden.py 2>&1"
+      timeout: 180
+
+  - id: cm-02-strbuf-debug
+    lang: c
+    skill: "debugging: find and fix memory bugs"
+    files: [fixtures/coder-mini/strbuf/strbuf.h, fixtures/coder-mini/strbuf/strbuf.c]
+    prompt: |
+      strbuf.c crashes and corrupts memory in production. It has several bugs. Find and fix all of them so that it
+      fulfils the contract in strbuf.h, which is fixed.
+    check:
+      fixture: fixtures/coder-mini/strbuf
+      file: strbuf.c
+      hidden: [hidden.c]
+      cmd: "gcc -std=c17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all hidden.c strbuf.c -o t && timeout 60 ./t 2>&1"
+      timeout: 180
+
+  - id: cm-03-map-limit
+    lang: js
+    skill: "async JavaScript, cancellation"
+    files: [fixtures/coder-mini/map-limit/map_limit.mjs]
+    prompt: |
+      Implement `mapLimit` in map_limit.mjs (Node 26, no packages). The contract is in the doc comment.
+    check:
+      fixture: fixtures/coder-mini/map-limit
+      file: map_limit.mjs
+      hidden: [hidden.mjs]
+      cmd: "timeout 60 node hidden.mjs 2>&1"
+      timeout: 180
+
+  - id: cm-04-bounded-chan
+    lang: rust
+    skill: "threads, blocking, shutdown"
+    files: [fixtures/coder-mini/bounded-chan/src/lib.rs]
+    prompt: |
+      Implement the channel in src/lib.rs (crate `bounded_chan`). The contract is in the module doc comment.
+      Keep the public API exactly as declared; you may change private internals.
+    check:
+      fixture: fixtures/coder-mini/bounded-chan
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: "cargo test --offline -q 2>&1"
+      timeout: 180
+
+  - id: cm-05-small-vec
+    lang: cpp
+    skill: "C++ object lifetime, templates"
+    files: [fixtures/coder-mini/small-vec/small_vec.hpp]
+    prompt: |
+      Implement `SmallVec` in small_vec.hpp (C++20, standard library only). The contract is in the header comment.
+    check:
+      fixture: fixtures/coder-mini/small-vec
+      file: small_vec.hpp
+      hidden: [hidden.cpp]
+      cmd: "g++ -std=c++20 -O1 -g -Wall -fsanitize=address,undefined -fno-sanitize-recover=all hidden.cpp -o t && timeout 60 ./t 2>&1"
+      timeout: 180
+
+  - id: cm-06-sql-report
+    lang: sql
+    skill: "SQL: windows, ties, join fan-out"
+    files: [fixtures/coder-mini/sql-report/schema.sql]
+    prompt: |
+      Write one SQLite query for the schema in schema.sql: for every month of 2026 that has at least one completed
+      order, the top customers by revenue.
+      - Only orders with status 'completed' count. An order's revenue is the sum of qty * unit_cents over its items;
+        a completed order without items still counts, with revenue 0.
+      - "Top" means customers with completed orders in that month and fewer than 2 customers with strictly higher
+        revenue in it. So ties can give more than 2 rows.
+      - Columns: month ('2026-01'), name, revenue_cents, order_count (completed orders of that customer in the month),
+        share_pct (share of the month's total revenue over all customers, in percent, rounded to 1 decimal; NULL if
+        that total is 0).
+      - Order by month, then revenue_cents descending, then name.
+      Return the complete query as the file query.sql in one fenced code block, with nothing else in the block.
+    check:
+      fixture: fixtures/coder-mini/sql-report
+      file: query.sql
+      hidden: [hidden.py]
+      cmd: "python3 hidden.py 2>&1"
+      timeout: 180
+
+  - id: cm-07-prune-backups
+    lang: bash
+    skill: "shell scripting, hostile file names"
+    files: [fixtures/coder-mini/prune-backups/prune.sh]
+    prompt: |
+      Implement prune.sh (bash 5, GNU coreutils and findutils). The contract is in the header comment.
+    check:
+      fixture: fixtures/coder-mini/prune-backups
+      file: prune.sh
+      hidden: [hidden.py]
+      cmd: "python3 hidden.py 2>&1"
+      timeout: 180
+
+  - id: cm-08-run-group
+    lang: go
+    skill: "Go concurrency, context, panics"
+    files: [fixtures/coder-mini/run-group/group.go]
+    prompt: |
+      Implement `RunAll` in group.go (package `rungroup`, Go 1.27). The contract is in the doc comment.
+    check:
+      fixture: fixtures/coder-mini/run-group
+      file: group.go
+      hidden: [hidden_test.go]
+      cmd: "GOTOOLCHAIN=local GOFLAGS=-p=2 go test -race -count=1 ./... 2>&1"
+      timeout: 180
+
+  - id: cm-09-write-tests
+    lang: python
+    skill: "writing tests that catch bugs"
+    files: [fixtures/coder-mini/write-tests/duration.py]
+    prompt: |
+      duration.py is correct. Write unit tests for it as the file test_duration.py, using only `unittest`
+      (`from duration import parse_duration`). Your tests must pass on duration.py as given and must catch wrong versions
+      of it: they are run against versions that each break one rule of the docstring, and every one of those has to fail.
+      Return the complete file test_duration.py in one fenced code block.
+    check:
+      fixture: fixtures/coder-mini/write-tests
+      file: test_duration.py
+      hidden: [hidden.py]
+      cmd: "python3 hidden.py 2>&1"
+      timeout: 180
+
+  - id: cm-10-safe-extract
+    lang: python
+    skill: "security: untrusted input"
+    files: [fixtures/coder-mini/safe-extract/safe_extract.py]
+    prompt: |
+      Implement `extract` in safe_extract.py (Python 3.14, standard library only). The contract is in the module
+      docstring. The archives come from an attacker.
+    check:
+      fixture: fixtures/coder-mini/safe-extract
+      file: safe_extract.py
+      hidden: [hidden.py]
+      cmd: "python3 hidden.py 2>&1"
+      timeout: 180
+
+  - id: cm-11-e820
+    lang: c
+    skill: "bare-metal C, integer edge cases"
+    files: [fixtures/coder-mini/e820/e820.h, fixtures/coder-mini/e820/e820.c]
+    prompt: |
+      Implement `e820_sanitize` in e820.c (freestanding C17). The contract is in e820.h, which is fixed.
+    check:
+      fixture: fixtures/coder-mini/e820
+      file: e820.c
+      hidden: [hidden.c]
+      cmd: "gcc -std=c17 -O2 -Wall -Wextra -ffreestanding -fno-builtin -fno-stack-protector -c e820.c -o k.o && ! nm -u k.o | grep -vE ' (memcpy|memset|memmove|memcmp)$' && gcc -std=c17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all hidden.c e820.c -o t && timeout 60 ./t 2>&1"
+      timeout: 180
+
+  - id: cm-12-active-weights
+    lang: python
+    skill: "optimisation without behaviour change"
+    files: [fixtures/coder-mini/active-weights/active.py]
+    prompt: |
+      `active_stats` in active.py is correct but takes O(len(intervals) * len(queries)). Rewrite it to run in
+      O((n + q) log(n + q)) with exactly the same results, standard library only. 100,000 intervals with 100,000 queries
+      must take a few seconds at most.
+    check:
+      fixture: fixtures/coder-mini/active-weights
+      file: active.py
+      hidden: [hidden.py]
+      cmd: "python3 hidden.py 2>&1"
+      timeout: 180
+

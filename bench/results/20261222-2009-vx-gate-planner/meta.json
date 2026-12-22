@@ -1,0 +1,22 @@
+{
+  "category": "planner",
+  "harness": "pi",
+  "models": [
+    "qwen4-35b-a3b"
+  ],
+  "repeats": 2,
+  "tasks": [
+    "pl-x1-schedule",
+    "pl-x2-cache",
+    "pl-x3-paging",
+    "pl-x4-buddy",
+    "pl-x5-litmus",
+    "pl-x6-rta",
+    "pl-x7-liars",
+    "pl-x8-bits"
+  ],
+  "task_file": "tasks/planner.yaml",
+  "ctx": 65536,
+  "max_tokens": 32768,
+  "effort": "high"
+}

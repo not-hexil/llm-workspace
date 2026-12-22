@@ -27,3 +27,12 @@ node_modules/
 # Secrets never belong here (the llama-swap key lives in ~/.config/llama-swap/env)
 .env
 *.env
+
+# Smoke tests of a setup before a real run (the early ones are already tracked and stay)
+/bench/results/*smoke*/
+
+# Build output of fixtures, and GPU profiler captures
+/bench/fixtures/**/target/
+/bench/fixtures/**/build/
+*.nsys-rep
+*.sqlite

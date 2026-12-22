@@ -218,7 +218,7 @@ tasks:
       fixture: fixtures/coder/mpmc
       file: mpmc.hpp
       hidden: [tests/hidden.cpp]
-      cmd: "! sed 's://.*$::' mpmc.hpp | grep -nE 'mutex|condition_variable|atomic_flag|spin_?lock' && TSAN=1 ./run.sh 2>&1"
+      cmd: "! g++ -fpreprocessed -dD -E -P mpmc.hpp | grep -nE 'mutex|condition_variable|atomic_flag|spin_?lock' && TSAN=1 ./run.sh 2>&1"
       timeout: 600
     rubric:
       - "Per-slot sequence numbers (Vyukov) or equivalent; works for non-power-of-two capacity"
@@ -286,7 +286,7 @@ tasks:
       fixture: fixtures/coder/ticket-lock
       file: ticket.c
       hidden: [tests/hidden.c]
-      cmd: "! sed 's://.*$::' ticket.c | grep -nE 'pthread_mutex|futex|syscall' && SRC=ticket.c TSAN=1 ./run.sh 2>&1"
+      cmd: "! gcc -fpreprocessed -dD -E -P ticket.c | grep -nE 'pthread_mutex|futex|syscall' && SRC=ticket.c TSAN=1 ./run.sh 2>&1"
       timeout: 600
     rubric:
       - "trylock uses CAS on `next` only when next == serving (never fetch_add then give up)"

@@ -1,0 +1,422 @@
+{
+  "base": {
+    "flags": "",
+    "n_cpu_moe": 25,
+    "vram_peak_mib": 14271,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a new sorted list of merged intervals.\n\n    Each interval is represented as a tuple (start, end). Overlapping intervals\n    are combined into a single interval covering the full range.\n\n    >>> merge_intervals([(1, 3), (2, 6), (8, 10), (15, 18)])\n    [(1, 6), (8, 10), (15, 18)]\n    >>> merge_intervals([(1, 4), (4, 5)])\n    [(1, 5)]\n    >>> merge_intervals([])\n    []\n    >>> merge_intervals([(1, 10), (2, 3)])\n    [(1, 10)]\n    >>> merge_intervals([(5, 7), (1, 3), (2, 4), (8, 10)])\n    [(1, 4), (5, 7), (8, 10)]\n    \"\"\"\n    if not intervals:\n        return []\n\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged",
+        "wall_s": 3.64,
+        "prompt_n": 4,
+        "prompt_tok_s": 104.9,
+        "gen_n": 256,
+        "gen_tok_s": 70.9,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    pub fn push(&mut self, item: T) -> Option<T> {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front()\n        } else {\n            None\n        }\n    }\n\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    pub fn is_empty(&self) -> bool {\n        self.buffer.is_empty()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_new_buffer_is_empty() {\n        let rb: Ring",
+        "wall_s": 3.63,
+        "prompt_n": 4,
+        "prompt_tok_s": 111.9,
+        "gen_n": 256,
+        "gen_tok_s": 71.0,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"Data Pipelines\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Human Resources\",\n    \"salary\": 88000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Talent Acquisition\", \"Employee Relations\", \"HRIS Management\"]\n  },\n  {\n    \"id\": 4,",
+        "wall_s": 3.63,
+        "prompt_n": 4,
+        "prompt_tok_s": 112.6,
+        "gen_n": 256,
+        "gen_tok_s": 71.1,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"frequency\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 3.49,
+        "prompt_n": 4,
+        "prompt_tok_s": 108.0,
+        "gen_n": 251,
+        "gen_tok_s": 72.5,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Why It Works and When It Doesn't**\n\nSpeculative decoding accelerates LLM inference by exploiting a key asymmetry: verifying multiple tokens in parallel is nearly as cheap as generating a single token, because both are dominated by the same memory-bandwidth-bound forward pass through the model. A small, fast \"draft\" model generates several candidate tokens autoregressively. The large target model then verifies all candidates in a single batched forward pass. Tokens the target model agrees with are accepted; the first disagreement triggers a correction. Because the target model processes multiple positions simultaneously, you extract more useful computation per memory access, effectively amortizing the cost of loading weights across several tokens.\n\nThe speedup is most dramatic when the draft model's predictions align closely with the target model's output\u2014common in structured, predictable text like code, boilerplate, or highly constrained domains.\n\n**When it does not help:**\n\n- **Low draft accuracy.** If the draft model frequently proposes tokens the target model rejects, you waste draft-model compute and still need the target model's forward pass, yielding little or no gain.\n- **Highly creative or diverse generation.** At high temperature or on open-ended tasks, token distributions are flat and hard to predict,",
+        "wall_s": 3.56,
+        "prompt_n": 4,
+        "prompt_tok_s": 106.2,
+        "gen_n": 256,
+        "gen_tok_s": 72.4,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle\n\nEvery morning, Maren walked the tideline the way others checked their pulse. She knew the coast's moods\u2014the tangles of sargassum in August, the litter of October storms. So when the bottle appeared, wedged between two barnacled rocks, she assumed it was tourist glass, sun-bleached and empty.\n\nBut something caught the light inside.\n\nShe unscrewed the cork and tipped out a single page, folded into a tight triangle. The ink had faded to the color of weak tea, but the handwriting was steady, deliberate\u2014a woman's hand.\n\n*If anyone finds this: I am not mad. The light below the water has been blinking for three nights. It counts. I have counted with it. It is counting down.*\n\nNo date. No name. The paper smelled of salt and something older, like a cellar door left ajar.\n\nMaren looked out at the gray heave of the Atlantic. Nothing moved but the swell.\n\nShe folded the note back into its triangle and slipped it into her coat. Then she climbed the tower stairs, lit the lamp, and watched the beam sweep the water\u2014once, twice, three times\u2014until she saw it.\n\nFar out,",
+        "wall_s": 3.55,
+        "prompt_n": 4,
+        "prompt_tok_s": 104.1,
+        "gen_n": 256,
+        "gen_tok_s": 72.6,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_DIMENSION_COUNT,              \"%s.rope.dimension_count\"              },\n    { LLM_KV_ROPE_DIMENSION_SECTIONS,           \"%s.rope.dimension_sections\"           },\n    { LLM_KV_ROPE_FREQ_BASE,                    \"%s.rope.freq_base\"                    },\n    { LLM_KV_ROPE_FREQ_SLOPE,                   \"%s.rope.freq_slope\"                   },\n    { LLM_KV_ROPE_SCALE,                        \"%s.rope.scale\"                        },\n    { LLM_KV_ROPE_SCALING_TYPE,                 \"%s.rope.scaling.type\"                 },\n    { LLM_KV_ROPE_SCALING_FACTOR,               \"%s.rope.scaling.factor\"               },\n    { LLM_KV_ROPE_SCALING_ALPHA,                \"%s.ro",
+        "wall_s": 3.63,
+        "prompt_n": 4,
+        "prompt_tok_s": 107.6,
+        "gen_n": 256,
+        "gen_tok_s": 71.0,
+        "draft_n": null,
+        "draft_accepted": null
+      }
+    ]
+  },
+  "mtp3": {
+    "flags": "--spec-type draft-mtp --spec-draft-n-max 3",
+    "n_cpu_moe": 27,
+    "vram_peak_mib": 14219,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a new sorted list of merged intervals.\n\n    Each interval is represented as a tuple (start, end). Two intervals overlap\n    if they share at least one common point. Overlapping intervals are merged\n    into a single interval covering the full range.\n\n    Args:\n        intervals: A list of intervals, where each interval is a tuple (start, end).\n\n    Returns:\n        A new list of merged, non-overlapping intervals sorted by start time.\n\n    Examples:\n        >>> merge_intervals([(1, 3), (2, 6), (8, 10), (15, 18)])\n        [(1, 6), (8, 10), (15, 18)]\n\n        >>> merge_intervals([(1, 4), (4, 5)])\n        [(1, 5)]\n\n        >>> merge_intervals([])\n        []\n\n        >>> merge_intervals([(1, 4), (2, 3)])\n        [(1, 4)]\n\n        >>> merge_intervals([(1, 10), (2, 3)])\n        [(1,",
+        "wall_s": 2.4,
+        "prompt_n": 4,
+        "prompt_tok_s": 107.3,
+        "gen_n": 256,
+        "gen_tok_s": 108.3,
+        "draft_n": 213,
+        "draft_accepted": 183
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\n#[derive(Debug, Clone, PartialEq, Eq)]\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    pub fn push(&mut self, item: T) -> Option<T> {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front()\n        } else {\n            None\n        }\n    }\n\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    pub fn is_empty(&self) -> bool {\n        self.buffer.is_empty()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn new_buffer",
+        "wall_s": 2.31,
+        "prompt_n": 4,
+        "prompt_tok_s": 100.9,
+        "gen_n": 256,
+        "gen_tok_s": 112.6,
+        "draft_n": 205,
+        "draft_accepted": 186
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"System Design\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Data Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Human Resources\",\n    \"salary\": 88000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Talent Acquisition\", \"Conflict Resolution\", \"HR Compliance\"]\n  },\n  {\n    \"id\": 4,\n",
+        "wall_s": 2.3,
+        "prompt_n": 4,
+        "prompt_tok_s": 102.3,
+        "gen_n": 256,
+        "gen_tok_s": 113.3,
+        "draft_n": 204,
+        "draft_accepted": 187
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"frequency\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 2.26,
+        "prompt_n": 4,
+        "prompt_tok_s": 104.5,
+        "gen_n": 251,
+        "gen_tok_s": 112.8,
+        "draft_n": 192,
+        "draft_accepted": 186
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Why It Works and When It Doesn't**\n\nSpeculative decoding accelerates LLM inference by exploiting a key asymmetry: verifying multiple tokens in parallel is nearly as cheap as generating a single token, because both are dominated by the same memory-bandwidth-bound forward pass through the model. A small, fast \"draft\" model generates several candidate tokens autoregressively. The large target model then verifies all candidates in a single batched forward pass. Tokens the target model agrees with are accepted; the first disagreement triggers a correction. If the draft model is accurate, multiple tokens are produced per target-model call, yielding a significant throughput gain\u2014often 2\u20133\u00d7\u2014with zero quality loss, since the output distribution is provably identical to standard decoding.\n\n**When it does not help:**\n\n- **Low draft-model accuracy.** If the draft model frequently proposes tokens the target model rejects, the wasted computation on rejected candidates makes the process slower than plain autoregressive decoding.\n- **Already memory-bandwidth-saturated regimes.** When the target model is so large that a single forward pass is dominated by weight loading, the parallel verification advantage shrinks because the batch overhead adds compute without reducing memory access.\n- **Long sequences with large KV caches",
+        "wall_s": 3.83,
+        "prompt_n": 4,
+        "prompt_tok_s": 93.0,
+        "gen_n": 256,
+        "gen_tok_s": 67.5,
+        "draft_n": 342,
+        "draft_accepted": 140
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle at Low Tide\n\nMaren found it wedged between two rocks after the storm had retreated, its glass neck crusted with barnacles. She carried it up the cliff path to her lighthouse, where the lamp still turned its slow, patient beam across the water.\n\nThe cork was sealed with wax so old it crumbled between her fingers. Inside, a single sheet of paper, folded into a tight square. The ink had faded to the color of weak tea, but she could read it:\n\n*If anyone finds this\u2014I'm going back. The island is leaving us. The ground is soft and the wells taste of salt. I'm taking the boat at dawn. Don't follow. Please don't follow.*\n\nNo date. No name.\n\nMaren held the paper to the lamp's glow and studied the edges, as if the fibers might hold a memory. She looked out at the sea, flat and silver under the moon. Behind her, the island was quiet\u2014too quiet. No dogs, no children shouting, no smoke from the cooking fires in the village below.\n\nShe set the paper on the table and climbed the stairs to the lantern room. The light swept out over the water, illuminating nothing but water, mile",
+        "wall_s": 4.07,
+        "prompt_n": 4,
+        "prompt_tok_s": 99.8,
+        "gen_n": 256,
+        "gen_tok_s": 63.4,
+        "draft_n": 390,
+        "draft_accepted": 123
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_DIMENSION_COUNT,              \"%s.rope.dimension_count\"              },\n    { LLM_KV_ROPE_DIMENSION_SECTION_COUNT,      \"%s.rope.dimension_sections\"           },\n    { LLM_KV_ROPE_FREQ_BASE,                    \"%s.rope.freq_base\"                    },\n    { LLM_KV_ROPE_FREQ_SLOPE,                   \"%s.rope.freq_slope\"                   },\n    { LLM_KV_ROPE_SCALE,                        \"%s.rope.scale\"                        },\n    { LLM_KV_ROPE_SCALING_TYPE,                 \"%s.rope.scaling.type\"                 },\n    { LLM_KV_ROPE_SCALING_FACTOR,               \"%s.rope.scaling.factor\"               },\n    { LLM_KV_ROPE_SCALING_ALPHA,                \"%s.ro",
+        "wall_s": 2.8,
+        "prompt_n": 4,
+        "prompt_tok_s": 99.7,
+        "gen_n": 256,
+        "gen_tok_s": 92.6,
+        "draft_n": 233,
+        "draft_accepted": 177
+      }
+    ]
+  },
+  "mtp4": {
+    "flags": "--spec-type draft-mtp --spec-draft-n-max 4",
+    "n_cpu_moe": 27,
+    "vram_peak_mib": 14217,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a sorted list of merged intervals.\n\n    Each interval is represented as a list/tuple of two integers [start, end].\n    Overlapping intervals are combined into a single interval.\n\n    Args:\n        intervals: A list of intervals, where each interval is a list or tuple\n                   of two integers [start, end].\n\n    Returns:\n        A list of merged intervals sorted by start time.\n\n    Examples:\n        >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n        [[1, 6], [8, 10], [15, 18]]\n        >>> merge_intervals([[1, 4], [4, 5]])\n        [[1, 5]]\n        >>> merge_intervals([[1, 4], [0, 4]])\n        [[0, 4]]\n        >>> merge_intervals([])\n        []\n        >>> merge_intervals([[1, 2], [3, 5], [6, 7], [8, 10], [12, ",
+        "wall_s": 2.45,
+        "prompt_n": 4,
+        "prompt_tok_s": 103.3,
+        "gen_n": 256,
+        "gen_tok_s": 105.9,
+        "draft_n": 257,
+        "draft_accepted": 190
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    pub fn push(&mut self, item: T) -> Option<T> {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front()\n        } else {\n            None\n        }\n    }\n\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    pub fn is_empty(&self) -> bool {\n        self.buffer.is_empty()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_new_buffer_is_empty() {\n        let rb: Ring",
+        "wall_s": 2.18,
+        "prompt_n": 4,
+        "prompt_tok_s": 106.4,
+        "gen_n": 256,
+        "gen_tok_s": 119.4,
+        "draft_n": 225,
+        "draft_accepted": 197
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"Data Pipelines\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Human Resources\",\n    \"salary\": 88000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Talent Acquisition\", \"Conflict Resolution\", \"HR Compliance\"]\n  },\n  {\n    \"id\": 4,\n",
+        "wall_s": 2.2,
+        "prompt_n": 4,
+        "prompt_tok_s": 106.1,
+        "gen_n": 256,
+        "gen_tok_s": 118.5,
+        "draft_n": 232,
+        "draft_accepted": 196
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"strategy\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 2.39,
+        "prompt_n": 76,
+        "prompt_tok_s": 212.2,
+        "gen_n": 251,
+        "gen_tok_s": 123.3,
+        "draft_n": 204,
+        "draft_accepted": 199
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Why It Works and When It Doesn't**\n\nSpeculative decoding accelerates LLM inference by exploiting a key asymmetry: verifying multiple tokens in parallel is nearly as cheap as generating a single token, because both are dominated by the same memory-bandwidth-bound forward pass through the model. A small, fast \"draft\" model generates several candidate tokens autoregressively. The large target model then verifies all candidates in a single batched forward pass. Where the draft model's predictions match what the target model would have produced, those tokens are accepted for free\u2014effectively turning one expensive forward pass into multiple output tokens. This can yield 2\u20133\u00d7 throughput gains with no loss in output quality, since the acceptance criterion guarantees the final distribution matches the target model exactly.\n\n**When it does not help:**\n\n- **Low acceptance rates.** If the draft model is poorly aligned with the target (different training data, architecture mismatch, or highly creative/low-temperature-divergent outputs), most candidates are rejected, and the draft computation is wasted.\n- **Very long sequences with large batch sizes.** When the target model is already compute-bound (rather than memory-bound), the parallel verification advantage shrinks because the forward pass is no longer \"",
+        "wall_s": 3.77,
+        "prompt_n": 4,
+        "prompt_tok_s": 96.5,
+        "gen_n": 256,
+        "gen_tok_s": 68.6,
+        "draft_n": 400,
+        "draft_accepted": 155
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle\n\nEvery morning, Maren walked the tideline between the rocks, reading the sea's offerings like a language no one else spoke. So when the bottle appeared\u2014green glass, corked with wax\u2014she held it to the light the way you'd hold a jewel.\n\nInside, a single strip of paper, the ink bloomed and bleeding at its edges:\n\n*If anyone finds this\u2014I'm still here. The lighthouse on Carraig Na Marbh. I'm not crazy. Please.*\n\nShe knew that lighthouse. Abandoned since 1987, its lamp long since cracked and its keeper's cottage swallowed by gorse. She'd walked past it a hundred times on the northern headland, never once feeling the pull that now tugged at her ribs.\n\nThe handwriting was her brother's. Eamon, who'd left twelve years ago with no address, no explanation, only the slow erosion of their mother's certainty that he was alive.\n\nMaren looked out at the water, at the gray line where sky dissolved into sea. The bottle felt heavier than glass should feel.\n\nShe went inside, packed a bag, and locked her own lighthouse for the first time in nine years.\n\nThe northern head",
+        "wall_s": 4.99,
+        "prompt_n": 4,
+        "prompt_tok_s": 100.7,
+        "gen_n": 256,
+        "gen_tok_s": 51.6,
+        "draft_n": 561,
+        "draft_accepted": 113
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_DIMENSION_COUNT,              \"%s.rope.dimension_count\"              },\n    { LLM_KV_ROPE_FREQ_BASE,                     \"%s.rope.freq_base\"                     },\n    { LLM_KV_ROPE_SCALING_TYPE,                  \"%s.rope.scaling.type\"                  },\n    { LLM_KV_ROPE_SCALING_FACTOR,                \"%s.rope.scaling.factor\"                },\n    { LLM_KV_ROPE_SCALING_ALPHA,                 \"%s.rope.scaling.alpha\"                 },\n    { LLM_KV_ROPE_SCALING_BETA,                  \"%s.rope.scaling.beta\"                  },\n    { LLM_KV_ROPE_SCALING_ORIGINAL_CTX_LEN,      \"%s.rope.scaling.original_context_length\" },\n    { LLM_K",
+        "wall_s": 2.6,
+        "prompt_n": 4,
+        "prompt_tok_s": 100.1,
+        "gen_n": 256,
+        "gen_tok_s": 99.7,
+        "draft_n": 254,
+        "draft_accepted": 191
+      }
+    ]
+  },
+  "mtp6": {
+    "flags": "--spec-type draft-mtp --spec-draft-n-max 6",
+    "n_cpu_moe": 27,
+    "vram_peak_mib": 14223,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a sorted list of merged intervals.\n\n    Each interval is represented as a list/tuple of two integers [start, end].\n    Overlapping intervals are combined into a single interval.\n\n    Args:\n        intervals: A list of intervals, where each interval is a list or tuple\n                   of two integers [start, end].\n\n    Returns:\n        A list of merged intervals sorted by start time.\n\n    Examples:\n        >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n        [[1, 6], [8, 10], [15, 18]]\n        >>> merge_intervals([[1, 4], [4, 5]])\n        [[1, 5]]\n        >>> merge_intervals([[1, 4], [0, 4]])\n        [[0, 4]]\n        >>> merge_intervals([])\n        []\n        >>> merge_intervals([[1, 2], [3, 5], [6, 7], [8, 10], [12, ",
+        "wall_s": 2.54,
+        "prompt_n": 4,
+        "prompt_tok_s": 105.9,
+        "gen_n": 256,
+        "gen_tok_s": 102.2,
+        "draft_n": 319,
+        "draft_accepted": 201
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    pub fn push(&mut self, item: T) -> Option<T> {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front()\n        } else {\n            None\n        }\n    }\n\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    pub fn is_empty(&self) -> bool {\n        self.buffer.is_empty()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_new_buffer_is_empty() {\n        let rb: Ring",
+        "wall_s": 2.2,
+        "prompt_n": 4,
+        "prompt_tok_s": 102.8,
+        "gen_n": 256,
+        "gen_tok_s": 118.6,
+        "draft_n": 267,
+        "draft_accepted": 208
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"Data Pipelines\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Human Resources\",\n    \"salary\": 88000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Talent Acquisition\", \"Employee Relations\", \"HRIS Management\"]\n  },\n  {\n    \"id\": 4,",
+        "wall_s": 2.21,
+        "prompt_n": 4,
+        "prompt_tok_s": 106.0,
+        "gen_n": 256,
+        "gen_tok_s": 117.8,
+        "draft_n": 282,
+        "draft_accepted": 207
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"strategy\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 1.99,
+        "prompt_n": 4,
+        "prompt_tok_s": 102.6,
+        "gen_n": 251,
+        "gen_tok_s": 128.3,
+        "draft_n": 233,
+        "draft_accepted": 211
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Why It Works and When It Doesn't**\n\nSpeculative decoding accelerates LLM inference by exploiting a key asymmetry: verifying multiple tokens in parallel is nearly as cheap as generating a single token, because both are dominated by the same memory-bandwidth-bound forward pass through the model. A small, fast \"draft\" model generates several candidate tokens autoregressively. The large target model then verifies all candidates in a single batched forward pass. Where the draft model's predictions match what the target model would have produced, those tokens are accepted for free\u2014effectively turning one expensive forward pass into multiple output tokens. This can yield 2\u20133\u00d7 throughput gains with no loss in output quality, since the acceptance criterion guarantees the final distribution matches the target model exactly.\n\n**When it does not help:**\n\n- **Low acceptance rates.** If the draft model is poorly aligned with the target (different training data, architecture mismatch, or highly creative/low-temperature-divergent outputs), most candidates are rejected, and the draft computation is wasted.\n- **Very short generations.** The overhead of running the draft model and coordination logic isn't amortized over enough accepted tokens.\n- **Memory-constrained settings.** Loading both models simultaneously may",
+        "wall_s": 4.52,
+        "prompt_n": 4,
+        "prompt_tok_s": 95.8,
+        "gen_n": 256,
+        "gen_tok_s": 57.1,
+        "draft_n": 567,
+        "draft_accepted": 159
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle\n\nEvery morning, Maren walked the tideline between the rocks, reading the sea's offerings like a language no one else spoke. So when the bottle appeared\u2014green glass, corked with wax\u2014she held it to the light the way you'd hold a jewel.\n\nInside, a single strip of paper, the ink bloomed and bleeding at its edges:\n\n*If anyone finds this\u2014I'm still here. The lighthouse on Carraig Na Marbh. I'm not crazy. Please.*\n\nShe knew that lighthouse. Abandoned since 1987, its lamp long since cracked and its keeper's cottage swallowed by gorse. She'd walked past it a hundred times on the northern headland, never once feeling the pull that now tugged at her ribs.\n\nThe handwriting was her brother's. Eamon, who'd left twelve years ago with no address, no explanation, only the slow erosion of their mother's certainty that he was alive.\n\nMaren looked out at the water, gray and patient as ever. The bottle felt heavier than it should.\n\nShe went inside, packed a bag, and locked the door behind her for the first time in six years.\n\nThe northern path would take three hours.",
+        "wall_s": 6.0,
+        "prompt_n": 4,
+        "prompt_tok_s": 99.9,
+        "gen_n": 256,
+        "gen_tok_s": 42.9,
+        "draft_n": 817,
+        "draft_accepted": 117
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_DIMENSION_COUNT,              \"%s.rope.dimension_count\"              },\n    { LLM_KV_ROPE_FREQ_BASE,                     \"%s.rope.freq_base\"                     },\n    { LLM_KV_ROPE_SCALING_TYPE,                  \"%s.rope.scaling.type\"                  },\n    { LLM_KV_ROPE_SCALING_FACTOR,                \"%s.rope.scaling.factor\"                },\n    { LLM_KV_ROPE_SCALING_ALPHA,                 \"%s.rope.scaling.alpha\"                 },\n    { LLM_KV_ROPE_SCALING_BETA,                  \"%s.rope.scaling.beta\"                  },\n    { LLM_KV_ROPE_SCALING_ORIGINAL_CTX_LEN,      \"%s.rope.scaling.original_context_length\" },\n    { LLM_K",
+        "wall_s": 2.97,
+        "prompt_n": 4,
+        "prompt_tok_s": 97.0,
+        "gen_n": 256,
+        "gen_tok_s": 87.3,
+        "draft_n": 336,
+        "draft_accepted": 198
+      }
+    ]
+  },
+  "mtp8": {
+    "flags": "--spec-type draft-mtp --spec-draft-n-max 8",
+    "n_cpu_moe": 27,
+    "vram_peak_mib": 14227,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a sorted list of merged intervals.\n\n    Each interval is represented as a tuple (start, end). Overlapping intervals\n    are combined into a single interval covering the full range.\n\n    >>> merge_intervals([(1, 3), (2, 6), (8, 10), (15, 18)])\n    [(1, 6), (8, 10), (15, 18)]\n    >>> merge_intervals([(1, 4), (4, 5)])\n    [(1, 5)]\n    >>> merge_intervals([])\n    []\n    >>> merge_intervals([(1, 4), (2, 3)])\n    [(1, 4)]\n    >>> merge_intervals([(1, 10), (2, 3)])\n    [(1, 10)]\n    \"\"\"\n    if not intervals:\n        return []\n\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n\n    for start, end in sorted_intervals[1:]:\n        if start <= merged[-",
+        "wall_s": 2.66,
+        "prompt_n": 4,
+        "prompt_tok_s": 105.5,
+        "gen_n": 256,
+        "gen_tok_s": 97.6,
+        "draft_n": 377,
+        "draft_accepted": 207
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    /// Pushes an item into the buffer. If the buffer is full, the oldest item is removed.\n    pub fn push(&mut self, item: T) {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front();\n        }\n        self.buffer.push_back(item);\n    }\n\n    /// Removes and returns the most recently pushed item, or `None` if empty.\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    /// Returns the number of items currently in the buffer.\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    /// Returns `true` if the",
+        "wall_s": 2.4,
+        "prompt_n": 4,
+        "prompt_tok_s": 104.1,
+        "gen_n": 256,
+        "gen_tok_s": 108.5,
+        "draft_n": 333,
+        "draft_accepted": 213
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"Data Pipelines\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Finance\",\n    \"salary\": 110000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Financial Modeling\", \"Forecasting\", \"Excel\"]\n  },\n  {\n    \"id\": 4,\n    \"",
+        "wall_s": 2.1,
+        "prompt_n": 4,
+        "prompt_tok_s": 100.4,
+        "gen_n": 256,
+        "gen_tok_s": 124.0,
+        "draft_n": 304,
+        "draft_accepted": 217
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"frequency\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 1.91,
+        "prompt_n": 4,
+        "prompt_tok_s": 100.8,
+        "gen_n": 251,
+        "gen_tok_s": 134.4,
+        "draft_n": 248,
+        "draft_accepted": 219
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Speedup and Limitations**\n\nSpeculative decoding accelerates LLM inference by using a small, fast \"draft\" model to generate several candidate tokens ahead of time. The large target model then verifies these candidates in a single forward pass rather than generating them one by one. Because modern GPUs are heavily memory-bandwidth-bound during autoregressive generation\u2014each step requires loading the full model weights just to produce one token\u2014verifying multiple tokens simultaneously is nearly as cheap as verifying one. When the draft model's predictions are correct, you effectively get several tokens for the cost of one target-model pass, yielding a significant wall-clock speedup. The output distribution remains identical to what the target model would produce alone, so there is no quality loss.\n\nHowever, speculative decoding fails to help\u2014or can even slow things down\u2014under several conditions. First, if the draft model is poor at predicting the target model's outputs, the acceptance rate drops, and the wasted draft computation plus verification overhead outweigh any gains. Second, when batch sizes are large (as in high-throughput serving), the GPU is already compute-bound rather than memory-bound, so parallel verification no longer comes for free. Third, if the draft model is too large relative to the target, its",
+        "wall_s": 5.51,
+        "prompt_n": 4,
+        "prompt_tok_s": 91.7,
+        "gen_n": 256,
+        "gen_tok_s": 46.7,
+        "draft_n": 770,
+        "draft_accepted": 157
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle at Low Tide\n\nMaren found it wedged between two rocks at the base of the cliff, a green glass bottle stoppered with wax and crusted with barnacles. She'd walked the shoreline every morning for eleven years, and the sea had never given her anything before.\n\nInside, a single sheet of paper, folded twice. The ink had bled into soft blue clouds, but three lines remained legible:\n\n*The light is still on. I know because I can see it from here. Wait for me.*\n\nNo name. No date. No way to know which coast had swallowed the vessel that carried this message, or how long it had drifted.\n\nMaren read it twice, then folded the paper along its original creases and slipped it into her coat pocket. She climbed the tower's one hundred and twelve steps, lit the lamp as she always had, and watched its beam sweep the dark water.\n\nPerhaps it was nothing. A child's dare, a lover's quarrel, a prank.\n\nBut the next morning she walked the shoreline again. And the morning after that.\n\nShe kept the lamp burning a little longer each night, past dawn, past the point where any sensible keeper would rest.\n\nYou never",
+        "wall_s": 5.96,
+        "prompt_n": 4,
+        "prompt_tok_s": 94.3,
+        "gen_n": 256,
+        "gen_tok_s": 43.1,
+        "draft_n": 920,
+        "draft_accepted": 138
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_FREQ_BASE,                       \"%s.rope.freq_base\"                       },\n    { LLM_KV_ROPE_FREQ_BASE_SWA,                   \"%s.rope.freq_base_swa\"                   },\n    { LLM_KV_ROPE_SCALENING,                       \"%s.rope.scaling.type\"                    },\n    { LLM_KV_ROPE_SCALENING_FACTOR,                \"%s.rope.scaling.factor\"                  },\n    { LLM_KV_ROPE_SCALENING_ALPHA,                 \"%s.rope.scaling.alpha\"                   },\n    { LLM_KV_ROPE_SCALENING_BETA_FAST,             \"%s.rope.scaling.beta_fast\"               },\n    { LLM_KV_ROPE_SCALENING_BETA_SLOW,             \"%s.rope.scaling.beta_slow\"               },\n    { LLM_KV",
+        "wall_s": 3.17,
+        "prompt_n": 4,
+        "prompt_tok_s": 96.4,
+        "gen_n": 256,
+        "gen_tok_s": 81.6,
+        "draft_n": 408,
+        "draft_accepted": 204
+      }
+    ]
+  }
+}

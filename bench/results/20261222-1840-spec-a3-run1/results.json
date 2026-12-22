@@ -1,0 +1,320 @@
+{
+  "base": {
+    "flags": "",
+    "n_cpu_moe": 25,
+    "vram_peak_mib": 14242,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a new sorted list of merged intervals.\n\n    Each interval is represented as a tuple (start, end). Overlapping intervals\n    are combined into a single interval covering the full range.\n\n    >>> merge_intervals([(1, 3), (2, 6), (8, 10), (15, 18)])\n    [(1, 6), (8, 10), (15, 18)]\n    >>> merge_intervals([(1, 4), (4, 5)])\n    [(1, 5)]\n    >>> merge_intervals([])\n    []\n    >>> merge_intervals([(1, 10), (2, 3)])\n    [(1, 10)]\n    >>> merge_intervals([(5, 7), (1, 3), (2, 4), (8, 10)])\n    [(1, 4), (5, 7), (8, 10)]\n    \"\"\"\n    if not intervals:\n        return []\n\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged",
+        "wall_s": 3.87,
+        "prompt_n": 41,
+        "prompt_tok_s": 144.9,
+        "gen_n": 256,
+        "gen_tok_s": 71.1,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    pub fn push(&mut self, item: T) -> Option<T> {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front()\n        } else {\n            None\n        }\n    }\n\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    pub fn is_empty(&self) -> bool {\n        self.buffer.is_empty()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_new_buffer_is_empty() {\n        let rb: Ring",
+        "wall_s": 3.85,
+        "prompt_n": 40,
+        "prompt_tok_s": 160.7,
+        "gen_n": 256,
+        "gen_tok_s": 70.8,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"Data Pipelines\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Human Resources\",\n    \"salary\": 88000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Talent Acquisition\", \"Employee Relations\", \"HRIS Management\"]\n  },\n  {\n    \"id\": 4,",
+        "wall_s": 3.86,
+        "prompt_n": 49,
+        "prompt_tok_s": 188.2,
+        "gen_n": 256,
+        "gen_tok_s": 70.9,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"frequency\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 3.84,
+        "prompt_n": 76,
+        "prompt_tok_s": 236.3,
+        "gen_n": 251,
+        "gen_tok_s": 71.1,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Why It Works and When It Doesn't**\n\nSpeculative decoding accelerates LLM inference by exploiting a key asymmetry: verifying multiple tokens in parallel is nearly as cheap as generating a single token, because both are dominated by the same memory-bandwidth-bound forward pass through the model. A small, fast \"draft\" model generates several candidate tokens autoregressively. The large target model then verifies all candidates in a single batched forward pass. Tokens the target model agrees with are accepted; the first disagreement triggers a correction. Because the target model processes multiple positions simultaneously, you extract more useful computation per memory access, effectively amortizing the cost of loading weights across several tokens.\n\nThe speedup is most dramatic when the draft model's predictions align closely with the target model's output\u2014common in structured, predictable text like code, boilerplate, or highly constrained domains.\n\n**When it does not help:**\n\n- **Low draft accuracy.** If the draft model frequently proposes tokens the target model rejects, you waste draft-model compute and still need the target model's forward pass, yielding little or no gain.\n- **Highly creative or diverse generation.** At high temperature or on open-ended tasks, token distributions are flat and hard to predict,",
+        "wall_s": 3.74,
+        "prompt_n": 34,
+        "prompt_tok_s": 225.1,
+        "gen_n": 256,
+        "gen_tok_s": 71.2,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle\n\nEvery morning, Maren walked the tideline the way others checked their pulse. She knew the coast's moods\u2014the tangles of sargassum in August, the litter of October storms. So when the bottle appeared, wedged between two barnacled rocks, she assumed it was tourist glass, sun-bleached and empty.\n\nBut something caught the light inside.\n\nShe unscrewed the cork and tipped out a single page, folded into a tight triangle. The ink had faded to the color of weak tea, but the handwriting was steady, deliberate\u2014a woman's hand.\n\n*If anyone finds this: I am not mad. The light below the water has been blinking for three nights. It counts. I have counted with it. It is counting down.*\n\nNo date. No name. The paper smelled of salt and something older, like a cellar door left ajar.\n\nMaren looked out at the gray heave of the Atlantic. Nothing moved but the swell.\n\nShe folded the note back into its triangle and slipped it into her coat. Then she climbed the tower stairs, lit the lamp, and watched the beam sweep the water\u2014once, twice, three times\u2014until she saw it.\n\nFar out,",
+        "wall_s": 3.73,
+        "prompt_n": 34,
+        "prompt_tok_s": 239.4,
+        "gen_n": 256,
+        "gen_tok_s": 71.2,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_DIMENSION_COUNT,              \"%s.rope.dimension_count\"              },\n    { LLM_KV_ROPE_DIMENSION_SECTIONS,           \"%s.rope.dimension_sections\"           },\n    { LLM_KV_ROPE_FREQ_BASE,                    \"%s.rope.freq_base\"                    },\n    { LLM_KV_ROPE_FREQ_SLOPE,                   \"%s.rope.freq_slope\"                   },\n    { LLM_KV_ROPE_SCALE,                        \"%s.rope.scale\"                        },\n    { LLM_KV_ROPE_SCALING_TYPE,                 \"%s.rope.scaling.type\"                 },\n    { LLM_KV_ROPE_SCALING_FACTOR,               \"%s.rope.scaling.factor\"               },\n    { LLM_KV_ROPE_SCALING_ALPHA,                \"%s.ro",
+        "wall_s": 17.49,
+        "prompt_n": 13687,
+        "prompt_tok_s": 989.6,
+        "gen_n": 256,
+        "gen_tok_s": 69.9,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "edit",
+        "text": "```python\n\"\"\"Run untrusted, model-written code: builds, tests, QEMU boots, headless page renders.\n\nTwo layers:\n  1. systemd-run --user --scope: cgroup limits (memory, CPU, task count). Delegation is on\n     for user@.service on this machine, so the limits are enforced.\n  2. bwrap: new user/pid/net/ipc/uts/cgroup namespaces (--unshare-all), no network, no\n     capabilities. Only /usr and /etc (read-only), the toolchains (read-only), a tmpfs /tmp\n     and a throwaway copy of the work dir are visible. $HOME is not mounted.\n\nA wall-clock timeout kills the whole process group; bwrap's pid namespace takes every\nchild with it.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport os\nimport shutil\nimport signal\nimport subprocess\nimport tempfile\nimport time\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nHOME = Path.home()\nRUSTUP_HOME = HOME / \".rustup\"      # rustc/cargo in /usr/bin are rustup proxies\n\n\n@dataclass\nclass Result:\n    rc: int\n",
+        "wall_s": 4.97,
+        "prompt_n": 1082,
+        "prompt_tok_s": 806.5,
+        "gen_n": 256,
+        "gen_tok_s": 70.7,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "edit",
+        "text": "```python\n\"\"\"Run untrusted, model-written code: builds, tests, QEMU boots, headless page renders.\n\nTwo layers:\n  1. systemd-run --user --scope: cgroup limits (memory, CPU, task count). Delegation is on\n     for user@.service on this machine, so the limits are enforced.\n  2. bwrap: new user/pid/net/ipc/uts/cgroup namespaces (--unshare-all), no network, no\n     capabilities. Only /usr and /etc (read-only), the toolchains (read-only), a tmpfs /tmp\n     and a throwaway copy of the work dir are visible. $HOME is not mounted.\n\nA wall-clock timeout kills the whole process group; bwrap's pid namespace takes every\nchild with it.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport os\nimport shutil\nimport signal\nimport subprocess\nimport tempfile\nimport time\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nHOME = Path.home()\nRUSTUP_HOME = HOME / \".rustup\"      # rustc/cargo in /usr/bin are rustup proxies\n\n\n@dataclass\nclass Result:\n    rc: int\n",
+        "wall_s": 5.0,
+        "prompt_n": 1083,
+        "prompt_tok_s": 786.4,
+        "gen_n": 256,
+        "gen_tok_s": 70.5,
+        "draft_n": null,
+        "draft_accepted": null
+      }
+    ]
+  },
+  "ngram": {
+    "flags": "--spec-type ngram-mod",
+    "n_cpu_moe": 25,
+    "vram_peak_mib": 14246,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a new sorted list of merged intervals.\n\n    Each interval is represented as a tuple (start, end). Overlapping intervals\n    are combined into a single interval covering the full range.\n\n    >>> merge_intervals([(1, 3), (2, 6), (8, 10), (15, 18)])\n    [(1, 6), (8, 10), (15, 18)]\n    >>> merge_intervals([(1, 4), (4, 5)])\n    [(1, 5)]\n    >>> merge_intervals([])\n    []\n    >>> merge_intervals([(1, 10), (2, 3)])\n    [(1, 10)]\n    >>> merge_intervals([(5, 7), (1, 3), (2, 4), (8, 10)])\n    [(1, 4), (5, 7), (8, 10)]\n    \"\"\"\n    if not intervals:\n        return []\n\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged",
+        "wall_s": 3.89,
+        "prompt_n": 41,
+        "prompt_tok_s": 141.2,
+        "gen_n": 256,
+        "gen_tok_s": 70.9,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    pub fn push(&mut self, item: T) -> Option<T> {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front()\n        } else {\n            None\n        }\n    }\n\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    pub fn is_empty(&self) -> bool {\n        self.buffer.is_empty()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_new_buffer_is_empty() {\n        let rb: Ring",
+        "wall_s": 3.85,
+        "prompt_n": 40,
+        "prompt_tok_s": 157.6,
+        "gen_n": 256,
+        "gen_tok_s": 71.0,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"Data Pipelines\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Human Resources\",\n    \"salary\": 88000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Talent Acquisition\", \"Employee Relations\", \"HRIS Management\"]\n  },\n  {\n    \"id\": 4,",
+        "wall_s": 3.88,
+        "prompt_n": 49,
+        "prompt_tok_s": 183.8,
+        "gen_n": 256,
+        "gen_tok_s": 70.7,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"frequency\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 3.86,
+        "prompt_n": 76,
+        "prompt_tok_s": 232.1,
+        "gen_n": 251,
+        "gen_tok_s": 70.9,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Why It Works and When It Doesn't**\n\nSpeculative decoding accelerates LLM inference by exploiting a key asymmetry: verifying multiple tokens in parallel is nearly as cheap as generating a single token, because both are dominated by the same memory-bandwidth-bound forward pass through the model. A small, fast \"draft\" model generates several candidate tokens autoregressively. The large target model then verifies all candidates in a single batched forward pass. Tokens the target model agrees with are accepted; the first disagreement triggers a correction. Because the target model processes multiple positions simultaneously, you extract more useful computation per memory access, effectively amortizing the cost of loading weights across several tokens.\n\nThe speedup is most dramatic when the draft model's predictions align closely with the target model's output\u2014common in structured, predictable text like code, boilerplate, or highly constrained domains.\n\n**When it does not help:**\n\n- **Low draft accuracy.** If the draft model frequently proposes tokens the target model rejects, you waste draft-model compute and still need the target model's forward pass, yielding little or no gain.\n- **Highly creative or diverse generation.** At high temperature or on open-ended tasks, token distributions are flat and hard to predict,",
+        "wall_s": 3.77,
+        "prompt_n": 34,
+        "prompt_tok_s": 221.0,
+        "gen_n": 256,
+        "gen_tok_s": 70.6,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle\n\nEvery morning, Maren walked the tideline the way others checked their pulse. She knew the coast's moods\u2014the tangles of sargassum in August, the litter of October storms. So when the bottle appeared, wedged between two barnacled rocks, she assumed it was tourist glass, sun-bleached and empty.\n\nBut something caught the light inside.\n\nShe unscrewed the cork and tipped out a single page, folded into a tight triangle. The ink had faded to the color of weak tea, but the handwriting was steady, deliberate\u2014a woman's hand.\n\n*If anyone finds this: I am not mad. The light below the water has been blinking for three nights. It counts. I have counted with it. It is counting down.*\n\nNo date. No name. The paper smelled of salt and something older, like a cellar door left ajar.\n\nMaren looked out at the gray heave of the Atlantic. Nothing moved but the swell.\n\nShe folded the note back into its triangle and slipped it into her coat. Then she climbed the tower stairs, lit the lamp, and watched the beam sweep the water\u2014once, twice, three times\u2014until she saw it.\n\nFar out,",
+        "wall_s": 3.76,
+        "prompt_n": 34,
+        "prompt_tok_s": 235.8,
+        "gen_n": 256,
+        "gen_tok_s": 70.6,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_DIMENSION_COUNT,              \"%s.rope.dimension_count\"              },\n    { LLM_KV_ROPE_DIMENSION_SECTIONS,           \"%s.rope.dimension_sections\"           },\n    { LLM_KV_ROPE_FREQ_BASE,                    \"%s.rope.freq_base\"                    },\n    { LLM_KV_ROPE_FREQ_SLOPE,                   \"%s.rope.freq_slope\"                   },\n    { LLM_KV_ROPE_SCALE,                        \"%s.rope.scale\"                        },\n    { LLM_KV_ROPE_SCALING_TYPE,                 \"%s.rope.scaling.type\"                 },\n    { LLM_KV_ROPE_SCALING_FACTOR,               \"%s.rope.scaling.factor\"               },\n    { LLM_KV_ROPE_SCALING_ALPHA,                \"%s.ro",
+        "wall_s": 17.75,
+        "prompt_n": 13687,
+        "prompt_tok_s": 973.1,
+        "gen_n": 256,
+        "gen_tok_s": 69.3,
+        "draft_n": null,
+        "draft_accepted": null
+      },
+      {
+        "domain": "edit",
+        "text": "```python\n\"\"\"Run untrusted, model-written code: builds, tests, QEMU boots, headless page renders.\n\nTwo layers:\n  1. systemd-run --user --scope: cgroup limits (memory, CPU, task count). Delegation is on\n     for user@.service on this machine, so the limits are enforced.\n  2. bwrap: new user/pid/net/ipc/uts/cgroup namespaces (--unshare-all), no network, no\n     capabilities. Only /usr and /etc (read-only), the toolchains (read-only), a tmpfs /tmp\n     and a throwaway copy of the work dir are visible. $HOME is not mounted.\n\nA wall-clock timeout kills the whole process group; bwrap's pid namespace takes every\nchild with it.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport os\nimport shutil\nimport signal\nimport subprocess\nimport tempfile\nimport time\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nHOME = Path.home()\nRUSTUP_HOME = HOME / \".rustup\"      # rustc/cargo in /usr/bin are rustup proxies\n\n\n@dataclass\nclass Result:\n    rc: int\n",
+        "wall_s": 2.88,
+        "prompt_n": 1082,
+        "prompt_tok_s": 794.4,
+        "gen_n": 256,
+        "gen_tok_s": 170.3,
+        "draft_n": 228,
+        "draft_accepted": 228
+      },
+      {
+        "domain": "edit",
+        "text": "```python\n\"\"\"Run untrusted, model-written code: builds, tests, QEMU boots, headless page renders.\n\nTwo layers:\n  1. systemd-run --user --scope: cgroup limits (memory, CPU, task count). Delegation is on\n     for user@.service on this machine, so the limits are enforced.\n  2. bwrap: new user/pid/net/ipc/uts/cgroup namespaces (--unshare-all), no network, no\n     capabilities. Only /usr and /etc (read-only), the toolchains (read-only), a tmpfs /tmp\n     and a throwaway copy of the work dir are visible. $HOME is not mounted.\n\nA wall-clock timeout kills the whole process group; bwrap's pid namespace takes every\nchild with it.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport os\nimport shutil\nimport signal\nimport subprocess\nimport tempfile\nimport time\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nHOME = Path.home()\nRUSTUP_HOME = HOME / \".rustup\"      # rustc/cargo in /usr/bin are rustup proxies\n\n\n@dataclass\nclass Result:\n    rc: int\n",
+        "wall_s": 2.73,
+        "prompt_n": 1083,
+        "prompt_tok_s": 774.3,
+        "gen_n": 256,
+        "gen_tok_s": 192.4,
+        "draft_n": 251,
+        "draft_accepted": 251
+      }
+    ]
+  },
+  "mtp4ng": {
+    "flags": "--spec-type draft-mtp,ngram-mod --spec-draft-n-max 4",
+    "n_cpu_moe": 27,
+    "vram_peak_mib": 14200,
+    "rows": [
+      {
+        "domain": "code",
+        "text": "```python\ndef merge_intervals(intervals):\n    \"\"\"Merge overlapping intervals and return a sorted list of merged intervals.\n\n    Each interval is represented as a list/tuple of two integers [start, end].\n    Overlapping intervals are combined into a single interval.\n\n    Args:\n        intervals: A list of intervals, where each interval is a list or tuple\n                   of two integers [start, end].\n\n    Returns:\n        A list of merged intervals sorted by start time.\n\n    Examples:\n        >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n        [[1, 6], [8, 10], [15, 18]]\n        >>> merge_intervals([[1, 4], [4, 5]])\n        [[1, 5]]\n        >>> merge_intervals([[1, 4], [0, 4]])\n        [[0, 4]]\n        >>> merge_intervals([])\n        []\n        >>> merge_intervals([[1, 2], [3, 5], [6, 7], [8, 10], [12, ",
+        "wall_s": 2.77,
+        "prompt_n": 41,
+        "prompt_tok_s": 132.3,
+        "gen_n": 256,
+        "gen_tok_s": 103.8,
+        "draft_n": 257,
+        "draft_accepted": 190
+      },
+      {
+        "domain": "code",
+        "text": "```rust\nuse std::collections::VecDeque;\n\npub struct RingBuffer<T> {\n    buffer: VecDeque<T>,\n    capacity: usize,\n}\n\nimpl<T> RingBuffer<T> {\n    pub fn new(capacity: usize) -> Self {\n        assert!(capacity > 0, \"capacity must be greater than 0\");\n        RingBuffer {\n            buffer: VecDeque::with_capacity(capacity),\n            capacity,\n        }\n    }\n\n    pub fn push(&mut self, item: T) -> Option<T> {\n        if self.buffer.len() == self.capacity {\n            self.buffer.pop_front()\n        } else {\n            None\n        }\n    }\n\n    pub fn pop(&mut self) -> Option<T> {\n        self.buffer.pop_back()\n    }\n\n    pub fn len(&self) -> usize {\n        self.buffer.len()\n    }\n\n    pub fn is_empty(&self) -> bool {\n        self.buffer.is_empty()\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn test_new_buffer_is_empty() {\n        let rb: Ring",
+        "wall_s": 2.46,
+        "prompt_n": 40,
+        "prompt_tok_s": 145.4,
+        "gen_n": 256,
+        "gen_tok_s": 117.0,
+        "draft_n": 225,
+        "draft_accepted": 197
+      },
+      {
+        "domain": "json",
+        "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Elena Vasquez\",\n    \"department\": \"Engineering\",\n    \"salary\": 125000,\n    \"start_date\": \"2019-03-15\",\n    \"skills\": [\"Python\", \"Machine Learning\", \"Data Pipelines\"]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Marcus Chen\",\n    \"department\": \"Marketing\",\n    \"salary\": 95000,\n    \"start_date\": \"2020-07-01\",\n    \"skills\": [\"SEO Strategy\", \"Content Marketing\", \"Analytics\"]\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Priya Nair\",\n    \"department\": \"Human Resources\",\n    \"salary\": 88000,\n    \"start_date\": \"2018-11-20\",\n    \"skills\": [\"Talent Acquisition\", \"Conflict Resolution\", \"HR Compliance\"]\n  },\n  {\n    \"id\": 4,\n",
+        "wall_s": 2.49,
+        "prompt_n": 49,
+        "prompt_tok_s": 168.3,
+        "gen_n": 256,
+        "gen_tok_s": 116.3,
+        "draft_n": 232,
+        "draft_accepted": 196
+      },
+      {
+        "domain": "json",
+        "text": "```json\n{\n  \"server\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 8080,\n    \"tls\": false\n  },\n  \"upstreams\": [\n    {\n      \"name\": \"upstream1\",\n      \"url\": \"http://127.0.0.1:8081\",\n      \"weight\": 1\n    },\n    {\n      \"name\": \"upstream2\",\n      \"url\": \"http://127.0.0.1:8082\",\n      \"weight\": 2\n    },\n    {\n      \"name\": \"upstream3\",\n      \"url\": \"http://127.0.0.1:8083\",\n      \"weight\": 3\n    }\n  ],\n  \"logging\": {\n    \"level\": \"info\",\n    \"file\": \"/var/log/app.log\",\n    \"rotation\": {\n      \"strategy\": \"daily\",\n      \"keep\": 7\n    }\n  }\n}\n```",
+        "wall_s": 2.41,
+        "prompt_n": 76,
+        "prompt_tok_s": 213.3,
+        "gen_n": 251,
+        "gen_tok_s": 122.0,
+        "draft_n": 204,
+        "draft_accepted": 199
+      },
+      {
+        "domain": "prose",
+        "text": "**Speculative Decoding: Why It Works and When It Doesn't**\n\nSpeculative decoding accelerates LLM inference by exploiting a key asymmetry: verifying multiple tokens in parallel is nearly as cheap as generating a single token, because both are dominated by the same memory-bandwidth-bound forward pass through the model. A small, fast \"draft\" model generates several candidate tokens autoregressively. The large target model then verifies all candidates in a single batched forward pass. Where the draft model's predictions match what the target model would have produced, those tokens are accepted for free\u2014effectively turning one expensive forward pass into multiple output tokens. This can yield 2\u20133\u00d7 throughput gains with no loss in output quality, since the acceptance criterion guarantees the final distribution matches the target model exactly.\n\n**When it does not help:**\n\n- **Low acceptance rates.** If the draft model is poorly aligned with the target (different training data, architecture mismatch, or highly creative/low-temperature-divergent outputs), most candidates are rejected, and the draft computation is wasted.\n- **Very long sequences with large batch sizes.** When the target model is already compute-bound (rather than memory-bound), the parallel verification advantage shrinks because the forward pass is no longer \"",
+        "wall_s": 3.95,
+        "prompt_n": 34,
+        "prompt_tok_s": 202.1,
+        "gen_n": 256,
+        "gen_tok_s": 67.6,
+        "draft_n": 400,
+        "draft_accepted": 155
+      },
+      {
+        "domain": "prose",
+        "text": "# The Bottle\n\nEvery morning, Maren walked the tideline between the rocks, reading the sea's offerings like a language no one else spoke. So when the bottle appeared\u2014green glass, corked with wax\u2014she held it to the light the way you'd hold a jewel.\n\nInside, a single strip of paper, the ink bloomed and bleeding at its edges:\n\n*If anyone finds this\u2014I'm still here. The lighthouse on Carraig Na Marbh. I'm not crazy. Please.*\n\nShe knew that lighthouse. Abandoned since 1987, its lamp long since cracked and its keeper's cottage swallowed by gorse. She'd walked past it a hundred times on the northern headland, never once feeling the pull that now tugged at her ribs.\n\nThe handwriting was her brother's. Eamon, who'd left twelve years ago with no address, no explanation, only the slow erosion of their mother's certainty that he was alive.\n\nMaren looked out at the water, at the gray line where sky dissolved into sea. The bottle felt heavier than glass should feel.\n\nShe went inside, packed a bag, and locked her own lighthouse for the first time in nine years.\n\nThe northern head",
+        "wall_s": 5.16,
+        "prompt_n": 34,
+        "prompt_tok_s": 214.6,
+        "gen_n": 256,
+        "gen_tok_s": 51.1,
+        "draft_n": 561,
+        "draft_accepted": 113
+      },
+      {
+        "domain": "code16k",
+        "text": "```c\n    { LLM_KV_PLE_NGRAM_SIZE,                       \"%s.ple.ngram_size\"                       },\n    { LLM_KV_PLE_EMBEDDING_LENGTH,                 \"%s.ple.embedding_length\"                 },\n    { LLM_KV_PLE_CONV_KERNEL_SIZE,                 \"%s.ple.conv_kernel_size\"                 },\n\n    { LLM_KV_ROPE_DIMENSION_COUNT,              \"%s.rope.dimension_count\"              },\n    { LLM_KV_ROPE_FREQ_BASE,                     \"%s.rope.freq_base\"                     },\n    { LLM_KV_ROPE_SCALING_TYPE,                  \"%s.rope.scaling.type\"                  },\n    { LLM_KV_ROPE_SCALING_FACTOR,                \"%s.rope.scaling.factor\"                },\n    { LLM_KV_ROPE_SCALING_ALPHA,                 \"%s.rope.scaling.alpha\"                 },\n    { LLM_KV_ROPE_SCALING_BETA,                  \"%s.rope.scaling.beta\"                  },\n    { LLM_KV_ROPE_SCALING_ORIGINAL_CTX_LEN,      \"%s.rope.scaling.original_context_length\" },\n    { LLM_K",
+        "wall_s": 17.84,
+        "prompt_n": 13687,
+        "prompt_tok_s": 898.9,
+        "gen_n": 256,
+        "gen_tok_s": 97.8,
+        "draft_n": 254,
+        "draft_accepted": 191
+      },
+      {
+        "domain": "edit",
+        "text": "```python\n\"\"\"Run untrusted, model-written code: builds, tests, QEMU boots, headless page renders.\n\nTwo layers:\n  1. systemd-run --user --scope: cgroup limits (memory, CPU, task count). Delegation is on\n     for user@.service on this machine, so the limits are enforced.\n  2. bwrap: new user/pid/net/ipc/uts/cgroup namespaces (--unshare-all), no network, no\n     capabilities. Only /usr and /etc (read-only), the toolchains (read-only), a tmpfs /tmp\n     and a throwaway copy of the work dir are visible. $HOME is not mounted.\n\nA wall-clock timeout kills the whole process group; bwrap's pid namespace takes every\nchild with it.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport os\nimport shutil\nimport signal\nimport subprocess\nimport tempfile\nimport time\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nHOME = Path.home()\nRUSTUP_HOME = HOME / \".rustup\"      # rustc/cargo in /usr/bin are rustup proxies\n\n\n@dataclass\nclass Result:\n    rc: int\n",
+        "wall_s": 2.95,
+        "prompt_n": 1082,
+        "prompt_tok_s": 733.4,
+        "gen_n": 256,
+        "gen_tok_s": 175.5,
+        "draft_n": 246,
+        "draft_accepted": 246
+      },
+      {
+        "domain": "edit",
+        "text": "```python\n\"\"\"Run untrusted, model-written code: builds, tests, QEMU boots, headless page renders.\n\nTwo layers:\n  1. systemd-run --user --scope: cgroup limits (memory, CPU, task count). Delegation is on\n     for user@.service on this machine, so the limits are enforced.\n  2. bwrap: new user/pid/net/ipc/uts/cgroup namespaces (--unshare-all), no network, no\n     capabilities. Only /usr and /etc (read-only), the toolchains (read-only), a tmpfs /tmp\n     and a throwaway copy of the work dir are visible. $HOME is not mounted.\n\nA wall-clock timeout kills the whole process group; bwrap's pid namespace takes every\nchild with it.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport os\nimport shutil\nimport signal\nimport subprocess\nimport tempfile\nimport time\nfrom dataclasses import dataclass\nfrom pathlib import Path\n\nHOME = Path.home()\nRUSTUP_HOME = HOME / \".rustup\"      # rustc/cargo in /usr/bin are rustup proxies\n\n\n@dataclass\nclass Result:\n    rc: int\n",
+        "wall_s": 2.93,
+        "prompt_n": 1083,
+        "prompt_tok_s": 717.4,
+        "gen_n": 256,
+        "gen_tok_s": 181.1,
+        "draft_n": 251,
+        "draft_accepted": 251
+      }
+    ]
+  }
+}

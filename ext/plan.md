@@ -1,6 +1,6 @@
 # Plan: VoltaXceed-style speed for Qwen4-35B-A3B on one RTX 5070 Ti
 
-Status: draft, 2026-12-18. Nothing in this plan has been run yet. The GPU is busy with the coder benchmark until about 02:00, so every step that needs the GPU starts after that.
+Status: started 2026-12-22. Done: A1 (MTP n-max 4 best), A2 (DFlash2: no gain over MTP), A3 (ngram-mod: edits 2.4–2.7×), A4 (no gain), B0 (11/11 tests, planner OK), B1 (sm_120a build, kcheck 0 failures), B2 and B3 (see table rows), quality screen. Track A best: `draft-mtp,ngram-mod`, n-max 4, 27 CPU layers. Results in `docs/benchmark.md` section 8. Lossless gate revised: see 4.0.
 
 Source analysed: `~/Projects/VoltaXceed` (was `ext/VoltaXceed`; moved 2026-12-22) (github.com/not-hexil/VoltaXceed, v0.3.7, commit 368e8b3). All VoltaXceed numbers below are the project's own claims from its docs; none are verified here.
 
@@ -85,15 +85,22 @@ Takeaway: on bandwidth alone we should match their numbers. The faster PCIe link
 
 ## 4. Strategy: two tracks, cheapest first
 
+### 4.0 Gate revision (2026-12-22, after A1)
+Token-for-token parity with no-spec output is not achievable in llama.cpp. Plain decoding is deterministic for a fixed setup, but moving 2 expert layers to the CPU already flips near-tie tokens, and MTP verification flips some moderate-margin ones too. So "greedy output identical" is replaced by:
+- **Quality:** a planner/coder bench subset with speculation scores within noise of the same subset without it.
+- **Divergence:** a divergence report (top-2 probabilities at each first divergence) that shows only near-tie or moderate-margin flips.
+
+The same applies to Track B, whose own lossless claim must be checked the same way.
+
 ### Track A: get most of the effect inside llama.cpp (days, low risk)
 Our llama.cpp already supports `--spec-type draft-dflash2` and tree-free block drafting.
 
 | Step | Work | Gate to pass |
 | --- | --- | --- |
-| A1 | Re-run the MTP speed test with `--spec-draft-n-max` 4, 6 and 8. We only tested the default 3. | Report tok/s and accept rate per value |
-| A2 | Check that `RadixArk/Qwen4-35B-A3B-Dflash2` exists and what it is (reported: 395M params, 5 layers, block 8). If it does, convert it with `convert_hf_to_gguf.py --target-model-dir` and run `--spec-type draft-dflash2 --spec-draft-n-max 7`. | Greedy output identical to no-spec; ≥ 1.5× decode on code |
-| A3 | Add `ngram-mod` / `ngram-cache` speculation as a second source for code edits and structured output. | ≥ 10% extra on the code suite with no loss elsewhere |
-| A4 | Free VRAM for more experts: q8_0 KV cache, smaller `-ub`, and the drafter's KV in q8. Re-fit `n-cpu-moe` after each change. | Each removed CPU expert layer ≈ +2–3% decode |
+| A1 | Re-run the MTP speed test with `--spec-draft-n-max` 4, 6 and 8. We only tested the default 3. | **Done 2026-12-22:** n-max 4 best: 1.5–1.7× code/JSON, 1.4× at 16K, prose −5…−29 %. n-max 3 safer for prose. |
+| A2 | Check that `RadixArk/Qwen4-35B-A3B-Dflash2` exists and what it is (reported: 395M params, 5 layers, block 8). If it does, convert it with `convert_hf_to_gguf.py --target-model-dir` and run `--spec-type draft-dflash2 --spec-draft-n-max 7`. | **Done 2026-12-22, failed:** converts and runs, ties MTP n-max 4 on code, worse at 16K and on prose |
+| A3 | Add `ngram-mod` / `ngram-cache` speculation as a second source for code edits and structured output. | **Done 2026-12-22, passed:** ngram-mod 2.4–2.7× on edits, no loss elsewhere, 9/9 identical to no-spec; best with MTP n-max 4 |
+| A4 | Free VRAM for more experts: q8_0 KV cache, smaller `-ub`, and the drafter's KV in q8. Re-fit `n-cpu-moe` after each change. | **Done 2026-12-22, failed:** `-ub 256` + q8 draft KV still 15.1 GB at 25 layers; no gain |
 | A5 | Per-expert hot placement is not possible with the stock `-ot` flag: one tensor holds all experts of a layer. Note it as the gap Track B covers; do not patch llama.cpp in Track A. | — |
 
 Expected result: 1.5–2.5× on code and structured text, much less on prose. This matches the VoltaXceed pattern at their lower E[τ] values.
@@ -102,10 +109,10 @@ Expected result: 1.5–2.5× on code and structured text, much less on prose. Th
 
 | Step | Work | Gate to pass |
 | --- | --- | --- |
-| B0 | Read the build files and code we would run (done: CMake has no network fetches). Build host-only (`-DVX_CUDA=OFF`) inside the sandbox; run `ctest` and `vx plan` against our GGUF. | Tests pass; planner accepts our `UD-Q4_K_XL` |
+| B0 | Read the build files and code we would run (done: CMake has no network fetches). Build host-only (`-DVX_CUDA=OFF`) inside the sandbox; run `ctest` and `vx plan` against our GGUF. | **Done 2026-12-22:** 11/11; plan: 47 % of expert bytes in VRAM, predicted hit rate 0.94 |
 | B1 | Build the GPU engine with the portable pack: `-DCX_ARCH_PACK=portable -DCX_CUDA_ARCH=120a-real` (the `a` enables the FP4/NVFP4 paths). Run `vx probe` and `vx gpu-kcheck` on our GGUF. | All selected kernels pass kcheck; probe reports PCIe 5 and 48 MB L2 |
-| B2 | Decode with no speculation (`--draft 0`) at 4K and 64K context and compare with llama.cpp. | Within ±15% of llama.cpp. If much slower, the portable kernels are the bottleneck (go to B4) |
-| B3 | Speculation with the embedded MTP (`@embedded`), then with the RadixArk DFlash2 drafter if VoltaXceed can load it. Otherwise test their KO DFlash2-B16 to measure acceptance on English and code. | Greedy parity vs `--draft 0`; E[τ] and tok/s per domain |
+| B2 | Decode with no speculation (`--draft 0`) at 4K and 64K context and compare with llama.cpp. | Within ±15% of llama.cpp. If much slower, the portable kernels are the bottleneck (go to B4). **Done 2026-12-22:** default (lossy) 1.5–1.8× on code/JSON, 0.8–1.1× on prose/edits; reproducible 0.47–0.69× (fail); exact refuses sm_120 |
+| B3 | Speculation with the embedded MTP (`@embedded`), then with the RadixArk DFlash2 drafter if VoltaXceed can load it. Otherwise test their KO DFlash2-B16 to measure acceptance on English and code. | Greedy parity vs `--draft 0`; E[τ] and tok/s per domain. **Done 2026-12-22:** MTP best, 157-266 tok/s in default mode (2.2-3.7x live, 1.4-3.1x best Track A); parity 9/9 in reproducible mode, not in default. 20-task quality screen: planner equal, extraction F1 -0.013. Full gate (planner + coder, thinking on): vx 30/34, llama.cpp MTP 29/34, no MTP 29/34 |
 | B4 | Write `src/arch/blackwell/`, a new pack modelled on `src/arch/volta/` (only if B2/B3 show the engine design is worth it). See below. | Each kernel beats its portable version in `gpu-kcheck` microbenchmarks with exact output |
 | B5 | Retune the planner for our machine: re-probe, find the CPU vs PCIe split under Gen5, use `VX_CPU_ISA=avx512vnni`, size pinned RAM inside 48 GB, and fix the CPU worker count for 8 cores. | Higher decode than B3 at the same E[τ] |
 | B6 | Only if acceptance on our base model is poor: distill a drafter for the base (non-KO) Qwen4. VoltaXceed's DMTP recipe used 3,500 on-policy sequences. | E[τ] on code ≥ 6 |
@@ -137,6 +144,11 @@ B4 kernel list, in order of expected gain:
 - **Server.** Its HTTP server binds to 127.0.0.1 only.
 - **Downloads.** Fetch drafters with our own download script, outside the sandbox, after checking the repo on Hugging Face.
 - **No privileged actions.** Do not run its clock-tuning or `volta-doctor` steps. They are Volta-specific and change GPU clocks.
+
+### 4.1 State after the quality gate (2026-12-23)
+- llama.cpp MTP is dropped as a candidate for the live entry: no gain on thinking-heavy work. `ngram-mod` alone stays a candidate.
+- VoltaXceed default + MTP passes the gate within noise. Open: longer coder answers, and out-of-memory with automatic settings.
+- Next, waiting for approval: measure the speed cost of turning expert skipping off, then B5, then compare on `bench/tasks/coder-mini.yaml`. B4 only if profiling shows the kernels are the bottleneck.
 
 ## 8. Order of work
 1. After the coder run: A1, then A2 (needs the RadixArk drafter download, about 0.8 GB), then A3 and A4.

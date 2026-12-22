@@ -430,7 +430,154 @@ Observations:
 
 ---
 
+## 8. Qwen4 speed (VoltaXceed plan, Track A)
+
+Plan: `ext/plan.md`. Script: `bench/spec_sweep.py`. It starts `llama-server` directly on port 8091 with the live Qwen4 flags (128K context, q8_0 KV) and runs 7 greedy prompts: 2 code, 2 JSON, 2 prose, and a 16K-token code continuation. Each prompt gets 256 tokens, thinking off, best of 2 after a warm-up.
+
+### A1: MTP draft length (2026-12-22)
+
+Run `results/20261222-1729-spec-a1`, controls in `results/20261222-1729-spec-a1-control`. MTP needs about 1 GB of VRAM, so it runs with 27 CPU expert layers instead of the live 25.
+
+| Config | CPU expert layers | VRAM MiB | code | code | json | json | prose | prose | code 16K | Accept % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no spec (live) | 25 | 14271 | 70.9 | 71.0 | 71.1 | 72.5 | 72.4 | 72.6 | 71.0 | — |
+| no spec | 27 | 13147 | 67.6 | 67.8 | 67.9 | 67.8 | 67.9 | 67.7 | 66.5 | — |
+| MTP n-max 3 | 27 | 14219 | 108.3 | 112.6 | 113.3 | 112.8 | 67.5 | 63.4 | 92.6 | 66 |
+| MTP n-max 4 | 27 | 14217 | 105.9 | 119.4 | 118.5 | 123.3 | 68.6 | 51.6 | 99.7 | 58 |
+| MTP n-max 6 | 27 | 14223 | 102.2 | 118.6 | 117.8 | 128.3 | 57.1 | 42.9 | 87.3 | 46 |
+| MTP n-max 8 | 27 | 14227 | 97.6 | 108.5 | 124.0 | 134.4 | 46.7 | 43.1 | 81.6 | 40 |
+
+Decode tok/s. Accept % = accepted drafts / drafted tokens over all 7 prompts.
+
+- **Best setting:** n-max 4. Against the live config it gives 1.5–1.7× on code and JSON and 1.4× on the 16K code prompt. On prose it is 5–29 % slower, because more than half of the drafts are rejected. n-max 3 is the safer choice for mixed or prose-heavy work (prose −7 % to −13 %). Longer drafts help only JSON.
+- **Planner caveat:** the planner role is mostly prose and thinking tokens, so MTP would slow it down. It pays off for code and structured-output work.
+
+#### Lossless check: the plan's gate cannot be met in llama.cpp
+
+- **Plain decoding is deterministic** for a fixed setup. Two server runs at 27 layers gave 7/7 identical outputs, and so did two MTP n-max 3 runs.
+- **llama.cpp is not bit-exact across setups.** Moving 2 expert layers from GPU to CPU (25 to 27) changed 4 of 7 outputs with no speculation. Each flip was at a near-tie (top-2 probabilities 0.38/0.28, 0.31/0.28, 0.29/0.27, 0.118/0.111). Re-reading the same prefix in one prefill instead of step by step also flips near-ties.
+- **MTP vs no-spec at the same split:** 6 of 7 outputs diverge, mid-answer, at plausible alternatives. When the base model re-reads MTP's exact text:
+  - 3 of 6 divergences are its own top choice (a different token split of the same text earlier on);
+  - 3 are moderate-margin flips: 0.43/0.29, 0.54/0.36 and 0.69/0.16 (the last at 16K context).
+- **Conclusion:** batched verification runs different kernel shapes and MoE routing can flip, so no speculative setup in llama.cpp can promise token-for-token parity. Replace the gate with a quality gate: rerun a planner/coder bench subset with MTP n-max 4 and require scores within noise of the no-spec run. Until that passes, MTP stays off the live Qwen4 entry.
+
+### A2: RadixArk DFlash2 block drafter (2026-12-22)
+
+Drafter: `RadixArk/Qwen4-35B-A3B-Dflash2` (Apache-2.0, 5 layers, block 8, reads target layers 19/23/27/31/35). Converted with `convert_hf_to_gguf.py --target-model-dir`; the target folder holds only the Qwen4 `config.json` and the `tokenizer-compat` files, none of the repo's Python code. Result: `models/manual/qwen4-dflash2/qwen4-dflash2-bf16.gguf` (801 MB). Run `results/20261222-1800-spec-a2`.
+
+| Config | VRAM MiB | code | code | json | json | prose | prose | code 16K | Accept % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no spec (27 layers) | 13118 | 67.7 | 67.8 | 67.9 | 67.7 | 67.9 | 67.9 | 66.5 | — |
+| DFlash2 n-max 7 | 14086 | 111.1 | 118.9 | 115.1 | 142.4 | 48.0 | 44.4 | 77.3 | 40 |
+| DFlash2 n-max 4 | 14088 | 112.2 | 120.9 | 117.5 | 122.2 | 65.0 | 52.1 | 81.7 | 55 |
+| MTP n-max 4 (A1) | 14217 | 105.9 | 119.4 | 118.5 | 123.3 | 68.6 | 51.6 | 99.7 | 58 |
+
+- **Gate failed.** DFlash2 ties MTP n-max 4 on short code and JSON, loses at 16K context (82 vs 100) and on prose, and needs an 801 MB extra file. MTP stays the Track A choice.
+- **Why it falls short of VoltaXceed's claims:** 27 of 40 layers run their experts on the CPU, so verifying a block of R tokens costs roughly R times the CPU expert work. Rejected drafts are expensive, and the longer the block, the worse prose gets. VoltaXceed's answer is the per-expert placement that B0's planner run points at (94 % of expert hits on the GPU vs about 38 % with whole-layer offload), plus multi-row kernels. That is Track B, not something flags can fix.
+
+### A3 / A4: n-gram drafting and VRAM tuning (2026-12-22)
+
+Two edit prompts were added: return `bench/sandbox.py` (90 lines) with an identifier renamed, or with a comment above each function. Runs `results/20261222-1820-spec-a3a4` (best of 2) and `results/20261222-1840-spec-a3-run1` (first run only).
+
+**Best-of-2 runs are misleading for n-gram drafting.** Its cache sees the previous identical request, so the second run replays the first: 237 tok/s on a Rust prompt with nothing to copy. The table uses the first-run numbers.
+
+| Config | CPU expert layers | code | code | json | json | prose | prose | code 16K | edit | edit | Same as base |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no spec (live) | 25 | 71.1 | 70.8 | 70.9 | 71.1 | 71.2 | 71.2 | 69.9 | 70.7 | 70.5 | — |
+| ngram-mod | 25 | 70.9 | 71.0 | 70.7 | 70.9 | 70.6 | 70.6 | 69.3 | 170.3 | 192.4 | 9/9 |
+| MTP n-max 4 + ngram-mod | 27 | 103.8 | 117.0 | 116.3 | 122.0 | 67.6 | 51.1 | 97.8 | 175.5 | 181.1 | 3/9 |
+| MTP n-max 4 (best of 2) | 27 | 106.0 | 119.4 | 118.3 | 124.0 | 68.6 | 52.0 | 99.8 | 121.6 | 117.3 | 3/9 |
+
+- **ngram-mod** drafts only when the continuation already appears in the context. It costs nothing elsewhere, speeds edits up 2.4–2.7×, and matched the no-spec output on 9/9 prompts. Within an agent session it also reuses earlier requests, which is the effect that inflated the best-of-2 runs; that is a real gain for agents that re-send similar code.
+- **MTP n-max 4 + ngram-mod** is the best Track A combination for code work: about 1.5–1.7× on code and JSON, 2.5× on edits, 1.4× at 16K. Prose is still 5–28 % slower.
+- **A4** (`-ub 256`, q8_0 draft KV): peak 15.1 GB at 25 layers, over the 14.8 GB limit, so it fell back to 27 layers with the same speed as plain MTP n-max 4. No gain.
+
+**Track A summary:** the best llama.cpp setup for Qwen4 is `--spec-type draft-mtp,ngram-mod --spec-draft-n-max 4 --n-cpu-moe 27`. It is not live yet. It needs the quality gate (plan 4.0), and it slows prose, which is most of the planner role. For a code- or JSON-heavy alias it is ready to test.
+
+### B1: VoltaXceed CUDA build, probe and kernel check (2026-12-22)
+
+- **Build:** portable kernel pack, `-DCX_CUDA_ARCH=120a-real`, CUDA 13.5 with GCC 16.2.1 (`VX_ALLOW_UNSUPPORTED_COMPILER=ON`). Compiled in 704 s inside bwrap with no network; source read-only, only `build-sm120/` writable.
+- **`vx probe`:** RTX 5070 Ti, cc 12.0, 70 SMs, PCIe gen 5 x16, H2D 57.8 GB/s, D2H 56.1 GB/s, mapped round trip p50 1.43 µs. CPU AVX-512 VNNI/BF16, RAM read 55.8 GB/s (8 threads). Its VRAM copy test read 393 GB/s (a second load measured 760 GB/s).
+- **`vx gpu-kcheck` on the Qwen4 GGUF:** 0 failures. All quant formats match an FP64 reference to rel L2 ≤ 3.2e-6. sm_120 FP4 block-scale MMA rel L2 ≈ 1e-2, as expected for FP4. Cold-L2 autotune gains 1.0–1.6× per shape.
+
+### B2: VoltaXceed decode with no speculation (2026-12-22)
+
+Setup: `vx serve --draft 0 --no-think --lang-guard off --slots 1 --ctx 131072`, same prompts as the Track A sweep, greedy, 256 tokens, best of 2. The client streams over the OpenAI API. Raw results: `~/Projects/VoltaXceed/build-sm120/run/b2-*.json`.
+
+| Engine / mode | code | code | json | json | prose | prose | code 16K | edit | edit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| llama.cpp, live (25 CPU expert layers) | 71.1 | 70.8 | 70.9 | 71.1 | 71.2 | 71.2 | 69.9 | 70.7 | 70.5 |
+| vx `--mode default` | 105.9 | 106.1 | 125.3 | 113.5 | 77.3 | 71.1 | 85.3 | 57.6 | 57.6 |
+| vx `--mode reproducible` | 48.5 | 48.7 | 48.5 | 47.9 | 48.9 | 48.7 | 32.6 | 38.4 | 38.5 |
+
+- **`--mode exact` does not start on sm_120:** "exact mode starts only on Exact-verified architectures, currently sm_70". I did not force it with `VX_ALLOW_CROSS_ARCH_EXACT=1`, which is marked unverified.
+- **Default mode** is 1.5–1.8× llama.cpp on code and JSON, and 1.2× at 16K. Prose is about equal, and edits (1.1K-token prompts) are 19 % slower. Speed depends on the content because the per-expert cache hits more often on code.
+- **Default mode is lossy.** The startup registry lists `s3_tail_skip` (skips low-weight experts), `moe_cpu_act` (q8 CPU activations) and `hc3_expert` as LOSSY, and several Q4_K/Q5_K/Q6_K expert kernels as UNVERIFIED. Outputs are coherent but drift further from llama.cpp than reproducible mode does; on the Rust prompt it picked a different design (`Vec<Option<T>>` vs `VecDeque`). Default mode needs the quality gate before any use.
+- **Reproducible mode** (deterministic, no tail skip) is 0.47–0.69× llama.cpp, so it fails the B2 gate (±15 %). The planner kept only 5.9 GB of experts in VRAM, against 9.3 GB in default mode. Its load-time link probe also read H2D at 7.3 GB/s, against 57.8 in `vx probe`. Both point at B5 (planner retune) more than at the kernels.
+
+### B3: VoltaXceed with speculation (2026-12-22)
+
+Same prompts and flags as B2, with `--no-relax`. Speeds are from the first pass of each prompt, so nothing is replayed from an earlier identical request. Scripts and raw results: `~/Projects/VoltaXceed/build-sm120/run/` (`b3.sh`, `b3client.py`, `b3-*.json`).
+
+| Engine / mode | code | code | json | json | prose | prose | code 16K | edit | edit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| llama.cpp, live (no spec) | 71.1 | 70.8 | 70.9 | 71.1 | 71.2 | 71.2 | 69.9 | 70.7 | 70.5 |
+| llama.cpp, MTP n-max 4 + ngram-mod | 103.8 | 117.0 | 116.3 | 122.0 | 67.6 | 51.1 | 97.8 | 175.5 | 181.1 |
+| vx default, MTP `@embedded` | 225.1 | 260.1 | 243.8 | 266.0 | 175.2 | 156.7 | 203.8 | 248.5 | 255.5 |
+| vx default, RadixArk DFlash2 | 146.9 | 226.0 | 219.0 | 264.6 | 169.6 | 159.4 | 201.5 | 248.0 | 232.1 |
+| vx reproducible, no spec | 50.4 | 50.3 | 49.6 | 49.5 | 49.5 | 49.8 | 33.7 | 39.6 | 39.5 |
+| vx reproducible, MTP `--draft 7` | 49.7 | 62.9 | 58.9 | 67.6 | 27.9 | 21.8 | 41.6 | 65.2 | 60.4 |
+
+- **MTP in default mode** is 2.2-3.7x the live llama.cpp setup, prose included, and 1.4-3.1x the best Track A setup. Tokens per window: 4.6-7.4 on code and JSON, 1.7-2.3 on prose, about 8 on edits.
+- **DFlash2** loads directly from the RadixArk safetensors (`VX_DFLASH2_MODEL`), but is not faster than MTP except for a tie or near-tie on some prompts. It also needs `VX_S3=reserve_extra_mb=2300`: with the automatic 1800 MB the drafter ran out of VRAM on the first request and every answer was empty.
+- **The lossless claim holds in reproducible mode:** MTP output equals no-speculation output on 9/9 prompts, and two no-speculation runs also match 9/9. Speculation there is off unless `--draft N` is given. It is slow because all expert misses are pulled over PCIe (about 220 per one-row window, 760-1150 per eight-row window).
+- **Default mode is not deterministic.** Repeats of the same prompt often differ, so `--no-relax` does not give parity there (2/9 prompts equal to `--draft 0`). It needs the quality gate.
+- **PCIe link trap:** an idle card sits at Gen1/Gen2 and the probe then caches 3.7-7.3 GB/s instead of 57.9, which changes the placement plan. `b3.sh` repeats `vx probe --remeasure` until the link reads above 45 GB/s, and aborts otherwise. This corrects the B2 note: the B2 reproducible run had a slow probe, but at full link speed it only rises from 48 to 50 tok/s, so the probe was not the cause of its low speed.
+
+### Quality screen: VoltaXceed default + MTP (2026-12-22)
+
+The 20 auto-graded tasks (12 extraction, 8 planner exact-answer), greedy, thinking off, 4096 tokens max. llama.cpp is the live Qwen4 entry without speculation, one pass. VoltaXceed ran three passes because default mode varies between runs. Raw results: `q-*.json` in the run folder.
+
+| Engine | Extraction mean F1 | Planner exact | Wall time for 20 tasks |
+| --- | --- | --- | --- |
+| llama.cpp, live | 0.981 | 5/8 | 260 s |
+| vx default + MTP, pass 1 / 2 / 3 | 0.967 / 0.961 / 0.975 | 5/8, 6/8, 5/8 | 67 / 57 / 91 s |
+
+- Planner scores match. Extraction is slightly lower in all three passes (mean 0.968, -0.013), mostly from `ex-08` (0.968 to 0.774-0.903), where it chose "maintains" instead of "develops" for some relations.
+- In pass 3, two planner tasks (`pl-x3`, `pl-x6`) kept working until the 4096-token limit and gave no final answer. llama.cpp finished all 20.
+- This is a screen, not the full gate of plan 4.0: 20 short tasks, no thinking, no coder tasks, one llama.cpp pass. It shows no large quality loss, and it cannot rule out a small one.
+
+### Quality gate: VoltaXceed vs llama.cpp with and without MTP (2026-12-22)
+
+Same Pi harness, prompts, thinking level and sampling (temperature 1.0) for all three. 34 results each: 8 planner exact-answer tasks x 2, 18 coder tasks x 1. "No MTP" reuses the phase 1 runs (64K context); the other two ran at 128K. Runs: `20261222-2009-vx-gate-planner`, `20261222-2015-vx-gate-coder`, `20261222-2148-lcmtp-gate-planner`, `20261222-2207-lcmtp-gate-coder`.
+
+| | llama.cpp, no MTP | llama.cpp, MTP n-max 4 + ngram-mod | vx default + MTP, `--no-relax` |
+| --- | --- | --- | --- |
+| Planner exact | 15/16 | 16/16 | 16/16 |
+| Coder tests | 14/18 | 13/18 | 14/18 |
+| Total | 29/34 | 29/34 | 30/34 |
+| Planner time, tokens | 1031 s, 74K | 1107 s, 85K | 312 s, 62K |
+| Coder time, tokens | 5944 s, 419K | 6894 s, 477K | 5466 s, 637K |
+
+- **Quality:** no difference this test can detect. With one run per coder task, a gap of one or two tasks is noise. A small loss in either MTP setup is not ruled out.
+- **llama.cpp MTP does not help thinking-heavy work:** 74 tok/s decode on average, against about 73 without it. The A1/A3 gains came from short code and JSON with thinking off.
+- **vx speed:** 3.3x faster than no MTP on planner time. Coder time is only 1.1x better, because vx wrote 1.5x the tokens and waited on tests the model wrote itself (`co-c06`: 22 minutes, `co-k02`: 12 minutes). Whether the longer answers are chance or an effect of its lossy expert skipping is open.
+- **vx memory:** with sampling on, the automatic settings ran out of VRAM on the first request, and every later request failed too. The gate ran with `VX_S3="reserve_extra_mb=1200;grow=512"` and had no server errors.
+- **Regraded:** `co-k02` for vx was first marked failed because the banned-word check matched `syscall` in a `/* */` comment. The check now strips all comments (same fix for `co-c04`). After it, all three answers pass; the table uses the corrected result, and `raw.jsonl` keeps the original.
+
+### B0: VoltaXceed host-only build (2026-12-22)
+
+Built from commit 368e8b3 with `-DVX_CUDA=OFF`, GCC 16, inside bwrap (no network, source read-only, only `build-host/` writable). `ctest`: 11/11 passed. `vx plan` on our UD-Q4_K_XL for one 16 GB card, 48 GB RAM and 128K context accepts the model:
+- one-time VRAM 5.36 GB (dense 2.44, KV 2.85);
+- routed experts 21.4 GB, of which 10.1 GB (47 %) in VRAM;
+- predicted expert hit rate 0.939 from routing-trace replay (their profile, not measured here);
+- PLE 11.5 GB in RAM.
+
 ## Changelog
+
+- 2026-12-23: Three-way quality gate (section 8): no-MTP 29/34, llama.cpp MTP 29/34, VoltaXceed 30/34. Added the `coder-mini` suite (12 short self-scoring tasks, not run yet). Fixed comment handling in the `co-k02` and `co-c04` checks.
+- 2026-12-22: Qwen4 speed B1, B2, B3 (VoltaXceed default + MTP: 2.2-3.7x live, lossless parity confirmed in reproducible mode only) and a 20-task quality screen, section 8.
+- 2026-12-22: Qwen4 speed A1 (MTP draft length sweep and the lossless finding), A2 (DFlash2 drafter: no gain over MTP), A3/A4 (ngram-mod: 2.4–2.7× on edits; VRAM tuning: no gain) and B0 (VoltaXceed host build, 11/11 tests, planner accepts our GGUF), section 8.
 - 2026-12-22: Wired ternary-bonsai-2.5-27b live as `docs` (alias moved from gemma-4-12b; 128K, 14.1 GB, 85 tok/s, all effort levels checked). Removed the gpt-oss-20b entry. Deleted the models without roles (`bench.py prune`): qwen4-35b-a3b-gsq (58 GB incl. its BF16 n-gram file), gpt-oss-20b (12.1 GB), lfm2.5-24b-a2b (10.9 GB), gemma-4-e2b (5.0 GB), nanbeige4.3-3b (4.4 GB). 71 GB freed; 709 GB free. Six models remain, all live.
 - 2026-12-22: Wired lineup B into llama-swap (backup: `~/.config/llama-swap/config.yaml.bak-20261222-lineupA`). New live entries: inkling-2-mini (`reviewer`, `review`, `ui`), inkling-2-mini-gsq (`coder`, `code`), swift-qwen4-35b-a3b (`ui-2`); gemma-4-12b gained `extraction`; gpt-oss-20b lost its aliases. Each entry loaded and answered: inkling 14.4 GB / 87 tok/s, gsq 12.6 GB / 130 tok/s, swift 14.4 GB / 70 tok/s, gemma 10.5 GB / 183 tok/s. MCP bridge roles, contexts and effort maps updated (Inkling effort none…max checked against the live template). models.yaml marks the three new entries `live: true`. Nothing deleted.
 - 2026-12-22: Extraction run finished (4 models, 96 answers, auto-graded): gemma-4-12b 98.1, lfm2.5 89.5, nanbeige 86.9, gemma-4-e2b 73.4. gemma-4-12b stays. Phase 1 is complete.
