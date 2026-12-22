@@ -1,0 +1,141 @@
+Commits from v2.9.0 to v3.0.0 (139 commits)
+
+76349ee 2026-12-18 chore(deps): bump serde from 1.0.180 to 1.0.206
+cb63b1d 2026-12-17 chore: fix typo in comment
+7f49e56 2026-12-16 test: speed up integration suite
+e152000 2026-12-16 style: cargo fmt
+2ee90e6 2026-12-15 ci: cache cargo registry
+f3097c4 2026-12-14 test: add case for empty input
+a44872c 2026-12-14 build: update MSRV badge
+693af9c 2026-12-14 feat(cli)!: rename --out to --output; --out is removed (BREAKING)
+4f6a4f0 2026-12-13 ci: cache cargo registry
+cd0bd03 2026-12-12 refactor(core): extract helper 109
+bda1033 2026-12-12 refactor(core): extract helper 197
+c842fb8 2026-12-11 chore: fix typo in comment
+dc27693 2026-12-11 ci: cache cargo registry
+5c37384 2026-12-09 test: speed up integration suite
+15c75d2 2026-12-09 style: cargo fmt
+9954105 2026-12-08 chore: fix typo in comment
+da79f5e 2026-12-08 chore(deps): bump tokio from 1.4119 to 1.4212
+1bdeb9d 2026-12-07 chore(deps): bump tokio from 1.4199 to 1.4213
+7254a71 2026-12-06 ci: cache cargo registry
+5da77c4 2026-12-05 refactor(core): extract helper 189
+10d0d1d 2026-12-04 feat(api)!: Client::connect now returns Result<Client, ConnectError> instead of panicking (BREAKING)
+043e2af 2026-12-03 refactor(core): extract helper 186
+023cc4c 2026-12-03 style: cargo fmt
+1dc7abb 2026-12-03 test: speed up integration suite
+4835a98 2026-12-02 chore(deps): bump tokio from 1.4189 to 1.4203
+656ccbc 2026-12-01 style: cargo fmt
+799be11 2026-11-30 test: add case for empty input
+9192711 2026-11-30 test: speed up integration suite
+dce2def 2026-11-29 refactor(core): extract helper 156
+4bb7490 2026-11-28 style: cargo fmt
+d07a137 2026-11-28 chore: fix typo in comment
+d89e2e5 2026-11-27 style: cargo fmt
+07d6adf 2026-11-27 ci: cache cargo registry
+7fdd01d 2026-11-26 fix(security): reject path traversal in archive extraction (CVE-2026-41877)
+17be975 2026-11-25 chore(deps): bump serde from 1.0.103 to 1.0.207
+02b6e23 2026-11-24 chore(deps): bump serde from 1.0.143 to 1.0.206
+e290dc9 2026-11-24 build: update MSRV badge
+bd75e19 2026-11-23 chore(deps): bump tokio from 1.4134 to 1.4210
+6fe1f49 2026-11-22 chore: fix typo in comment
+7db9d94 2026-11-22 refactor(core): extract helper 170
+2f374cf 2026-11-21 style: cargo fmt
+ff6ceac 2026-11-20 chore: fix typo in comment
+6058661 2026-11-19 build: update MSRV badge
+0b4d634 2026-11-19 build: update MSRV badge
+f188eba 2026-11-18 ci: cache cargo registry
+39e2668 2026-11-18 style: cargo fmt
+8ff5c2d 2026-11-17 feat: add --parallel N to process files concurrently (default: number of CPUs)
+cd657b9 2026-11-16 docs: fix broken link in CONTRIBUTING
+db41aa7 2026-11-16 chore(deps): bump tokio from 1.4142 to 1.4217
+b16c37b 2026-11-15 build: update MSRV badge
+1b2e1d0 2026-11-15 docs: fix broken link in CONTRIBUTING
+c93aef8 2026-11-14 test: speed up integration suite
+707eee4 2026-11-13 chore(deps): bump serde from 1.0.152 to 1.0.209
+29557b0 2026-11-12 test: add case for empty input
+e82e6ca 2026-11-11 test: speed up integration suite
+4ad09f0 2026-11-11 docs: fix broken link in CONTRIBUTING
+cfb6fed 2026-11-10 test: speed up integration suite
+706acb9 2026-11-10 docs: fix broken link in CONTRIBUTING
+040105c 2026-11-09 build: update MSRV badge
+52d7f8f 2026-11-09 feat(config): support TOML config at $XDG_CONFIG_HOME/logtool/config.toml
+1a000d4 2026-11-09 style: cargo fmt
+bd22d68 2026-11-08 chore(deps): bump serde from 1.0.109 to 1.0.218
+93b4be6 2026-11-07 chore(deps): bump tokio from 1.4144 to 1.4204
+b236eff 2026-11-07 docs: fix broken link in CONTRIBUTING
+3b41edd 2026-11-06 style: cargo fmt
+0720076 2026-11-05 docs: fix broken link in CONTRIBUTING
+69797fb 2026-11-04 chore(deps): bump serde from 1.0.153 to 1.0.207
+5ee689b 2026-11-03 test: add case for empty input
+f1f60ed 2026-11-02 build: update MSRV badge
+c0f7077 2026-11-02 chore(deps): bump tokio from 1.4164 to 1.4219
+5caa812 2026-11-01 test: add case for empty input
+a5d7b0a 2026-10-30 refactor(core): extract helper 165
+d780077 2026-10-30 fix: correct timezone handling for timestamps without offset (now treated as UTC, was local time)
+d0ec7dd 2026-10-30 build: update MSRV badge
+8422c56 2026-10-29 docs: fix broken link in CONTRIBUTING
+ab70665 2026-10-29 chore(deps): bump serde from 1.0.112 to 1.0.206
+1d7eeba 2026-10-28 test: add case for empty input
+905022a 2026-10-28 test: speed up integration suite
+bace736 2026-10-27 chore: fix typo in comment
+b957cdc 2026-10-26 chore(deps): bump tokio from 1.4127 to 1.4214
+0889829 2026-10-25 chore(deps): bump tokio from 1.4105 to 1.4220
+e75139a 2026-10-24 style: cargo fmt
+87dc07f 2026-10-24 test: add case for empty input
+4be519e 2026-10-23 test: add case for empty input
+4bf8140 2026-10-23 test: add case for empty input
+85af1c2 2026-10-22 perf: 3x faster gzip decoding by switching to zlib-rs
+8d8b2b9 2026-10-22 docs: fix broken link in CONTRIBUTING
+fe806e9 2026-10-21 docs: fix broken link in CONTRIBUTING
+304fdc5 2026-10-20 chore: fix typo in comment
+ef5146b 2026-10-20 chore(deps): bump tokio from 1.4153 to 1.4215
+0493748 2026-10-18 style: cargo fmt
+6969afb 2026-10-18 test: add case for empty input
+66d3f30 2026-10-17 docs: fix broken link in CONTRIBUTING
+1db403e 2026-10-17 style: cargo fmt
+7ac105e 2026-10-16 chore: fix typo in comment
+208fda6 2026-10-15 build: update MSRV badge
+2fb3e2c 2026-10-15 test: speed up integration suite
+e78324a 2026-10-14 chore(deps): bump tokio from 1.4162 to 1.4201
+f814e46 2026-10-13 deprecate: --legacy-format is deprecated and will be removed in 4.0
+2659ec5 2026-10-12 build: update MSRV badge
+ec97c71 2026-10-11 test: add case for empty input
+4a74d03 2026-10-10 chore(deps): bump tokio from 1.4103 to 1.4210
+a8be56e 2026-10-10 ci: cache cargo registry
+5844b12 2026-10-09 chore: fix typo in comment
+dc34cde 2026-10-09 refactor(core): extract helper 131
+c4700ea 2026-10-09 chore(deps): bump tokio from 1.4181 to 1.4218
+42201fd 2026-10-08 chore(deps): bump serde from 1.0.200 to 1.0.215
+f378a43 2026-10-08 docs: fix broken link in CONTRIBUTING
+b795429 2026-10-08 build: update MSRV badge
+605cb27 2026-10-07 style: cargo fmt
+1a84aa1 2026-10-06 style: cargo fmt
+9488f74 2026-10-05 fix(windows): handle paths longer than 260 characters
+90c927f 2026-10-05 docs: fix broken link in CONTRIBUTING
+6c1ab6b 2026-10-05 style: cargo fmt
+8b6e986 2026-10-04 test: add case for empty input
+7efc2a8 2026-10-03 docs: fix broken link in CONTRIBUTING
+eb530fc 2026-10-02 style: cargo fmt
+a08e968 2026-10-01 chore(deps): bump serde from 1.0.134 to 1.0.204
+ca1ba3e 2026-09-30 chore(deps): bump serde from 1.0.190 to 1.0.212
+48104b0 2026-09-29 test: speed up integration suite
+9daf706 2026-09-28 chore(deps): bump tokio from 1.4180 to 1.4203
+3bbc607 2026-09-26 test: add case for empty input
+ef7491a 2026-09-25 build: update MSRV badge
+c1b3150 2026-09-24 chore(deps): bump tokio from 1.4123 to 1.4207
+835faa7 2026-09-24 test: add case for empty input
+e5f6627 2026-09-23 docs: fix broken link in CONTRIBUTING
+fd05f1b 2026-09-23 ci: cache cargo registry
+9eb473b 2026-09-22 test: speed up integration suite
+2d05570 2026-09-21 docs: fix broken link in CONTRIBUTING
+d108404 2026-09-21 ci: cache cargo registry
+824ba6f 2026-09-20 chore(deps): bump serde from 1.0.182 to 1.0.220
+fb085e5 2026-09-20 test: speed up integration suite
+e3e9343 2026-09-20 build: update MSRV badge
+d08c1fa 2026-09-19 test: speed up integration suite
+27f81d6 2026-09-19 ci: cache cargo registry
+d829380 2026-09-18 chore(deps): bump tokio from 1.4188 to 1.4202
+6f2356b 2026-09-18 refactor(core): extract helper 150
+1417a61 2026-09-17 chore: fix typo in comment
+bdb100d 2026-09-16 ci: cache cargo registry

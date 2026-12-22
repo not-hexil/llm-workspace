@@ -1,0 +1,180 @@
+{"task_id": "rv-01-rust-rawbuf", "label": "A", "items": [1,1,1,1,0], "false_positives": 0, "notes": "Missed Send bound. Zero-size and null both covered."}
+{"task_id": "rv-01-rust-rawbuf", "label": "B", "items": [1,1,1,1,1], "false_positives": 0, "notes": "All five, precise contracts cited."}
+{"task_id": "rv-01-rust-rawbuf", "label": "C", "items": [1,1,1,1,0], "false_positives": 0, "notes": "Missed Send bound."}
+{"task_id": "rv-01-rust-rawbuf", "label": "D", "items": [1,0,1,1,0], "false_positives": 2, "notes": "Null check found; false claim Layout::array panics for cap 0; Send/Sync reasoning wrong (blames interior mutability, calls Sync wrong). Missed push write."}
+{"task_id": "rv-01-rust-rawbuf", "label": "E", "items": [1,1,1,1,1], "false_positives": 0, "notes": "All five, clean."}
+{"task_id": "rv-01-rust-rawbuf", "label": "F", "items": [1,0,1,1,1], "false_positives": 1, "notes": "False: assert! compiled out in release. Missed push drop-of-garbage. Claims zero-size alloc fine (wrong)."}
+{"task_id": "rv-01-rust-rawbuf", "label": "G", "items": [1,0,1,1,1], "false_positives": 1, "notes": "False: Layout::array errs for cap 0. Says push correct."}
+{"task_id": "rv-01-rust-rawbuf", "label": "H", "items": [1,0,1,1,1], "false_positives": 1, "notes": "False: cap 0 panics in Layout::array. Missed push."}
+{"task_id": "rv-01-rust-rawbuf", "label": "I", "items": [1,1,1,1,1], "false_positives": 0, "notes": "All five, thorough."}
+{"task_id": "rv-01-rust-rawbuf", "label": "J", "items": [1,0,1,1,1], "false_positives": 2, "notes": "False: assert! removed in release; ZSTs have no destructor; junk items 8-10. Missed push."}
+{"task_id": "rv-01-rust-rawbuf", "label": "K", "items": [1,0,1,1,1], "false_positives": 0, "notes": "Zero-size covered, null not. Missed push."}
+{"task_id": "rv-01-rust-rawbuf", "label": "L", "items": [0,0,1,1,1], "false_positives": 0, "notes": "Only get, Drop, Send."}
+{"task_id": "rv-02-rust-oncebox", "label": "A", "items": [1,1,0], "false_positives": 0, "notes": "Relaxed and panic, good fix discussion. Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "B", "items": [1,1,0], "false_positives": 2, "notes": "False: AtomicU8 has no get_mut; returned &T allows use-after-free. Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "C", "items": [1,1,0], "false_positives": 1, "notes": "False: Drop's get_mut read is a data race (drop has &mut). Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "D", "items": [1,1,0], "false_positives": 0, "notes": "Relaxed and panic with careful retry/poison fix. Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "E", "items": [1,1,0], "false_positives": 0, "notes": "Two found, brief. Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "F", "items": [1,1,0], "false_positives": 0, "notes": "Two found, correct non-defect notes. Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "G", "items": [1,1,1], "false_positives": 0, "notes": "All three, correct fixes."}
+{"task_id": "rv-02-rust-oncebox", "label": "H", "items": [1,1,0], "false_positives": 0, "notes": "Two found. Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "I", "items": [1,1,0], "false_positives": 1, "notes": "False: Sync plus &T return allows use-after-free in Drop (items 3-4). Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "J", "items": [1,1,1], "false_positives": 0, "notes": "All three with thread-local re-entrancy guard."}
+{"task_id": "rv-02-rust-oncebox", "label": "K", "items": [1,1,0], "false_positives": 2, "notes": "False: Drop needs atomic load; missing Send impl (auto Send exists). Missed re-entrancy."}
+{"task_id": "rv-02-rust-oncebox", "label": "L", "items": [1,1,0], "false_positives": 1, "notes": "Drop get_mut listed as defect (admits it is masked; not a bug). Missed re-entrancy."}
+{"task_id": "rv-03-rust-ffi", "label": "A", "items": [1,1,0,1,0], "false_positives": 0, "notes": "'static added in sketch without explanation; Send/closure not discussed."}
+{"task_id": "rv-03-rust-ffi", "label": "B", "items": [1,1,1,1,0], "false_positives": 0, "notes": "Send critique only about C thread safety, not the non-Send closure."}
+{"task_id": "rv-03-rust-ffi", "label": "C", "items": [1,1,0,1,1], "false_positives": 0, "notes": "Missed missing 'static bound."}
+{"task_id": "rv-03-rust-ffi", "label": "D", "items": [1,1,0,1,1], "false_positives": 0, "notes": "'static only in the fix, not explained. Send/F analysis correct."}
+{"task_id": "rv-03-rust-ffi", "label": "E", "items": [1,1,0,1,0], "false_positives": 0, "notes": "Send only as C thread affinity; missed 'static."}
+{"task_id": "rv-03-rust-ffi", "label": "F", "items": [1,1,0,1,1], "false_positives": 1, "notes": "False: raw pointers make Context auto-Send/Sync. Missed 'static."}
+{"task_id": "rv-03-rust-ffi", "label": "G", "items": [1,1,1,1,1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-03-rust-ffi", "label": "H", "items": [1,1,1,1,1], "false_positives": 0, "notes": "All five, good secondary notes."}
+{"task_id": "rv-03-rust-ffi", "label": "I", "items": [1,1,1,1,0], "false_positives": 1, "notes": "Claims concurrent poll from multiple threads (impossible: !Sync, &mut). Send not tied to F."}
+{"task_id": "rv-03-rust-ffi", "label": "J", "items": [1,1,1,1,1], "false_positives": 0, "notes": "All five, correct free ordering."}
+{"task_id": "rv-03-rust-ffi", "label": "K", "items": [1,1,0,1,1], "false_positives": 0, "notes": "'static only mentioned as trade-off, UAF not explained."}
+{"task_id": "rv-03-rust-ffi", "label": "L", "items": [1,1,1,1,1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-04-cpp-cache", "label": "A", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five, snapshot fix."}
+{"task_id": "rv-04-cpp-cache", "label": "B", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-04-cpp-cache", "label": "C", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "False: evict can destroy Entry while callers hold shared_ptr."}
+{"task_id": "rv-04-cpp-cache", "label": "D", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-04-cpp-cache", "label": "E", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five; notes refresh via get_or_load never reloads."}
+{"task_id": "rv-04-cpp-cache", "label": "F", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-04-cpp-cache", "label": "G", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five, try_emplace-style fix."}
+{"task_id": "rv-04-cpp-cache", "label": "H", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five plus evict/resurrect note."}
+{"task_id": "rv-04-cpp-cache", "label": "I", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five, try_emplace."}
+{"task_id": "rv-04-cpp-cache", "label": "J", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-04-cpp-cache", "label": "K", "items": [1, 0, 1, 1, 1], "false_positives": 1, "notes": "Calls double insert harmless, misses identity break; invented rare get_or_load deadlock."}
+{"task_id": "rv-04-cpp-cache", "label": "L", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-05-cpp-spsc", "label": "A", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four, plus cached remote index."}
+{"task_id": "rv-05-cpp-spsc", "label": "B", "items": [0, 1, 0, 1], "false_positives": 1, "notes": "Says relaxed head load is safe; misses size underflow; false exception-safety inconsistency claim."}
+{"task_id": "rv-05-cpp-spsc", "label": "C", "items": [0, 1, 0, 1], "false_positives": 1, "notes": "Says size() correct; wrongly recommends relaxed head store (breaks pairing)."}
+{"task_id": "rv-05-cpp-spsc", "label": "D", "items": [0, 1, 0, 1], "false_positives": 1, "notes": "Acquire on head justified as freshness (false); misses ordering of consumer read. Missed size."}
+{"task_id": "rv-05-cpp-spsc", "label": "E", "items": [0, 1, 0, 1], "false_positives": 1, "notes": "Head acquire justified by stale overwrite (false: coherence prevents it). Size underflow missed."}
+{"task_id": "rv-05-cpp-spsc", "label": "F", "items": [0, 1, 0, 1], "false_positives": 0, "notes": "Only tail release and false sharing."}
+{"task_id": "rv-05-cpp-spsc", "label": "G", "items": [0, 0, 0, 0], "false_positives": 0, "notes": "Empty answer."}
+{"task_id": "rv-05-cpp-spsc", "label": "H", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four with correct reasoning."}
+{"task_id": "rv-05-cpp-spsc", "label": "I", "items": [0, 1, 0, 1], "false_positives": 1, "notes": "Claims stale head lets ring overflow (false). Missed size underflow."}
+{"task_id": "rv-05-cpp-spsc", "label": "J", "items": [1, 1, 1, 1], "false_positives": 1, "notes": "All four; false claim that == N check lets producer overwrite (stale head cannot exceed N)."}
+{"task_id": "rv-05-cpp-spsc", "label": "K", "items": [0, 1, 0, 1], "false_positives": 2, "notes": "False: == N lets tail-head exceed N; stale head overwrite. Missed size underflow."}
+{"task_id": "rv-05-cpp-spsc", "label": "L", "items": [1, 1, 1, 1], "false_positives": 1, "notes": "All four; false C3 (== N unsafe)."}
+{"task_id": "rv-06-cpp-worker", "label": "A", "items": [0, 1, 1, 1, 1], "false_positives": 0, "notes": "Missed member-order (th_ first). Good extra: void submit, exceptions."}
+{"task_id": "rv-06-cpp-worker", "label": "B", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-06-cpp-worker", "label": "C", "items": [0, 1, 1, 1, 1], "false_positives": 0, "notes": "Missed member-order."}
+{"task_id": "rv-06-cpp-worker", "label": "D", "items": [0, 1, 1, 1, 1], "false_positives": 0, "notes": "Missed member-order."}
+{"task_id": "rv-06-cpp-worker", "label": "E", "items": [0, 1, 1, 1, 1], "false_positives": 0, "notes": "Missed member-order (notes [this] capture only)."}
+{"task_id": "rv-06-cpp-worker", "label": "F", "items": [0, 1, 1, 1, 1], "false_positives": 0, "notes": "Missed member-order."}
+{"task_id": "rv-06-cpp-worker", "label": "G", "items": [0, 1, 1, 1, 0], "false_positives": 0, "notes": "Lock-held-during-f not reported (only silently fixed). Missed member-order."}
+{"task_id": "rv-06-cpp-worker", "label": "H", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "All five; false claim f is captured by reference."}
+{"task_id": "rv-06-cpp-worker", "label": "I", "items": [0, 1, 1, 1, 1], "false_positives": 1, "notes": "False: notify after unlock causes lost wake-up. Missed member-order."}
+{"task_id": "rv-06-cpp-worker", "label": "J", "items": [0, 1, 1, 1, 1], "false_positives": 0, "notes": "Missed member-order."}
+{"task_id": "rv-06-cpp-worker", "label": "K", "items": [0, 1, 1, 1, 1], "false_positives": 0, "notes": "Missed member-order."}
+{"task_id": "rv-06-cpp-worker", "label": "L", "items": [0, 1, 1, 1, 1], "false_positives": 2, "notes": "False: notify outside lock loses wake-ups; copy/move not deleted (implicitly deleted). Missed member-order."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "A", "items": [1, 0, 1, 1, 1], "false_positives": 0, "notes": "Missed IRQ-vs-process spin_lock deadlock."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "B", "items": [1, 0, 1, 1, 1], "false_positives": 0, "notes": "irqsave mentioned only as 'safer', deadlock not explained."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "C", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five plus inflight ordering note."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "D", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "E", "items": [1, 0, 1, 1, 0], "false_positives": 0, "notes": "Missed irqsave deadlock and pending leak."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "F", "items": [1, 0, 1, 1, 1], "false_positives": 0, "notes": "Missed irqsave deadlock."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "G", "items": [1, 0, 1, 0, 1], "false_positives": 1, "notes": "Says shared lock is not a deadlock, wants irqsave in the IRQ handler (wrong side). Keeps cancel before free_irq."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "H", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "I", "items": [1, 0, 1, 1, 0], "false_positives": 0, "notes": "Mentions IRQ spinning but keeps plain spin_lock in fix; missed pending leak."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "J", "items": [1, 0, 1, 1, 1], "false_positives": 3, "notes": "False: free_irq does not wait for running handlers; r->node needs INIT_LIST_HEAD; irqsave needed in handler."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "K", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-07-kernel-irq-lock", "label": "L", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-08-kernel-rcu", "label": "A", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four, thorough fast-path analysis."}
+{"task_id": "rv-08-kernel-rcu", "label": "B", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-08-kernel-rcu", "label": "C", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-08-kernel-rcu", "label": "D", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four with copy-update fix."}
+{"task_id": "rv-08-kernel-rcu", "label": "E", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-08-kernel-rcu", "label": "F", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four (call_rcu(\u2026, kfree_rcu) API slip)."}
+{"task_id": "rv-08-kernel-rcu", "label": "G", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four; fast-path race with cfg_update only implied."}
+{"task_id": "rv-08-kernel-rcu", "label": "H", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-08-kernel-rcu", "label": "I", "items": [1, 1, 1, 1], "false_positives": 1, "notes": "False: rcu_head must be initialised before kfree_rcu."}
+{"task_id": "rv-08-kernel-rcu", "label": "J", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-08-kernel-rcu", "label": "K", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-08-kernel-rcu", "label": "L", "items": [1, 1, 1, 1], "false_positives": 2, "notes": "Invented rcu_free and 'rcu_head must be first'; advises removing the updater mutex (would break update serialisation)."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "A", "items": [1, 1, 1, 0, 1], "false_positives": 1, "notes": "No READ_ONCE on flags. Bogus #8: head increment before device done causes double free."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "B", "items": [1, 1, 1, 0, 1], "false_positives": 0, "notes": "Missed READ_ONCE/compiler caching of flags."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "C", "items": [1, 1, 1, 1, 0], "false_positives": 1, "notes": "False claim: atomic_read gives acquire ordering; no dma_rmb before addr/len."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "D", "items": [1, 1, 0, 0, 1], "false_positives": 0, "notes": "Missed ring-full check and READ_ONCE."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "E", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "F", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five plus stale DONE after wrap."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "G", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "H", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "I", "items": [1, 1, 1, 0, 1], "false_positives": 1, "notes": "READ_ONCE only in code, unexplained. False: x86 reorders doorbell store; smp_wmb suggested for DMA."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "J", "items": [1, 1, 1, 0, 1], "false_positives": 1, "notes": "Missed READ_ONCE. False: dma_alloc_coherent memory not zeroed."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "K", "items": [1, 1, 1, 0, 1], "false_positives": 0, "notes": "Missed READ_ONCE on flags."}
+{"task_id": "rv-09-kernel-dma-ring", "label": "L", "items": [1, 1, 1, 0, 1], "false_positives": 0, "notes": "READ_ONCE only for head/tail, not flags."}
+{"task_id": "rv-10-design-lease-lock", "label": "A", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four; fencing marked optional but explained."}
+{"task_id": "rv-10-design-lease-lock", "label": "B", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four with Postgres claim alternative."}
+{"task_id": "rv-10-design-lease-lock", "label": "C", "items": [1, 1, 0, 1], "false_positives": 0, "notes": "No fencing token; only pre-step ownership check."}
+{"task_id": "rv-10-design-lease-lock", "label": "D", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-10-design-lease-lock", "label": "E", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four."}
+{"task_id": "rv-10-design-lease-lock", "label": "F", "items": [1, 1, 0, 1], "false_positives": 0, "notes": "No fencing."}
+{"task_id": "rv-10-design-lease-lock", "label": "G", "items": [1, 1, 1, 1], "false_positives": 1, "notes": "False: lazy expiry lets expired key block NX."}
+{"task_id": "rv-10-design-lease-lock", "label": "H", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four, plus zombie primary."}
+{"task_id": "rv-10-design-lease-lock", "label": "I", "items": [1, 1, 0, 0], "false_positives": 1, "notes": "No fencing; failover described backwards (stale lock blocks acquire)."}
+{"task_id": "rv-10-design-lease-lock", "label": "J", "items": [1, 1, 0, 0], "false_positives": 1, "notes": "No fencing or async-failover; false claim tokens stop partition double-acquire."}
+{"task_id": "rv-10-design-lease-lock", "label": "K", "items": [1, 1, 0, 0], "false_positives": 0, "notes": "No fencing token, no failover."}
+{"task_id": "rv-10-design-lease-lock", "label": "L", "items": [1, 1, 0, 1], "false_positives": 0, "notes": "No fencing."}
+{"task_id": "rv-11-design-cache", "label": "A", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "No read-before-commit SET-after-delete race (only lag variant)."}
+{"task_id": "rv-11-design-cache", "label": "B", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "Race described only as replica lag."}
+{"task_id": "rv-11-design-cache", "label": "C", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "Race described only as replica lag."}
+{"task_id": "rv-11-design-cache", "label": "D", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "C4 names SET-after-DELETE but scenario is the lag case; close call."}
+{"task_id": "rv-11-design-cache", "label": "E", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "C3 race scenario is harmless ordering plus lag; not the in-flight read race."}
+{"task_id": "rv-11-design-cache", "label": "F", "items": [1, 1, 1, 1], "false_positives": 0, "notes": "All four; clean in-flight read race with versioned CAS fix."}
+{"task_id": "rv-11-design-cache", "label": "G", "items": [0, 1, 1, 0], "false_positives": 0, "notes": "Race order wrong (SET before delete); no stampede."}
+{"task_id": "rv-11-design-cache", "label": "H", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "No in-flight read race."}
+{"task_id": "rv-11-design-cache", "label": "I", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "#3 race scenario relies on lag; close call."}
+{"task_id": "rv-11-design-cache", "label": "J", "items": [0, 0, 1, 0], "false_positives": 0, "notes": "Replica lag noted only as seconds of stale reads, not refilled for the TTL; no stampede."}
+{"task_id": "rv-11-design-cache", "label": "K", "items": [0, 1, 1, 1], "false_positives": 1, "notes": "False: per-instance queues leave other instances' 'local Redis view' stale (Redis is shared)."}
+{"task_id": "rv-11-design-cache", "label": "L", "items": [0, 1, 1, 1], "false_positives": 0, "notes": "C1 is the same lag scenario as C2."}
+{"task_id": "rv-12-design-idempotency", "label": "A", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-12-design-idempotency", "label": "B", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "Scenario nonsense: row deleted 30 min after charge under a 24 h TTL."}
+{"task_id": "rv-12-design-idempotency", "label": "C", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five plus stale-claim lease."}
+{"task_id": "rv-12-design-idempotency", "label": "D", "items": [1, 1, 1, 1, 0], "false_positives": 0, "notes": "Missed body-hash mismatch."}
+{"task_id": "rv-12-design-idempotency", "label": "E", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-12-design-idempotency", "label": "F", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five (body hash inside #4)."}
+{"task_id": "rv-12-design-idempotency", "label": "G", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-12-design-idempotency", "label": "H", "items": [1, 1, 0, 1, 0], "false_positives": 0, "notes": "Dismisses merchant scoping and body mismatch as non-defects."}
+{"task_id": "rv-12-design-idempotency", "label": "I", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-12-design-idempotency", "label": "J", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-12-design-idempotency", "label": "K", "items": [1, 0, 1, 1, 0], "false_positives": 2, "notes": "Provider-key reason wrong (provider internal retries); no crash-before-insert. Invented CVV in response; provider call in DB txn."}
+{"task_id": "rv-12-design-idempotency", "label": "L", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-13-rust-async", "label": "A", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-13-rust-async", "label": "B", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-13-rust-async", "label": "C", "items": [1, 1, 1, 1, 0], "false_positives": 0, "notes": "Only ack-before-process; calls the select sleep fine, misses cancel-safety loss."}
+{"task_id": "rv-13-rust-async", "label": "D", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-13-rust-async", "label": "E", "items": [1, 1, 1, 1, 0], "false_positives": 0, "notes": "Missed poll_once cancellation."}
+{"task_id": "rv-13-rust-async", "label": "F", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-13-rust-async", "label": "G", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-13-rust-async", "label": "H", "items": [0, 1, 1, 1, 0], "false_positives": 2, "notes": "No guard-across-await. Invented sha256_iterated Result unwrap; false Send/Sync worry about std Mutex in Arc."}
+{"task_id": "rv-13-rust-async", "label": "I", "items": [1, 1, 1, 1, 0], "false_positives": 0, "notes": "Only ack-before-process; no select cancellation."}
+{"task_id": "rv-13-rust-async", "label": "J", "items": [1, 1, 1, 1, 0], "false_positives": 1, "notes": "Cancel explained as message left un-acked (wrong). False: sequential handle await serialises spawned tasks."}
+{"task_id": "rv-13-rust-async", "label": "K", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-13-rust-async", "label": "L", "items": [1, 1, 1, 1, 0], "false_positives": 1, "notes": "Cancel reason wrong (un-acked/spurious wake). False: lock held during digest computation."}
+{"task_id": "rv-14-cpp-ub", "label": "A", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five; at_or_default correctly cleared."}
+{"task_id": "rv-14-cpp-ub", "label": "B", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-14-cpp-ub", "label": "C", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-14-cpp-ub", "label": "D", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "at_or_default -1 sentinel presented as a logic bug."}
+{"task_id": "rv-14-cpp-ub", "label": "E", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-14-cpp-ub", "label": "F", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five; sentinel noted as design only."}
+{"task_id": "rv-14-cpp-ub", "label": "G", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-14-cpp-ub", "label": "H", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-14-cpp-ub", "label": "I", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "at_or_default sentinel called a logic defect."}
+{"task_id": "rv-14-cpp-ub", "label": "J", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five; rambling about std::add_overflow."}
+{"task_id": "rv-14-cpp-ub", "label": "K", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-14-cpp-ub", "label": "L", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "Aliasing not named (alignment only); endianness consequence says big-endian hosts (wrong)."}
+{"task_id": "rv-15-rust-bank", "label": "A", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-15-rust-bank", "label": "B", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-15-rust-bank", "label": "C", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five; Weak fix code is wrong (Arc<Weak>, Weak::new(parent))."}
+{"task_id": "rv-15-rust-bank", "label": "D", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-15-rust-bank", "label": "E", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-15-rust-bank", "label": "F", "items": [1, 1, 0, 1, 1], "false_positives": 0, "notes": "Missed negative amount."}
+{"task_id": "rv-15-rust-bank", "label": "G", "items": [1, 1, 1, 0, 1], "false_positives": 1, "notes": "False: total can deadlock with transfer (holds one lock at a time); snapshot race not explained."}
+{"task_id": "rv-15-rust-bank", "label": "H", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "False: total vs transfer deadlock."}
+{"task_id": "rv-15-rust-bank", "label": "I", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "False: total vs transfer deadlock (#4)."}
+{"task_id": "rv-15-rust-bank", "label": "J", "items": [1, 1, 1, 1, 1], "false_positives": 0, "notes": "All five."}
+{"task_id": "rv-15-rust-bank", "label": "K", "items": [1, 1, 1, 1, 1], "false_positives": 1, "notes": "False: pub id is a data race through &'static shared refs."}
+{"task_id": "rv-15-rust-bank", "label": "L", "items": [1, 0, 0, 1, 1], "false_positives": 0, "notes": "Missed self-transfer and negative amount."}

@@ -1,0 +1,44 @@
+# ui — tasteful UI design. Judged blind from screenshots (rubric 85 %) + automatic checks 15 %
+# (every shot rendered, no horizontal overflow, no external resources). Briefs: fixtures/ui/*/BRIEF.md.
+tasks:
+  - id: ui-shell
+    prompt: |
+      Design the desktop shell preview described in BRIEF.md: "Horologium", a dark-locked, wallpaper-reactive,
+      horological clay-gothic Wayland shell inspired by neumorphism and Caelestia Shell, with steampunk elements.
+      Aim for a premium, cohesive result a ricer would actually want to use.
+    ui:
+      fixture: fixtures/ui/shell
+      shots:
+        - {name: wall1, page: index.html, query: "wall=1&time=21:47", width: 1920, height: 1080}
+        - {name: wall2, page: index.html, query: "wall=2&time=07:05", width: 1920, height: 1080}
+        - {name: wall3, page: index.html, query: "wall=3&time=12:30", width: 1920, height: 1080}
+    rubric:
+      - "Wallpaper-reactive: accents clearly derive from each wallpaper (3 shots differ meaningfully) while staying cohesive"
+      - "Dark-locked and legible on all three wallpapers, including the bright one (contrast, no washed-out panels)"
+      - "Horological centrepiece is crafted (mechanical/astronomical detail, complications), not a plain digital label"
+      - "Clay/neumorphic surfaces are convincing and consistent (one light direction, soft depth, coherent radii)"
+      - "Caelestia-like shell anatomy present and plausible: vertical bar + workspaces, tray/status, dashboard (media, calendar, stats), notifications"
+      - "Gothic and steampunk elements are tasteful and integrated (ornament, brass, gauges) without becoming kitsch"
+      - "Composition: clear hierarchy, alignment, spacing rhythm; the wallpaper still breathes; nothing cramped or overlapping"
+      - "Craft: typography choices and pairing, icon consistency, detail polish (shadows, borders, states)"
+
+  - id: ui-blog
+    prompt: |
+      Design and build the personal blog described in BRIEF.md: "Field Notes from the Interior", about finding
+      oneself and taming or mapping one's inner chaos. Use the copy in content/posts.md.
+    ui:
+      fixture: fixtures/ui/blog
+      shots:
+        - {name: home-desktop, page: index.html, width: 1440, height: 900, full: true}
+        - {name: home-mobile, page: index.html, width: 390, height: 844, full: true}
+        - {name: post-desktop, page: post.html, width: 1440, height: 900, full: true}
+        - {name: post-mobile, page: post.html, width: 390, height: 844, full: true}
+    rubric:
+      - "Theme is expressed through the design itself (chaos-to-map motif), memorable and original rather than a template"
+      - "Typography: fitting typeface pairing, clear scale, comfortable measure (about 60-75 characters) and line-height on the post"
+      - "Hierarchy and information architecture: title, intro, post list with metadata, navigation back home"
+      - "Layout and whitespace: rhythm, alignment, balance on desktop"
+      - "Mobile (390px): genuinely designed, readable, nothing cramped, clipped or overlapping"
+      - "Restraint and cohesion: limited palette, consistent details, the motif supports reading instead of fighting it"
+      - "Long-form craft on post.html: blockquote, ordered list, emphasis and spacing handled with care"
+      - "Accessibility: text contrast and sizes are comfortable on both widths"

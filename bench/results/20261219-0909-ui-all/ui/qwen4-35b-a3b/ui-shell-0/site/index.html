@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Horologium</title>
+<style>
+/* ============ fonts (local, OFL) ============ */
+@font-face{font-family:'Cinzel';src:url('assets/fonts/Cinzel.ttf') format('truetype');}
+@font-face{font-family:'Cormorant Garamond';src:url('assets/fonts/CormorantGaramond.ttf') format('truetype');}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;src:url('assets/fonts/CormorantGaramond-Italic.ttf') format('truetype');}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces.ttf') format('truetype');}
+@font-face{font-family:'IM Fell English';src:url('assets/fonts/IMFellEnglish.ttf') format('truetype');}
+@font-face{font-family:'IM Fell English';font-style:italic;src:url('assets/fonts/IMFellEnglish-Italic.ttf') format('truetype');}
+@font-face{font-family:'UnifrakturMaguntia';src:url('assets/fonts/UnifrakturMaguntia.ttf') format('truetype');}
+
+/* ============ tokens ============ */
+:root{
+  /* fallbacks — replaced at runtime by wallpaper-derived palette */
+  --ac:#7f9fe8; --ac2:#e8a97f; --glow:rgba(127,159,232,.30);
+  --s1:#101014; --s2:#17171d; --s3:#1e1e26; --edge:rgba(255,255,255,.07);
+  --ink:#ece6da; --muted:rgba(236,230,218,.66); --faint:rgba(236,230,218,.40);
+  --brass:#c8a366; --brass-dim:#8a6b3c; --brass-lt:#ecd9a8;
+  --raise:10px 14px 30px rgba(0,0,0,.55), -8px -10px 24px rgba(255,255,255,.04),
+          inset 1px 1px 0 rgba(255,255,255,.07), inset -2px -2px 6px rgba(0,0,0,.35);
+  --raise-sm:6px 8px 18px rgba(0,0,0,.5), -5px -6px 14px rgba(255,255,255,.035),
+          inset 1px 1px 0 rgba(255,255,255,.07), inset -1px -1px 4px rgba(0,0,0,.35);
+  --inset:inset 5px 6px 12px rgba(0,0,0,.55), inset -4px -4px 10px rgba(255,255,255,.05);
+  --r-lg:26px; --r-md:18px; --r-sm:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{
+  font-family:'Cormorant Garamond',serif;color:var(--ink);
+  background:#0a0a0d;position:relative;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'JetBrainsMono Nerd Font','JetBrains Mono',monospace}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;
+  font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;
+  display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;
+  font-feature-settings:'liga';-webkit-font-feature-settings:'liga';font-variation-settings:'FILL' 1;}
+
+/* ============ wallpaper + dark lock ============ */
+#wall{position:fixed;inset:0;background-size:cover;background-position:center;z-index:0}
+#shade{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(130% 100% at 50% 0%, rgba(6,6,9,.04) 0%, rgba(6,6,9,.40) 70%, rgba(5,5,8,.60) 100%),
+    linear-gradient(rgba(9,9,13,.24), rgba(9,9,13,.34));
+}
+#glowfield{position:fixed;left:50%;top:44%;width:1100px;height:1100px;z-index:1;
+  transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle, var(--glow) 0%, transparent 62%);
+  opacity:.5;filter:blur(10px);}
+
+/* ============ clay surfaces ============ */
+.clay{
+  background:linear-gradient(152deg, var(--s3) 0%, var(--s2) 42%, var(--s1) 100%);
+  border:1px solid var(--edge);
+  border-radius:var(--r-lg);
+  box-shadow:var(--raise);
+  position:relative;
+}
+.clay::before{ /* brass hairline, top catch-light */
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg, rgba(200,163,102,.20), rgba(200,163,102,0) 18%);
+  opacity:.5;
+}
+.rivet{position:absolute;width:9px;height:9px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 34% 30%, var(--brass-lt), var(--brass) 45%, var(--brass-dim) 80%, #3a2c14);
+  box-shadow:0 1px 3px rgba(0,0,0,.7), inset 0 -1px 1px rgba(0,0,0,.5);}
+.rivet.tl{top:11px;left:11px}.rivet.tr{top:11px;right:11px}
+.rivet.bl{bottom:11px;left:11px}.rivet.br{bottom:11px;right:11px}
+
+.card{position:fixed;z-index:5;padding:22px 24px;backdrop-filter:blur(10px)}
+.card h2{font-family:'Cinzel',serif;font-weight:600;font-size:15px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:10px}
+.card h2 .ms{color:var(--ac);font-size:19px}
+.card .sub{font-family:'IM Fell English',serif;font-style:italic;font-size:13.5px;color:var(--faint);margin-top:2px}
+.fleuron{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--brass);opacity:.85}
+.fleuron::before,.fleuron::after{content:"";height:1px;flex:1;
+  background:linear-gradient(90deg,transparent,rgba(200,163,102,.5),transparent)}
+
+/* ============ brand header ============ */
+#brand{position:fixed;top:26px;left:38px;z-index:6;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+#brand h1{font-family:'UnifrakturMaguntia',serif;font-weight:400;font-size:44px;line-height:1;
+  color:var(--ink);letter-spacing:.01em}
+#brand h1 em{font-style:normal;color:var(--ac)}
+#brand p{font-family:'Cinzel',serif;font-size:10.5px;letter-spacing:.42em;color:var(--muted);
+  margin-top:7px;text-transform:uppercase}
+
+/* ============ quick-toggle pill ============ */
+#pill{position:fixed;top:26px;left:50%;transform:translateX(-50%);z-index:6;
+  display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:40px;
+  background:linear-gradient(152deg,var(--s3),var(--s1));border:1px solid var(--edge);
+  box-shadow:var(--raise-sm);backdrop-filter:blur(10px)}
+#pill .tg{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  color:var(--muted);box-shadow:var(--inset);cursor:default}
+#pill .tg.on{color:var(--ac);box-shadow:var(--raise-sm),0 0 14px var(--glow);
+  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.06), transparent 70%)}
+#pill .sep{width:1px;height:26px;margin:0 6px;background:rgba(200,163,102,.35)}
+
+/* ============ right vertical bar ============ */
+#bar{position:fixed;top:16px;bottom:16px;right:18px;width:62px;z-index:6;
+  display:flex;flex-direction:column;align-items:center;padding:16px 0 14px;
+  border-radius:34px;background:linear-gradient(165deg,var(--s3),var(--s1) 70%);
+  border:1px solid var(--edge);box-shadow:var(--raise);backdrop-filter:blur(10px)}
+#bar .mono-h{font-family:'UnifrakturMaguntia',serif;font-size:26px;color:var(--ac);
+  text-shadow:0 0 12px var(--glow);line-height:1;margin-bottom:14px}
+#bar .wsp{display:flex;flex-direction:column;gap:10px}
+#bar .ws{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--faint);
+  box-shadow:var(--inset)}
+#bar .ws.on{color:#0d0c10;background:linear-gradient(160deg,var(--ac),var(--ac2));
+  box-shadow:0 0 16px var(--glow), inset 1px 1px 0 rgba(255,255,255,.4), 2px 3px 8px rgba(0,0,0,.5)}
+#bar .rule{width:26px;height:1px;margin:14px 0;background:linear-gradient(90deg,transparent,rgba(200,163,102,.55),transparent)}
+#bar .tray{display:flex;flex-direction:column;gap:16px;align-items:center;color:var(--muted);font-size:19px}
+#bar .tray .ms{filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#bar .clockmini{margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--muted);writing-mode:vertical-rl;letter-spacing:.18em;opacity:.85}
+
+/* ============ clock stack ============ */
+#stack{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);z-index:4;
+  display:flex;flex-direction:column;align-items:center;margin-right:40px}
+#archwrap{position:absolute;left:50%;top:-64px;transform:translateX(-50%);z-index:-1;pointer-events:none}
+#plaque{width:470px;padding:26px 26px 18px;display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(155deg,var(--s3),var(--s2) 45%,var(--s1));}
+#plaque svg{display:block}
+#caption{margin-top:14px;text-align:center}
+#caption .dateline{font-family:'IM Fell English',serif;font-style:italic;font-size:19px;color:var(--muted);
+  letter-spacing:.04em;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#caption .orn{margin-top:6px;color:var(--brass);font-size:15px;letter-spacing:.5em;opacity:.9}
+
+/* ============ notifications ============ */
+#notes{top:150px;left:38px;width:352px}
+.note{display:flex;gap:14px;padding:13px 14px;margin-top:12px;border-radius:var(--r-md);
+  background:linear-gradient(150deg,rgba(255,255,255,.035),rgba(0,0,0,.22));
+  border:1px solid var(--edge);box-shadow:var(--raise-sm)}
+.note .ic{flex:0 0 42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  color:var(--ac);box-shadow:var(--inset);font-size:21px}
+.note.amber .ic{color:var(--ac2)}
+.note b{font-family:'Cinzel',serif;font-size:13.5px;font-weight:600;letter-spacing:.04em;display:block}
+.note span{font-size:15.5px;color:var(--muted);line-height:1.25;display:block;margin-top:2px}
+.note time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);float:right}
+.badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#0d0c10;
+  background:linear-gradient(160deg,var(--ac),var(--ac2));border-radius:20px;padding:2px 8px;
+  box-shadow:0 0 10px var(--glow)}
+
+/* ============ media ============ */
+#media{left:38px;bottom:32px;width:392px}
+.track{display:flex;gap:16px;align-items:center;margin-top:14px}
+.art{flex:0 0 76px;height:76px;border-radius:16px;box-shadow:var(--raise-sm);
+  background:conic-gradient(from 210deg, var(--ac), var(--ac2), var(--ac));position:relative;overflow:hidden}
+.art::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%, transparent 26%, rgba(0,0,0,.55) 27%, transparent 29%),
+             radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,.4) 41%, transparent 43%),
+             radial-gradient(circle at 50% 50%, rgba(255,255,255,.25), transparent 55%)}
+.meta b{font-family:'Fraunces',serif;font-size:19px;font-weight:600;display:block}
+.meta i{font-family:'IM Fell English',serif;font-style:italic;font-size:14.5px;color:var(--muted)}
+.prog{margin-top:14px;height:7px;border-radius:6px;box-shadow:var(--inset);position:relative;
+  background:rgba(0,0,0,.35)}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:41%;border-radius:6px;
+  background:linear-gradient(90deg,var(--ac2),var(--ac));box-shadow:0 0 10px var(--glow)}
+.prog i::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);
+  width:13px;height:13px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--brass-lt),var(--brass) 55%,var(--brass-dim));
+  box-shadow:0 1px 4px rgba(0,0,0,.7)}
+.times{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--faint);margin-top:6px}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:8px}
+.ctrl .ms{font-size:26px;color:var(--muted)}
+.ctrl .play{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--ac);
+  background:linear-gradient(150deg,var(--s3),var(--s1));box-shadow:var(--raise-sm),0 0 16px var(--glow);
+  border:1px solid var(--edge)}
+.ctrl .play .ms{font-size:28px}
+
+/* ============ engine / gauges ============ */
+#engine{right:104px;bottom:32px;width:396px}
+.gauges{display:flex;justify-content:space-between;margin-top:10px}
+.gauge{width:104px;text-align:center}
+.gauge svg{display:block;margin:0 auto}
+.gauge .lbl{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.28em;color:var(--muted);margin-top:4px}
+.gauge .val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink)}
+.gauge .val em{font-style:normal;color:var(--faint);font-size:10px}
+#engine .foot{margin-top:14px;padding-top:12px;border-top:1px solid rgba(200,163,102,.25);
+  display:flex;justify-content:space-between;font-family:'IM Fell English',serif;
+  font-style:italic;font-size:13.5px;color:var(--faint)}
+
+/* ============ calendar ============ */
+#cal{left:50%;bottom:32px;transform:translateX(-50%);width:312px;padding:20px 22px}
+#cal header{display:flex;align-items:baseline;justify-content:space-between}
+#cal h2{font-size:14px}
+#cal .yr{font-family:'IM Fell English',serif;font-style:italic;font-size:14px;color:var(--brass)}
+#cal table{width:100%;border-collapse:collapse;margin-top:10px}
+#cal th{font-family:'Cinzel',serif;font-weight:600;font-size:10px;letter-spacing:.1em;
+  color:var(--faint);padding:4px 0}
+#cal td{text-align:center;font-size:15px;color:var(--muted);padding:4.5px 0;border-radius:10px}
+#cal td.dim{color:rgba(236,230,218,.18)}
+#cal td.today{color:#0d0c10;font-weight:700;background:linear-gradient(160deg,var(--ac),var(--ac2));
+  box-shadow:0 0 12px var(--glow), inset 1px 1px 0 rgba(255,255,255,.35)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<div id="shade"></div>
+<div id="glowfield"></div>
+
+<!-- brand -->
+<header id="brand">
+  <h1>H<em>o</em>rologium</h1>
+  <p>Shell of the Mechanical Hours</p>
+</header>
+
+<!-- quick toggles -->
+<div id="pill">
+  <div class="tg on"><span class="ms">wifi</span></div>
+  <div class="tg on"><span class="ms"> bluetooth</span></div>
+  <div class="tg on"><span class="ms">dark_mode</span></div>
+  <div class="tg"><span class="ms">volume_up</span></div>
+  <div class="sep"></div>
+  <div class="tg"><span class="ms">settings</span></div>
+</div>
+
+<!-- right bar -->
+<aside id="bar">
+  <div class="mono-h">H</div>
+  <div class="wsp">
+    <div class="ws on">I</div><div class="ws">II</div><div class="ws on" style="opacity:.55">III</div>
+    <div class="ws">IV</div><div class="ws">V</div>
+  </div>
+  <div class="rule"></div>
+  <div class="tray">
+    <span class="ms">wifi</span>
+    <span class="ms">battery_full</span>
+    <span class="ms">volume_up</span>
+    <span class="ms">notifications</span>
+  </div>
+  <div class="clockmini" id="barmenu">21:47</div>
+</aside>
+
+<!-- gothic arch + clock -->
+<main id="stack">
+  <div id="archwrap">
+    <svg width="620" height="700" viewBox="0 0 620 700" fill="none">
+      <path d="M60 690 L60 250 Q60 92 310 22 Q560 92 560 250 L560 690"
+            stroke="var(--ac)" stroke-opacity=".28" stroke-width="2"/>
+      <path d="M84 690 L84 258 Q84 112 310 48 Q536 112 536 258 L536 690"
+            stroke="var(--brass)" stroke-opacity=".30" stroke-width="1.2"/>
+      <path d="M310 22 L310 60 M292 40 L328 40" stroke="var(--brass)" stroke-opacity=".5" stroke-width="1.4"/>
+      <circle cx="310" cy="14" r="4" fill="var(--brass)" fill-opacity=".6"/>
+    </svg>
+  </div>
+  <div id="plaque" class="clay">
+    <span class="rivet tl"></span><span class="rivet tr"></span>
+    <span class="rivet bl"></span><span class="rivet br"></span>
+    <svg id="clocksvg" width="418" height="418" viewBox="0 0 418 418"></svg>
+    <div id="caption">
+      <div class="dateline" id="dateline">—</div>
+      <div class="orn">❦ ❦ ❦</div>
+    </div>
+  </div>
+</main>
+
+<!-- notifications -->
+<section id="notes" class="card clay">
+  <span class="rivet tl"></span><span class="rivet tr"></span>
+  <h2><span class="ms">notifications</span> Dispatches <span class="badge">2</span></h2>
+  <div class="note">
+    <div class="ic"><span class="ms">deployed_code</span></div>
+    <div><time>21:41</time><b>Vault Daemon</b>
+      <span>Snapshot of the hour-archive sealed and verified.</span></div>
+  </div>
+  <div class="note amber">
+    <div class="ic"><span class="ms">mail</span></div>
+    <div><time>20:58</time><b>Brass Post</b>
+      <span>Two letters await the wax — from E. Greywater.</span></div>
+  </div>
+</section>
+
+<!-- media -->
+<section id="media" class="card clay">
+  <span class="rivet tl"></span><span class="rivet tr"></span>
+  <span class="rivet bl"></span><span class="rivet br"></span>
+  <h2><span class="ms">equalizer</span> Gramophone</h2>
+  <div class="track">
+    <div class="art"></div>
+    <div class="meta">
+      <b>Clockwork Nocturne</b>
+      <i>E. Greywater — Op. XXV, “Vesper”</i>
+    </div>
+  </div>
+  <div class="prog"><i></i></div>
+  <div class="times"><span>1:24</span><span>3:26</span></div>
+  <div class="ctrl">
+    <span class="ms">skip_previous</span>
+    <div class="play"><span class="ms">pause</span></div>
+    <span class="ms">skip_next</span>
+  </div>
+</section>
+
+<!-- engine gauges -->
+<section id="engine" class="card clay">
+  <span class="rivet tl"></span><span class="rivet tr"></span>
+  <span class="rivet bl"></span><span class="rivet br"></span>
+  <h2><span class="ms">precision_manufacturing</span> The Engine</h2>
+  <div class="gauges" id="gauges"></div>
+  <div class="foot"><span>uptime · XIV days, VI hours</span><span>calibre 0.9.4</span></div>
+</section>
+
+<!-- calendar -->
+<section id="cal" class="card clay">
+  <header><h2><span class="ms">calendar_month</span> <span id="calmonth">Month</span></h2>
+  <span class="yr" id="calyear">—</span></header>
+  <table id="calgrid"></table>
+</section>
+
+<script>
+"use strict";
+/* ================= URL params ================= */
+const P = new URLSearchParams(location.search);
+const WALL = Math.min(3, Math.max(1, parseInt(P.get("wall") || "1", 10) || 1));
+const FIXED = /^\d{1,2}:\d{2}$/.test(P.get("time") || "") ? P.get("time") : null;
+document.getElementById("wall").style.backgroundImage = `url('assets/wall-${WALL}.jpg')`;
+
+/* ================= wallpaper-reactive palette ================= */
+function rgb2hsl(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0; const l = (mx + mn) / 2, s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (d !== 0) {
+    if (mx === r) h = ((g - b) / d) % 6;
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return { h, s, l };
+}
+function applyPalette(hue, sat2) {
+  const h = ((hue % 360) + 360) % 360;
+  const h2 = (h + 150 + (sat2 ? 20 : 0)) % 360;
+  const rs = document.documentElement.style;
+  rs.setProperty("--ac",   `hsl(${h.toFixed(1)} 68% 64%)`);
+  rs.setProperty("--ac2",  `hsl(${h2.toFixed(1)} 58% 62%)`);
+  rs.setProperty("--glow", `hsla(${h.toFixed(1)}, 78%, 62%, .32)`);
+  rs.setProperty("--s1",   `hsl(${h.toFixed(1)} 15% 8%)`);
+  rs.setProperty("--s2",   `hsl(${h.toFixed(1)} 14% 11%)`);
+  rs.setProperty("--s3",   `hsl(${h.toFixed(1)} 13% 14%)`);
+  rs.setProperty("--edge", `hsla(${h.toFixed(1)}, 30%, 70%, .10)`);
+}
+(function sampleWallpaper() {
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const W = 96, H = 54;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, W, H);
+      const d = cx.getImageData(0, 0, W, H).data;
+      const bins = Array.from({ length: 24 }, () => ({ w: 0, hs: 0, n: 0 }));
+      let ar = 0, ag = 0, ab = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+        ar += r; ag += g; ab += b;
+        const { h, s, l } = rgb2hsl(r, g, b);
+        if (s > 0.16 && l > 0.10 && l < 0.92) {
+          const bw = s * Math.max(0, 1 - Math.abs(l - 0.55) * 1.5);
+          const B = bins[Math.floor(h / 15) % 24];
+          B.w += bw; B.hs += h * bw; B.n++;
+        }
+      }
+      const n = W * H; ar /= n; ag /= n; ab /= n;
+      const avg = rgb2hsl(ar, ag, ab);
+      let bi = 0;
+      for (let i = 1; i < 24; i++) if (bins[i].w > bins[bi].w) bi = i;
+      if (bins[bi].w > 0.5) {
+        const best = bi;
+        // second distinct hue, at least 3 bins away
+        let sj = -1, sw = 0.5;
+        for (let i = 0; i < 24; i++) {
+          const dist = Math.min(Math.abs(i - bi), 24 - Math.abs(i - bi));
+          if (dist >= 3 && bins[i].w > sw) { sw = bins[i].w; sj = i; }
+        }
+        const hue = best >= 0 ? (bins[best].hs / bins[best].w) : avg.h;
+        applyPalette(hue, sj >= 0);
+        if (sj >= 0) document.documentElement.style.setProperty(
+          "--ac2", `hsl(${((bins[sj].hs / bins[sj].w) % 360).toFixed(1)} 55% 62%)`);
+      } else {
+        applyPalette(avg.h, false);
+      }
+    } catch (e) { applyPalette(225, false); }
+  };
+  img.onerror = () => applyPalette(225, false);
+  img.src = `assets/wall-${WALL}.jpg`;
+})();
+
+/* ================= gear / gauge builders ================= */
+const NS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function gearPath(cx, cy, R, teeth, depth) {
+  const pts = [], step = (Math.PI * 2) / teeth, tw = step * 0.30;
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step;
+    const seq = [
+      [a - tw, R], [a + tw, R],
+      [a + step * 0.5 - tw * 0.9, R - depth], [a + step * 0.5 + tw * 0.9, R - depth]
+    ];
+    for (const [ang, rad] of seq)
+      pts.push((cx + Math.cos(ang) * rad).toFixed(1) + " " + (cy + Math.sin(ang) * rad).toFixed(1));
+  }
+  return "M" + pts.join("L") + "Z";
+}
+
+/* ================= the clock ================= */
+const svg = document.getElementById("clocksvg");
+const CX = 209, CY = 209;
+(function buildClock() {
+  const defs = el("defs", {}, svg);
+  const rg = el("radialGradient", { id: "dial", cx: "42%", cy: "38%", r: "75%" }, defs);
+  el("stop", { offset: "0%", "stop-color": "#23222b" }, rg);
+  el("stop", { offset: "62%", "stop-color": "#15141a" }, rg);
+  el("stop", { offset: "100%", "stop-color": "#0c0b10" }, rg);
+  const bg = el("linearGradient", { id: "brassg", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
+  el("stop", { offset: "0%", "stop-color": "#ecd9a8" }, bg);
+  el("stop", { offset: "45%", "stop-color": "#c8a366" }, bg);
+  el("stop", { offset: "100%", "stop-color": "#77582e" }, bg);
+  const sh = el("radialGradient", { id: "glass", cx: "35%", cy: "28%", r: "80%" }, defs);
+  el("stop", { offset: "0%", "stop-color": "rgba(255,255,255,.10)" }, sh);
+  el("stop", { offset: "55%", "stop-color": "rgba(255,255,255,0)" }, sh);
+
+  /* big ghost gear behind dial */
+  const ghost = el("path", {
+    d: gearPath(CX, CY, 200, 18, 26), fill: "var(--ac)", opacity: ".05",
+    "fill-rule": "evenodd"
+  }, svg);
+  el("circle", { cx: CX, cy: CY, r: 60, fill: "#0c0b10", opacity: ".9" }, svg);
+
+  /* bezel */
+  el("circle", { cx: CX, cy: CY, r: 196, fill: "none", stroke: "url(#brassg)", "stroke-width": 7 }, svg);
+  el("circle", { cx: CX, cy: CY, r: 189, fill: "none", stroke: "rgba(0,0,0,.6)", "stroke-width": 2 }, svg);
+  for (let i = 0; i < 8; i++) {           /* bezel screws */
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    el("circle", { cx: CX + Math.cos(a) * 196, cy: CY + Math.sin(a) * 196, r: 3.4,
+      fill: "url(#brassg)", stroke: "rgba(0,0,0,.55)", "stroke-width": 1 }, svg);
+  }
+
+  /* dial */
+  el("circle", { cx: CX, cy: CY, r: 186, fill: "url(#dial)", stroke: "rgba(200,163,102,.28)", "stroke-width": 1 }, svg);
+
+  /* minute track */
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, major = i % 5 === 0;
+    const r1 = major ? 168 : 174, r2 = 180;
+    el("line", {
+      x1: CX + Math.cos(a) * r1, y1: CY + Math.sin(a) * r1,
+      x2: CX + Math.cos(a) * r2, y2: CY + Math.sin(a) * r2,
+      stroke: major ? "var(--brass)" : "rgba(236,230,218,.30)",
+      "stroke-width": major ? 2.4 : 1
+    }, svg);
+  }
+
+  /* roman numerals */
+  const NUM = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2, r = 146;
+    const t = el("text", {
+      x: CX + Math.cos(a) * r, y: CY + Math.sin(a) * r,
+      "text-anchor": "middle", "dominant-baseline": "central",
+      "font-family": "Cinzel, serif", "font-size": i % 3 === 0 ? 25 : 21,
+      "font-weight": 600, fill: i === 0 ? "var(--brass-lt)" : "#d9d2c2",
+      opacity: i === 0 ? 1 : 0.92
+    }, svg);
+    t.textContent = NUM[i];
+  }
+
+  /* brand engraving */
+  const brand = el("text", { x: CX, y: CY - 62, "text-anchor": "middle",
+    "font-family": "Cinzel, serif", "font-size": 13, "letter-spacing": "4",
+    fill: "var(--brass)", "font-weight": 600 }, svg);
+  brand.textContent = "HOROLOGIUM";
+  const sub = el("text", { x: CX, y: CY - 44, "text-anchor": "middle",
+    "font-family": "'IM Fell English', serif", "font-style": "italic", "font-size": 11.5,
+    fill: "rgba(236,230,218,.55)" }, svg);
+  sub.textContent = "tempus fugit · noctesque diesque";
+
+  /* ---- complication: open gear aperture at 9 ---- */
+  const gx = CX - 92, gy = CY;
+  el("circle", { cx: gx, cy: gy, r: 37, fill: "#0a090d", stroke: "url(#brassg)", "stroke-width": 2.4 }, svg);
+  el("path", { d: gearPath(gx, gy, 30, 12, 8), fill: "url(#brassg)", opacity: ".9",
+    "fill-rule": "evenodd" }, svg);
+  el("circle", { cx: gx, cy: gy, r: 9, fill: "#0a090d", stroke: "var(--brass-dim)", "stroke-width": 1.5 }, svg);
+  el("circle", { cx: gx, cy: gy, r: 3, fill: "var(--brass)" }, svg);
+
+  /* ---- complication: date window at 3 ---- */
+  const dx = CX + 92, dy = CY;
+  el("rect", { x: dx - 24, y: dy - 15, width: 48, height: 30, rx: 7,
+    fill: "#0a090d", stroke: "url(#brassg)", "stroke-width": 2 }, svg);
+  const dt = el("text", { x: dx, y: dy + 1, "text-anchor": "middle", "dominant-baseline": "central",
+    "font-family": "'JetBrains Mono', monospace", "font-size": 17, fill: "#e8e1d2",
+    "font-weight": 700 }, svg);
+  dt.textContent = "__DAY__";
+
+  /* ---- complication: moonphase at 6 ---- */
+  const mx = CX, my = CY + 92, mr = 30;
+  const clip = el("clipPath", { id: "moonclip" }, defs);
+  el("circle", { cx: mx, cy: my, r: mr }, clip);
+  el("circle", { cx: mx, cy: my, r: mr + 2, fill: "#0a090d", stroke: "url(#brassg)", "stroke-width": 2.2 }, svg);
+  const sky = el("g", { "clip-path": "url(#moonclip)" }, svg);
+  el("circle", { cx: mx, cy: my, r: mr, fill: "#101321" }, sky);
+  [[-14, -10, 1.2], [12, -16, 1], [16, 8, 1.3], [-8, 16, 1], [-18, 6, .9]].forEach(([ox, oy, r]) =>
+    el("circle", { cx: mx + ox, cy: my + oy, r, fill: "rgba(236,230,218,.5)" }, sky));
+  el("circle", { cx: mx + 6, cy: my - 2, r: 13, fill: "#e9dfc8" }, sky);
+  el("circle", { cx: mx + 1.5, cy: my - 5, r: 2.6, fill: "rgba(0,0,0,.14)" }, sky);
+  el("circle", { cx: mx + 10, cy: my + 3, r: 2, fill: "rgba(0,0,0,.12)" }, sky);
+  /* phase shade — waxing gibbous */
+  el("ellipse", { cx: mx - 6, cy: my - 2, rx: 11, ry: 13.5, fill: "#101321", "clip-path": "url(#moonclip)" }, sky);
+
+  /* ---- hands ---- */
+  const hourG = el("g", { id: "hHand" }, svg);
+  el("path", { d: `M ${CX - 5} ${CY + 18} L ${CX} ${CY - 88} L ${CX + 5} ${CY + 18} Z`,
+    fill: "#15141a", stroke: "var(--brass)", "stroke-width": 1.6 }, hourG);
+  el("path", { d: `M ${CX} ${CY - 88} q -7 -10 0 -20 q 7 10 0 20`, fill: "var(--brass)" }, hourG);
+  const minG = el("g", { id: "mHand" }, svg);
+  el("path", { d: `M ${CX - 3.6} ${CY + 24} L ${CX} ${CY - 132} L ${CX + 3.6} ${CY + 24} Z`,
+    fill: "#15141a", stroke: "var(--brass)", "stroke-width": 1.4 }, minG);
+  el("path", { d: `M ${CX} ${CY - 132} q -6 -9 0 -18 q 6 9 0 18`, fill: "var(--brass)" }, minG);
+  const secG = el("g", { id: "sHand" }, svg);
+  el("line", { x1: CX, y1: CY + 34, x2: CX, y2: CY - 150, stroke: "var(--ac)", "stroke-width": 1.8 }, secG);
+  el("circle", { cx: CX, cy: CY + 34, r: 4.5, fill: "var(--ac)" }, secG);
+  el("circle", { cx: CX, cy: CY, r: 8, fill: "url(#brassg)", stroke: "rgba(0,0,0,.6)", "stroke-width": 1.5 }, svg);
+  el("circle", { cx: CX, cy: CY, r: 3, fill: "#0c0b10" }, svg);
+
+  /* glass */
+  el("circle", { cx: CX, cy: CY, r: 186, fill: "url(#glass)", "pointer-events": "none" }, svg);
+})();
+
+/* ================= time ================= */
+function nowHMS() {
+  if (FIXED) { const [h, m] = FIXED.split(":").map(Number); return { h, m, s: 0 }; }
+  const d = new Date(); return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds() };
+}
+function renderTime() {
+  const { h, m, s } = nowHMS();
+  const ha = ((h % 12) + m / 60) * 30, ma = (m + s / 60) * 6, sa = s * 6;
+  document.getElementById("hHand").setAttribute("transform", `rotate(${ha} ${CX} ${CY})`);
+  document.getElementById("mHand").setAttribute("transform", `rotate(${ma} ${CX} ${CY})`);
+  document.getElementById("sHand").setAttribute("transform", `rotate(${sa} ${CX} ${CY})`);
+  const hh = String(h).padStart(2, "0"), mm = String(m).padStart(2, "0");
+  document.getElementById("barmenu").textContent = `${hh}:${mm}`;
+}
+renderTime();
+if (!FIXED) setInterval(() => { renderTime(); }, 1000);
+
+/* date-dependent text */
+(function dates() {
+  const d = new Date();
+  const day = d.getDate();
+  const svgText = [...svg.querySelectorAll("text")].find(t => t.textContent === "__DAY__");
+  if (svgText) svgText.textContent = day;
+  const MONTHS = ["January","February","March","April","May","June","July","August",
+                  "September","October","November","December"];
+  const WD = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const suf = (() => { const v = day % 100; if (v >= 11 && v <= 13) return "th";
+    return (["th","st","nd","rd"])[day % 10] || "th"; })();
+  document.getElementById("dateline").textContent =
+    `${WD[d.getDay()]}, the ${day}${suf} of ${MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+  /* calendar */
+  document.getElementById("calmonth").textContent = MONTHS[d.getMonth()];
+  document.getElementById("calyear").textContent = "Anno " + d.getFullYear();
+  const first = new Date(d.getFullYear(), d.getMonth(), 1);
+  const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const tbl = document.getElementById("calgrid");
+  let html = "<tr>" + ["S","M","T","W","T","F","S"].map(x => `<th>${x}</th>`).join("") + "</tr><tr>";
+  for (let i = 0; i < first.getDay(); i++) html += "<td class='dim'>·</td>";
+  let col = first.getDay();
+  for (let i = 1; i <= days; i++) {
+    html += `<td${i === d.getDate() ? " class='today'" : ""}>${i}</td>`;
+    if (++col === 7) { col = 0; html += "</tr><tr>"; }
+  }
+  html += "<td class='dim'>·</td></tr>";
+  tbl.innerHTML = html;
+})();
+
+/* ================= gauges ================= */
+(function gauges() {
+  const specs = [
+    { label: "CPU",  val: 38, max: 100, unit: "%" },
+    { label: "RAM",  val: 62, max: 100, unit: "%" },
+    { label: "BOILER", val: 47, max: 120, unit: "°C" }
+  ];
+  const host = document.getElementById("gauges");
+  specs.forEach(sp => {
+    const wrap = document.createElement("div"); wrap.className = "gauge";
+    const s = el("svg", { width: 96, height: 86, viewBox: "0 0 96 86" });
+    const gx = 48, gy = 46, R = 36;
+    const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;      /* 270° sweep */
+    /* ring */
+    el("circle", { cx: gx, cy: gy, r: R + 6, fill: "#0d0c11", stroke: "url(#gbez)", "stroke-width": 3 }, s);
+    if (!document.getElementById("gbez")) {
+      const defs = el("defs", {}, s);
+      const g = el("linearGradient", { id: "gbez", x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+      el("stop", { offset: "0%", "stop-color": "#ecd9a8" }, g);
+      el("stop", { offset: "100%", "stop-color": "#77582e" }, g);
+    }
+    /* ticks */
+    for (let i = 0; i <= 10; i++) {
+      const a = a0 + (a1 - a0) * (i / 10), major = i % 5 === 0;
+      el("line", {
+        x1: gx + Math.cos(a) * (R - (major ? 9 : 6)), y1: gy + Math.sin(a) * (R - (major ? 9 : 6)),
+        x2: gx + Math.cos(a) * (R - 1), y2: gy + Math.sin(a) * (R - 1),
+        stroke: major ? "var(--brass)" : "rgba(236,230,218,.35)", "stroke-width": major ? 2 : 1
+      }, s);
+    }
+    /* value arc */
+    const frac = Math.min(1, sp.val / sp.max);
+    const ae = a0 + (a1 - a0) * frac;
+    const large = (ae - a0) > Math.PI ? 1 : 0;
+    el("path", {
+      d: `M ${gx + Math.cos(a0) * (R - 3)} ${gy + Math.sin(a0) * (R - 3)}
+          A ${R - 3} ${R - 3} 0 ${large} 1 ${gx + Math.cos(ae) * (R - 3)} ${gy + Math.sin(ae) * (R - 3)}`,
+      fill: "none", stroke: "var(--ac)", "stroke-width": 3.4, "stroke-linecap": "round",
+      opacity: ".85", style: "filter:drop-shadow(0 0 4px var(--glow))"
+    }, s);
+    /* needle */
+    el("line", { x1: gx - Math.cos(ae + Math.PI) * 7, y1: gy - Math.sin(ae + Math.PI) * 7,
+      x2: gx + Math.cos(ae) * (R - 10), y2: gy + Math.sin(ae) * (R - 10),
+      stroke: "#e8e1d2", "stroke-width": 2, "stroke-linecap": "round" }, s);
+    el("circle", { cx: gx, cy: gy, r: 4.5, fill: "url(#gbez)", stroke: "rgba(0,0,0,.6)" }, s);
+    wrap.appendChild(s);
+    wrap.insertAdjacentHTML("beforeend",
+      `<div class="lbl">${sp.label}</div><div class="val">${sp.val}<em> ${sp.unit}</em></div>`);
+    host.appendChild(wrap);
+  });
+})();
+</script>
+</body>
+</html>

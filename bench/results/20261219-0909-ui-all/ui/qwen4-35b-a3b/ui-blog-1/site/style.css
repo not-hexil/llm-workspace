@@ -1,0 +1,475 @@
+/* ============================================================
+   Field Notes from the Interior — field notebook / cartography
+   ============================================================ */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("assets/fonts/Cinzel.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/fonts/CormorantGaramond.ttf") format("truetype");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/fonts/CormorantGaramond-Italic.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("assets/fonts/Fraunces.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell English";
+  src: url("assets/fonts/IMFellEnglish.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell English";
+  src: url("assets/fonts/IMFellEnglish-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "UnifrakturMaguntia";
+  src: url("assets/fonts/UnifrakturMaguntia.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f4eee0;
+  --paper-deep: #ece4d2;
+  --ink: #2e2a23;
+  --ink-soft: #5c554a;
+  --ink-faint: #6b6355;
+  --rust: #96431f;
+  --rust-soft: #b06a44;
+  --sea: #43625d;
+  --contour: #b3a68c;
+  --rule: #d8cdb6;
+  --serif: "Cormorant Garamond", "Noto Serif", Georgia, serif;
+  --display: "Fraunces", "Noto Serif", Georgia, serif;
+  --label: "Cinzel", "Noto Serif", Georgia, serif;
+  --fell: "IM Fell English", "Noto Serif", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  /* faint notebook grain */
+  background-image:
+    radial-gradient(rgba(46, 42, 35, 0.045) 1px, transparent 1.4px),
+    linear-gradient(180deg, rgba(150, 67, 31, 0.03), transparent 220px);
+  background-size: 26px 26px, 100% 100%;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ---------- masthead ---------- */
+
+.masthead {
+  position: relative;
+  padding: 72px 0 40px;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.contours path, .contours ellipse, .contours circle {
+  fill: none;
+  stroke: var(--contour);
+  stroke-width: 1.1;
+}
+
+.masthead .kicker {
+  position: relative;
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+
+.masthead h1 {
+  position: relative;
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: clamp(2rem, 5.2vw, 3.4rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 auto;
+  max-width: 18ch;
+  line-height: 1.25;
+}
+
+.masthead .rule-ornament {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 22px auto 0;
+  color: var(--rust);
+  font-size: 1rem;
+}
+.masthead .rule-ornament::before,
+.masthead .rule-ornament::after {
+  content: "";
+  width: 72px;
+  height: 1px;
+  background: var(--contour);
+}
+
+.intro {
+  position: relative;
+  max-width: 46ch;
+  margin: 26px auto 0;
+  font-size: 1.35rem;
+  color: var(--ink-soft);
+}
+.intro em { color: var(--rust); }
+
+/* ---------- section labels ---------- */
+
+.section-label {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-family: var(--label);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 56px 0 8px;
+}
+.section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+  align-self: center;
+}
+
+/* ---------- post list ---------- */
+
+.post-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0 0 0 38px;
+  position: relative;
+}
+
+.post-entry {
+  position: relative;
+  padding: 30px 0 34px;
+  border-bottom: 1px solid var(--rule);
+}
+.post-entry:last-child { border-bottom: none; }
+
+/* dashed survey line down the left of the list */
+.post-list::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 30px;
+  bottom: 30px;
+  width: 0;
+  border-left: 1px dashed var(--contour);
+}
+
+.post-entry .fig {
+  position: relative;
+  display: inline-block;
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--rust);
+  letter-spacing: 0.05em;
+}
+.post-entry .fig::before {
+  content: "";
+  position: absolute;
+  left: -32px;
+  top: 0.55em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rust-soft);
+  background: var(--paper);
+}
+
+.post-entry h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  line-height: 1.15;
+  margin: 8px 0 6px;
+  letter-spacing: 0.01em;
+}
+.post-entry h2 a {
+  color: var(--ink);
+  text-decoration: none;
+  background-image: linear-gradient(var(--rust-soft), var(--rust-soft));
+  background-size: 0% 1.5px;
+  background-repeat: no-repeat;
+  background-position: 0 96%;
+  transition: background-size 0.35s ease;
+}
+.post-entry h2 a:hover,
+.post-entry h2 a:focus-visible { background-size: 100% 1.5px; }
+
+.post-meta {
+  font-family: var(--fell);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  margin: 0 0 12px;
+}
+.post-meta .dot { color: var(--rust-soft); padding: 0 6px; }
+
+.post-excerpt {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1.25rem;
+}
+.post-excerpt em { color: var(--ink); }
+
+.read-note {
+  display: inline-block;
+  margin-top: 14px;
+  font-family: var(--label);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+/* ---------- footer ---------- */
+
+.colophon {
+  margin-top: 72px;
+  padding: 34px 0 48px;
+  border-top: 1px solid var(--rule);
+  text-align: center;
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-faint);
+}
+.colophon .blackletter {
+  font-family: "UnifrakturMaguntia", serif;
+  font-style: normal;
+  font-size: 1.35rem;
+  color: var(--ink-soft);
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* ============================================================
+   Post page
+   ============================================================ */
+
+.post-bar {
+  padding: 26px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--label);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+  transition: color 0.25s ease;
+}
+.back-link:hover, .back-link:focus-visible { color: var(--rust); }
+.back-link .arrow { font-family: var(--serif); font-size: 1.1rem; }
+
+.post-header {
+  position: relative;
+  padding: 64px 0 8px;
+  text-align: center;
+}
+
+.post-header .fig {
+  font-family: var(--fell);
+  font-style: italic;
+  color: var(--rust);
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+}
+
+.post-header h1 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+  line-height: 1.08;
+  margin: 10px auto 18px;
+  max-width: 16ch;
+}
+
+.post-header .post-meta { font-size: 1.05rem; }
+
+/* the survey line under the header */
+.survey-line {
+  position: relative;
+  width: min(560px, 84%);
+  margin: 34px auto 0;
+  height: 22px;
+  color: var(--contour);
+}
+.survey-line svg { display: block; width: 100%; height: 100%; }
+.survey-line path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-dasharray: 6 5;
+}
+.survey-line .pin {
+  fill: var(--rust);
+  stroke: none;
+}
+
+/* ---------- article body ---------- */
+
+article {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 44px 32px 24px;
+  font-size: 1.32rem;
+  line-height: 1.78;
+}
+
+article p { margin: 0 0 1.35em; }
+
+article p:first-of-type::first-letter {
+  font-family: "UnifrakturMaguntia", serif;
+  font-size: 3.4em;
+  float: left;
+  line-height: 0.82;
+  padding: 0.08em 0.12em 0 0;
+  color: var(--rust);
+}
+
+article strong { font-weight: 700; color: var(--ink); }
+
+article blockquote {
+  margin: 2.2em 0;
+  padding: 0 0 0 28px;
+  border-left: 2px solid var(--rust-soft);
+  font-family: var(--display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.42em;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+article blockquote p { margin: 0; }
+
+article ol {
+  counter-reset: field;
+  list-style: none;
+  margin: 1.6em 0 2em;
+  padding: 0;
+}
+article ol li {
+  counter-increment: field;
+  position: relative;
+  padding: 0.55em 0 0.55em 58px;
+  border-bottom: 1px dashed var(--rule);
+}
+article ol li:last-child { border-bottom: none; }
+article ol li::before {
+  content: counter(field, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 0.72em;
+  letter-spacing: 0.12em;
+  color: var(--rust);
+}
+article ol li::after {
+  content: "";
+  position: absolute;
+  left: 34px;
+  top: 1.28em;
+  width: 14px;
+  height: 1px;
+  background: var(--contour);
+}
+
+/* marginal survey mark for the article */
+article .margin-mark {
+  display: block;
+  margin: 3em auto 0;
+  width: 120px;
+  color: var(--contour);
+  text-align: center;
+}
+article .margin-mark svg { width: 100%; height: auto; display: block; }
+article .margin-mark .cap {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--fell);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-faint);
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 20px; }
+  body { font-size: 1.2rem; }
+  .masthead { padding: 52px 0 32px; }
+  .post-list { padding-left: 30px; }
+  .post-list::before { left: 2px; }
+  .post-entry { padding: 24px 0 28px; }
+  .post-entry .fig::before { left: -27px; }
+  article { padding: 32px 20px 16px; font-size: 1.22rem; }
+  article blockquote { padding-left: 20px; font-size: 1.3em; }
+  article ol li { padding-left: 46px; }
+  article ol li::after { left: 27px; }
+  .intro { font-size: 1.22rem; }
+}

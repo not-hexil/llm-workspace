@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horologium — a clay-gothic Wayland shell</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wallpaper" id="wallpaper" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ===== Brand plate ===== -->
+<header class="brand clay" aria-label="Horologium">
+  <div class="brand-eyebrow"><span class="tiny-gear" id="tinyGear" aria-hidden="true"></span><span>Atelier d&rsquo;Horlogerie</span></div>
+  <div class="brand-word">Horologium</div>
+  <div class="brand-tag">A keeper of hours — woven of dusk, brass &amp; ivory</div>
+</header>
+
+<!-- ===== Left vertical bar ===== -->
+<aside class="bar clay" aria-label="Shell bar">
+  <button class="launcher" id="launcherBtn" aria-label="Dashboard" title="Dashboard">
+    <svg class="launcher-gear" id="launcherGear" viewBox="0 0 100 100" aria-hidden="true"></svg>
+  </button>
+
+  <div class="bar-sep" aria-hidden="true"></div>
+
+  <nav class="workspaces" aria-label="Workspaces">
+    <button class="ws active" data-ws="1" aria-label="Workspace 1">
+      <svg class="ws-arch" viewBox="0 0 42 54" aria-hidden="true"><path d="M5 52 V24 C5 12 12 7 21 3 C30 7 37 12 37 24 V52 Z"/></svg>
+      <span class="ws-n">1</span>
+    </button>
+    <button class="ws" data-ws="2" aria-label="Workspace 2">
+      <svg class="ws-arch" viewBox="0 0 42 54" aria-hidden="true"><path d="M5 52 V24 C5 12 12 7 21 3 C30 7 37 12 37 24 V52 Z"/></svg>
+      <span class="ws-n">2</span>
+    </button>
+    <button class="ws" data-ws="3" aria-label="Workspace 3">
+      <svg class="ws-arch" viewBox="0 0 42 54" aria-hidden="true"><path d="M5 52 V24 C5 12 12 7 21 3 C30 7 37 12 37 24 V52 Z"/></svg>
+      <span class="ws-n">3</span>
+    </button>
+    <button class="ws" data-ws="4" aria-label="Workspace 4">
+      <svg class="ws-arch" viewBox="0 0 42 54" aria-hidden="true"><path d="M5 52 V24 C5 12 12 7 21 3 C30 7 37 12 37 24 V52 Z"/></svg>
+      <span class="ws-n">4</span>
+    </button>
+  </nav>
+
+  <div class="bar-fill" aria-hidden="true"></div>
+
+  <div class="bar-tray" aria-label="Status">
+    <span class="ms tray-icon" title="Network — Aurora">wifi</span>
+    <span class="ms tray-icon" title="Volume — 64%">volume_up</span>
+    <span class="battery" title="Battery — 72%"><i style="--lvl:72%"></i></span>
+    <span class="ms tray-icon" title="Settings" id="settingsIcon">settings</span>
+  </div>
+</aside>
+
+<!-- ===== Master clock ===== -->
+<main class="clock-wrap" aria-label="Master clock">
+  <div class="clock-crown" aria-hidden="true">
+    <svg id="crownGear" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <div class="crown-stem"></div>
+  </div>
+  <div class="clock" id="clock">
+    <div class="guilloche" aria-hidden="true"></div>
+    <svg class="clock-svg" id="clockSvg" viewBox="0 0 640 640" role="presentation" aria-hidden="true">
+      <defs>
+        <linearGradient id="brassOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f6de8e"/>
+          <stop offset="26%" stop-color="#caa24e"/>
+          <stop offset="52%" stop-color="#6e5322"/>
+          <stop offset="74%" stop-color="#b8923f"/>
+          <stop offset="100%" stop-color="#ecd082"/>
+        </linearGradient>
+        <radialGradient id="brassRadial" cx="36%" cy="30%" r="78%">
+          <stop offset="0%" stop-color="#f9e5a6"/>
+          <stop offset="42%" stop-color="#caa24e"/>
+          <stop offset="100%" stop-color="#5f471d"/>
+        </radialGradient>
+        <radialGradient id="faceGrad" cx="50%" cy="40%" r="74%">
+          <stop offset="0%" stop-color="#332b3e"/>
+          <stop offset="52%" stop-color="#201a29"/>
+          <stop offset="100%" stop-color="#110e18"/>
+        </radialGradient>
+        <radialGradient id="glassGrad" cx="50%" cy="26%" r="66%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+          <stop offset="42%" stop-color="#ffffff" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="moonGlow" cx="46%" cy="42%" r="62%">
+          <stop offset="0%" stop-color="#fbf3da" stop-opacity="1"/>
+          <stop offset="68%" stop-color="#ecdfbc" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#cbbd90" stop-opacity="0.8"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="320" cy="336" r="296" fill="url(#brassOuter)"/>
+      <circle cx="320" cy="336" r="296" fill="none" stroke="#00000088" stroke-width="3"/>
+      <circle cx="320" cy="336" r="288" fill="none" stroke="#241a0c" stroke-width="2" opacity="0.8"/>
+      <circle cx="320" cy="336" r="283" fill="none" stroke="#ffffff3d" stroke-width="1.5"/>
+      <g id="rivets"></g>
+
+      <circle cx="320" cy="336" r="266" fill="#15111d" stroke="#00000077" stroke-width="2"/>
+      <circle cx="320" cy="336" r="259" fill="none" stroke="#d4b15e" stroke-width="1.2" opacity="0.3"/>
+      <circle cx="320" cy="336" r="255" fill="url(#faceGrad)"/>
+      <g id="ticks"></g>
+      <g id="numerals"></g>
+
+      <g id="moon"></g>
+      <g id="dateWin"></g>
+
+      <g id="hands">
+        <g id="hourHand">
+          <path d="M320 187 L330 336 L320 387 L310 336 Z" fill="url(#brassRadial)" stroke="#241a0c" stroke-width="1.6"/>
+          <path d="M320 206 L325 336 L320 372 L315 336 Z" fill="#3d2c14" opacity="0.55"/>
+        </g>
+        <g id="minuteHand">
+          <path d="M320 128 L328 336 L320 390 L312 336 Z" fill="url(#brassRadial)" stroke="#241a0c" stroke-width="1.6"/>
+          <path d="M320 150 L324 336 L320 372 L316 336 Z" fill="#3d2c14" opacity="0.55"/>
+        </g>
+        <g id="secondHand">
+          <path d="M319.2 336 L320 152 L320.8 336 Z" fill="var(--accent)"/>
+          <circle cx="320" cy="146" r="4.6" fill="var(--accent)"/>
+          <circle cx="320" cy="372" r="7.5" fill="none" stroke="var(--accent)" stroke-width="3.4"/>
+        </g>
+      </g>
+
+      <circle cx="320" cy="336" r="14" fill="url(#brassRadial)" stroke="#241a0c" stroke-width="2"/>
+      <circle cx="320" cy="336" r="5" fill="#120e0a"/>
+
+      <ellipse cx="320" cy="238" rx="212" ry="132" fill="url(#glassGrad)" pointer-events="none"/>
+    </svg>
+    <div class="clock-glass" aria-hidden="true"></div>
+  </div>
+
+  <div class="clock-caption">
+    <div class="clock-time" id="clockTime">21:47</div>
+    <div class="clock-sub"><span id="clockDate">Saturday, 19 December</span><span class="cap-dot">·</span><span id="clockPhase">Waxing Gibbous</span></div>
+  </div>
+</main>
+
+<!-- ===== Notifications ===== -->
+<section class="notifications" aria-label="Notifications">
+  <div class="notif-head">
+    <span class="notif-title">Notifications</span>
+    <span class="notif-count" id="notifCount">3</span>
+    <button class="notif-clear" id="notifClear" type="button">Clear</button>
+  </div>
+
+  <article class="notif clay" data-notif="1">
+    <div class="notif-icon accent-chip"><span class="ms">palette</span></div>
+    <div class="notif-body">
+      <div class="notif-title-row"><span>Atelier</span><time>just now</time></div>
+      <p class="notif-text">Re-tuned the shell palette to the wallpaper.</p>
+    </div>
+    <button class="notif-x" aria-label="Dismiss"><span class="ms">close</span></button>
+  </article>
+
+  <article class="notif clay" data-notif="2">
+    <div class="notif-icon brass-chip"><span class="ms">mail</span></div>
+    <div class="notif-body">
+      <div class="notif-title-row"><span>Aether Mail</span><time>2 min ago</time></div>
+      <p class="notif-text"><em>The Brass Meridian</em> has arrived — Silex Guild Quartermaster.</p>
+    </div>
+    <button class="notif-x" aria-label="Dismiss"><span class="ms">close</span></button>
+  </article>
+
+  <article class="notif clay" data-notif="3">
+    <div class="notif-icon accent-chip"><span class="ms">event</span></div>
+    <div class="notif-body">
+      <div class="notif-title-row"><span>Quartermaster</span><time>9:41</time></div>
+      <p class="notif-text">Quartermaster review begins in <em>15 minutes</em>.</p>
+    </div>
+    <button class="notif-x" aria-label="Dismiss"><span class="ms">close</span></button>
+  </article>
+</section>
+
+<!-- ===== Media card ===== -->
+<section class="media clay" aria-label="Now playing">
+  <div class="media-art">
+    <div class="art-disc"></div>
+    <div class="art-hub"></div>
+  </div>
+  <div class="media-meta">
+    <div class="media-track">The Gilded Hour</div>
+    <div class="media-artist">Meridian Ensemble — Astra Series</div>
+    <div class="media-progress clay-inset"><span class="fill" style="--w:38%"></span></div>
+    <div class="media-times"><span>1:24</span><span>3:47</span></div>
+  </div>
+  <div class="media-controls">
+    <button class="ctrl" type="button" aria-label="Previous"><span class="ms">skip_previous</span></button>
+    <button class="ctrl play" id="playBtn" type="button" aria-label="Play"><span class="ms" id="playIcon">play_arrow</span></button>
+    <button class="ctrl" type="button" aria-label="Next"><span class="ms">skip_next</span></button>
+  </div>
+</section>
+
+<!-- ===== World clocks ===== -->
+<section class="world clay" aria-label="World time">
+  <div class="world-head"><span class="ms">public</span><span>World</span></div>
+  <div class="world-rows">
+    <div class="world-row"><span class="city">London</span><span class="wtime" id="tz-london">—</span><span class="offset">GMT</span></div>
+    <div class="world-row"><span class="city">New York</span><span class="wtime" id="tz-newyork">—</span><span class="offset">GMT−5</span></div>
+    <div class="world-row"><span class="city">Tokyo</span><span class="wtime" id="tz-tokyo">—</span><span class="offset">GMT+9</span></div>
+  </div>
+</section>
+
+<!-- ===== Dashboard (dropdown) ===== -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="dashboard clay" id="dashboard" aria-label="Dashboard" hidden>
+  <header class="dash-head">
+    <div class="dash-head-text">
+      <div class="dash-title">Dashboard</div>
+      <div class="dash-sub" id="dashDate">—</div>
+    </div>
+    <button class="dash-close" id="dashClose" type="button" aria-label="Close dashboard"><span class="ms">close</span></button>
+  </header>
+
+  <div class="dash-section">
+    <div class="dash-sec-label">Now playing</div>
+    <div class="dash-media">
+      <div class="dash-art"><div class="art-disc"></div><div class="art-hub"></div></div>
+      <div class="dash-media-meta">
+        <div class="media-track">The Gilded Hour</div>
+        <div class="media-artist">Meridian Ensemble — Astra Series</div>
+        <div class="media-progress clay-inset"><span class="fill" style="--w:38%"></span></div>
+      </div>
+      <button class="ctrl play" type="button" aria-label="Play"><span class="ms">play_arrow</span></button>
+    </div>
+  </div>
+
+  <div class="dash-section">
+    <div class="dash-sec-label">Calendar — <span id="calMonth">December</span></div>
+    <div class="calendar" id="calendarGrid"></div>
+  </div>
+
+  <div class="dash-section">
+    <div class="dash-sec-label">Machine</div>
+    <div class="gauges" id="gauges"></div>
+  </div>
+
+  <footer class="dash-footer">
+    <button class="qs" type="button" aria-label="Lock screen" title="Lock screen"><span class="ms">lock</span></button>
+    <button class="qs" type="button" aria-label="Settings" title="Settings"><span class="ms">settings</span></button>
+    <button class="qs" type="button" aria-label="Colours" title="Colours"><span class="ms">palette</span></button>
+    <button class="qs danger" type="button" aria-label="Power" title="Power"><span class="ms">power_settings_new</span></button>
+  </footer>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

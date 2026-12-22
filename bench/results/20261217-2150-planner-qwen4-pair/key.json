@@ -1,0 +1,218 @@
+{
+  "pl-p01-frame-allocator": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    }
+  },
+  "pl-p02-async-runtime": {
+    "A": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    }
+  },
+  "pl-p03-journaling": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    }
+  },
+  "pl-p04-riscv-port": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    }
+  },
+  "pl-p05-smp-bringup": {
+    "A": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    }
+  },
+  "pl-p06-cap-ipc": {
+    "A": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    }
+  },
+  "pl-p07-cpp-to-rust": {
+    "A": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    }
+  },
+  "pl-p08-mpmc-queue": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    },
+    "C": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "D": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "pl-p09-tcpip": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    }
+  },
+  "pl-p10-latency": {
+    "A": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    },
+    "D": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "pl-p11-kv-store": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    },
+    "C": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "D": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    }
+  },
+  "pl-p12-wayland-shell": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "qwen4-35b-a3b-gsq",
+      "repeat": 1
+    }
+  }
+}

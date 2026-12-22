@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Notes from the Interior</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="contour-bg">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <filter id="noise">
+                <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="3" stitchTiles="stitch" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#noise)" opacity="0.05" />
+            
+            <!-- Simple contour lines representation using paths -->
+            <path d="M-100,100 Q200,50 400,200 T800,100 T1200,300 T1600,100" stroke="var(--accent-color)" stroke-width="0.5" fill="none" opacity="0.2" />
+            <path d="M-100,300 Q300,250 500,400 T900,300 T1300,500 T1700,300" stroke="var(--accent-color)" stroke-width="0.5" fill="none" opacity="0.1" />
+            <path d="M-100,500 Q200,450 400,600 T800,500 T1200,700 T1600,500" stroke="var(--accent-color)" stroke-width="0.5" fill="none" opacity="0.2" />
+            <path d="M-100,700 Q400,650 600,800 T1000,700 T1400,900 T1800,700" stroke="var(--accent-color)" stroke-width="0.5" fill="none" opacity="0.1" />
+            <path d="M0,0 Q400,200 800,0 T1600,200" stroke="var(--accent-color)" stroke-width="0.3" fill="none" opacity="0.1" />
+            <path d="M0,400 Q300,600 700,400 T1500,600" stroke="var(--accent-color)" stroke-width="0.3" fill="none" opacity="0.1" />
+            <path d="M0,800 Q500,1000 1000,800 T1600,1000" stroke="var(--accent-color)" stroke-width="0.3" fill="none" opacity="0.1" />
+        </svg>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Field Notes from the Interior</h1>
+            <p>Notes from someone learning to read their own weather. No answers here — only maps drawn in pencil, corrected often.</p>
+        </header>
+
+        <main class="post-list">
+            <article class="post-item">
+                <h2><a href="post.html">The Map Is Not the Storm</a></h2>
+                <div class="post-meta">2026-11-30 · 6 min reading</div>
+                <div class="post-excerpt">
+                    For most of my twenties I treated my mind like a house with one room I never entered. The door was there, the noise behind it was there, and my strategy was to keep busy enough not to hear it...
+                </div>
+            </article>
+
+            <article class="post-item">
+                <h2><a href="#">Contour Lines</a></h2>
+                <div class="post-meta">2026-10-12 · 4 min reading</div>
+                <div class="post-excerpt">
+                    On a topographic map, every line marks a height you could stand at. I have started drawing contour lines around my moods — not to flatten them, but to know how steep the climb really is.
+                </div>
+            </article>
+
+            <article class="post-item">
+                <h2><a href="#">Static, Then Signal</a></h2>
+                <div class="post-meta">2026-08-03 · 5 min reading</div>
+                <div class="post-excerpt">
+                    For months the inside of my head sounded like a radio between stations. This is about the first night I heard a clear voice through it, and how embarrassingly ordinary it was.
+                </div>
+            </article>
+        </main>
+    </div>
+</body>
+</html>

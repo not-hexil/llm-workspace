@@ -1,0 +1,204 @@
+/* Field Notes from the Interior — styles */
+:root {
+  --paper: #faf8f3;
+  --ink: #1b1a17;
+  --ink-soft: #3a3732;
+  --rule: #c8c1b6;
+  --accent: #6b4f3a;
+  --accent-light: #e9e3d8;
+  --max-width: 760px;
+}
+
+/* Fonts */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('assets/fonts/Cinzel.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('assets/fonts/CormorantGaramond.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Cormorant Garamond Italic';
+  src: url('assets/fonts/CormorantGaramond-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('assets/fonts/Fraunces.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('assets/fonts/IMFellEnglish.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'IM Fell English Italic';
+  src: url('assets/fonts/IMFellEnglish-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Unifraktur Maguntia';
+  src: url('assets/fonts/UnifrakturMaguntia.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Reset */
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout */
+.wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+@media (max-width: 600px) {
+  .wrap { padding: 32px 18px 64px; font-size: 18px; }
+}
+
+/* Header */
+.site-head {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 24px;
+  margin-bottom: 40px;
+  position: relative;
+}
+.site-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+.tagline {
+  font-family: 'IM Fell English Italic', serif;
+  color: var(--ink-soft);
+  margin: 6px 0 0;
+  font-size: 1.05em;
+}
+
+/* Intro */
+.intro {
+  font-family: 'IM Fell English', serif;
+  font-size: 1.1em;
+  color: var(--ink-soft);
+  border-left: 3px solid var(--rule);
+  padding-left: 18px;
+  margin: 28px 0 48px;
+}
+
+/* Notebook grid */
+.notebook {
+  background-image: linear-gradient(to bottom, transparent 31px, var(--rule) 32px);
+  background-size: 100% 32px;
+  min-height: 100vh;
+}
+
+/* Posts list */
+.posts { margin-top: 24px; }
+.post-card {
+  padding: 22px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.post-card:last-child { border-bottom: none; }
+.post-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.6em;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.post-meta {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+}
+.post-excerpt {
+  font-size: 1em;
+  margin: 0;
+  color: var(--ink-soft);
+}
+.post-link {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.post-link:hover { border-bottom-color: var(--accent); }
+
+/* Contour motif */
+.contour {
+  position: absolute;
+  right: -40px;
+  top: 120px;
+  width: 220px;
+  opacity: 0.08;
+  pointer-events: none;
+  transform: rotate(12deg);
+}
+@media (max-width: 600px) { .contour { display: none; } }
+
+/* Post page */
+.post-header {
+  margin-bottom: 28px;
+}
+.post-title-page {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(32px, 5vw, 48px);
+  margin: 0 0 8px;
+}
+.post-meta-page {
+  font-family: 'IM Fell English', serif;
+  color: var(--ink-soft);
+  margin: 0 0 24px;
+}
+blockquote {
+  font-family: 'Cormorant Garamond Italic', serif;
+  border-left: 2px solid var(--rule);
+  padding-left: 18px;
+  margin: 24px 0;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+p { margin: 0 0 1.2em; }
+ol { padding-left: 1.4em; }
+li { margin-bottom: 0.6em; }
+
+/* Back link */
+.back {
+  display: inline-block;
+  margin-top: 36px;
+  font-family: 'IM Fell English Italic', serif;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Accessibility */
+a:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Prevent horizontal scroll */
+html { overflow-x: hidden; }
+body { overflow-x: hidden; }
+
+/* Print friendly */
+@media print {
+  body { background: white; }
+  .contour { display: none; }
+}

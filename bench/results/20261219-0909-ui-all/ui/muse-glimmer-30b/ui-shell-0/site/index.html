@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Horologium</title>
+<style>
+@font-face { font-family:'Cinzel'; src:url('assets/fonts/Cinzel.ttf') format('truetype'); }
+@font-face { font-family:'CormorantGaramond'; src:url('assets/fonts/CormorantGaramond.ttf') format('truetype'); }
+@font-face { font-family:'CormorantGaramond Italic'; src:url('assets/fonts/CormorantGaramond-Italic.ttf') format('truetype'); }
+@font-face { font-family:'Fraunces'; src:url('assets/fonts/Fraunces.ttf') format('truetype'); }
+@font-face { font-family:'IMFellEnglish'; src:url('assets/fonts/IMFellEnglish.ttf') format('truetype'); }
+@font-face { font-family:'IMFellEnglish Italic'; src:url('assets/fonts/IMFellEnglish-Italic.ttf') format('truetype'); }
+@font-face { font-family:'UnifrakturMaguntia'; src:url('assets/fonts/UnifrakturMaguntia.ttf') format('truetype'); }
+
+:root{
+  --panel:#14141a;
+  --bg:#0b0b0f;
+  --text:#e8e6e0;
+  --muted:#9aa0a6;
+  --accent:#b8860b;
+  --brass:#c19a6b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--text);font-family:'Noto Sans', 'Open Sans', sans-serif}
+#bg{position:fixed;inset:0;background-size:cover;background-position:center;filter:brightness(.55) saturate(.95)}
+#overlay{position:fixed;inset:0;background:radial-gradient(ellipse at center, rgba(0,0,0,.18), rgba(0,0,0,.72))}
+#shell{position:relative;height:100vh}
+.neumo{background:var(--panel);border-radius:18px;box-shadow:8px 8px 16px #0a0a0e, -8px -8px 16px #1e1e26}
+.neumo-inset{box-shadow:inset 4px 4px 8px #0a0a0e, inset -4px -4px 8px #22222d}
+#sidebar{position:absolute;left:0;top:0;bottom:0;width:72px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:20px 0;background:rgba(18,18,22,.55);backdrop-filter:blur(10px);border-right:1px solid rgba(255,255,255,.05)}
+.workspaces{display:flex;flex-direction:column;gap:10px;align-items:center}
+.ws{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15);transition:.2s}
+.ws.active{background:var(--accent);box-shadow:0 0 10px var(--accent);transform:scale(1.4)}
+.tray{display:flex;flex-direction:column;gap:12px;font-size:18px;color:var(--muted)}
+#clock-wrap{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:440px;height:440px}
+.clock-face{width:100%;height:100%;border-radius:50%;background:linear-gradient(145deg,#19191f,#111117);box-shadow:10px 10px 20px #0a0a0e,-10px -10px 20px #1e1e26;position:relative;overflow:hidden;border:4px solid var(--brass)}
+.dial{position:absolute;inset:32px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1e1e26,#0f0f14);box-shadow:inset 6px 6px 12px #0a0a0e,inset -6px -6px 12px #22222d}
+.gear-bg{position:absolute;inset:0;opacity:.08;background-image:radial-gradient(circle, #c19a6b 1px, transparent 1px);background-size:40px 40px;pointer-events:none}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;width:4px;height:45%;background:linear-gradient(to top,#d4c19a,#c19a6b);border-radius:2px 2px 0 0;box-shadow:0 0 6px rgba(0,0,0,.6)}
+.hour{height:30%;width:6px}
+.minute{height:40%;width:4px}
+.second{height:45%;width:2px;background:#e8e6e0}
+.ticks{position:absolute;inset:0}
+.tick{position:absolute;left:50%;top:0;width:2px;height:14px;background:var(--muted);transform-origin:bottom center;opacity:.6}
+.complications{position:absolute;bottom:-90px;left:0;right:0;display:flex;justify-content:space-around;gap:10px}
+.comp{background:var(--panel);padding:8px 12px;border-radius:12px;box-shadow:4px 4px 8px #0a0a0e,-4px -4px 8px #1e1e26;font-family:'UnifrakturMaguntia',serif;font-size:13px;color:var(--muted)}
+#dashboard{position:absolute;right:24px;bottom:24px;width:340px;background:rgba(18,18,22,.7);backdrop-filter:blur(12px);border-radius:16px;padding:16px;box-shadow:8px 8px 16px #0a0a0e,-8px -8px 16px #1e1e26}
+.dash-row{display:flex;gap:12px;margin-bottom:12px}
+.media{flex:1}
+.media .title{font-family:'Cinzel',serif;font-size:14px}
+.media .artist{font-size:12px;color:var(--muted)}
+.calendar{font-family:'CormorantGaramond',serif;font-size:13px}
+.stats{display:flex;gap:10px}
+.gauge{flex:1;background:var(--panel);border-radius:10px;padding:8px;text-align:center;font-size:12px}
+#notifs{position:absolute;right:24px;top:24px;width:300px}
+.notif{background:rgba(18,18,22,.7);backdrop-filter:blur(10px);border-radius:12px;padding:10px 12px;margin-bottom:10px;box-shadow:4px 4px 8px #0a0a0e,-4px -4px 8px #1e1e26;font-size:13px}
+h1{font-family:'UnifrakturMaguntia',serif;margin:0 0 6px 0;font-size:22px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="overlay"></div>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="workspaces" id="workspaces"></div>
+    <div class="tray">
+      <div>📶</div>
+      <div>🔋</div>
+      <div>⚙️</div>
+    </div>
+  </aside>
+
+  <div id="clock-wrap">
+    <div class="clock-face neumo">
+      <div class="dial">
+        <div class="gear-bg"></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="hand hour" id="h"></div>
+        <div class="hand minute" id="m"></div>
+        <div class="hand second" id="s"></div>
+        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:var(--brass);box-shadow:0 0 8px rgba(0,0,0,.6)"></div>
+      </div>
+      <div class="complications">
+        <div class="comp" id="dateComp"></div>
+        <div class="comp" id="moonComp"></div>
+        <div class="comp" id="worldComp"></div>
+      </div>
+    </div>
+    <h1 style="text-align:center;margin-top:22px;letter-spacing:2px;opacity:.9">HOROLOGIUM</h1>
+  </div>
+
+  <div id="dashboard" class="neumo">
+    <div class="dash-row">
+      <div class="media neumo" style="padding:10px">
+        <div class="title">Aether & Brass</div>
+        <div class="artist">Nocturne Engine</div>
+      </div>
+      <div class="calendar neumo" style="padding:10px">
+        <div id="calDate"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="gauge neumo">CPU<br><span style="color:var(--accent)">42%</span></div>
+      <div class="gauge neumo">RAM<br><span style="color:var(--accent)">68%</span></div>
+      <div class="gauge neumo">TEMP<br><span style="color:var(--accent)">58°C</span></div>
+    </div>
+  </div>
+
+  <div id="notifs">
+    <div class="notif">Update complete — Kernel 6.8.2</div>
+    <div class="notif">New message from Aelith</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const wall = params.get('wall') || '1';
+  const timeParam = params.get('time');
+  const bg = document.getElementById('bg');
+  bg.style.backgroundImage = `url(assets/wall-${wall}.jpg)`;
+
+  // sample palette
+  const img = new Image();
+  img.src = `assets/wall-${wall}.jpg`;
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 36;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img,0,0,c.width,c.height);
+    const d = ctx.getImageData(0,0,c.width,c.height).data;
+    let r=0,g=0,b=0,n=0;
+    for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+    r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
+    document.documentElement.style.setProperty('--accent', `rgb(${r},${g},${b})`);
+  };
+
+  // workspaces
+  const wsContainer = document.getElementById('workspaces');
+  for(let i=1;i<=5;i++){
+    const el = document.createElement('div');
+    el.className = 'ws' + (i===1?' active':'');
+    wsContainer.appendChild(el);
+  }
+
+  // ticks
+  const ticks = document.getElementById('ticks');
+  for(let i=0;i<12;i++){
+    const t = document.createElement('div');
+    t.className='tick';
+    t.style.transform=`rotate(${i*30}deg)`;
+    ticks.appendChild(t);
+  }
+
+  // time
+  let fixed = null;
+  if(timeParam){
+    const m = timeParam.match(/(\d{1,2}):(\d{2})/);
+    if(m){ fixed = {h:+m[1], m:+m[2], s:0}; }
+  }
+  const hourHand = document.getElementById('h');
+  const minuteHand = document.getElementById('m');
+  const secondHand = document.getElementById('s');
+  function updateClock(){
+    let now = fixed ? new Date(2000,0,1,fixed.h,fixed.m,fixed.s) : new Date();
+    const h = now.getHours()%12 + now.getMinutes()/60;
+    const m = now.getMinutes() + now.getSeconds()/60;
+    const s = now.getSeconds();
+    hourHand.style.transform = `rotate(${h*30}deg)`;
+    minuteHand.style.transform = `rotate(${m*6}deg)`;
+    secondHand.style.transform = `rotate(${s*6}deg)`;
+    // complications
+    document.getElementById('dateComp').textContent = now.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+    document.getElementById('calDate').textContent = now.toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
+    document.getElementById('moonComp').textContent = 'Moon: Waxing Gibbous';
+    document.getElementById('worldComp').textContent = 'UTC+0: '+ now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }
+  updateClock();
+  if(!fixed){ setInterval(updateClock,1000); }
+})();
+</script>
+</body>
+</html>

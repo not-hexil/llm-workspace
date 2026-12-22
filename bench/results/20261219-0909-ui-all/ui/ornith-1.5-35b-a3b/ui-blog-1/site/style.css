@@ -1,0 +1,346 @@
+/* Field Notes from the Interior — shared styles
+   Concept: order emerging from chaos. Contour lines map inner weather. */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("assets/fonts/Cinzel.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("assets/fonts/Fraunces.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "CormorantGaramond";
+  src: url("assets/fonts/CormorantGaramond.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "CormorantGaramond";
+  src: url("assets/fonts/CormorantGaramond-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IMFellEnglish";
+  src: url("assets/fonts/IMFellEnglish.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IMFellEnglish";
+  src: url("assets/fonts/IMFellEnglish-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f6efe2;
+  --paper-2: #efe6d5;
+  --paper-3: #e7dcc6;
+  --ink: #2c2015;
+  --ink-soft: #5c4a38;
+  --line: #c99b52;
+  --line-soft: #d9b97e;
+  --rust: #a64b27;
+  --teal: #4a7368;
+  --measure: 66ch;
+  --font-display: "Cinzel", Georgia, serif;
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Fraunces", "IMFellEnglish", Georgia, serif;
+  --font-accent: "CormorantGaramond", Georgia, serif;
+  --mono: "JetBrainsMono", "Noto Sans", "Open Sans", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.2rem);
+  line-height: 1.72;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Faint topographic field, sits behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url("assets/contours.svg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+::selection { background: var(--line); color: var(--ink); }
+
+a { color: var(--rust); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s, color .2s; }
+a:hover { color: #7f371c; border-bottom-color: var(--line); }
+
+/* ---------- Masthead ---------- */
+.masthead {
+  position: relative;
+  padding: clamp(3.5rem, 8vw, 7rem) 1.5rem clamp(2.5rem, 5vw, 4.5rem);
+  text-align: center;
+}
+.kicker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+.kicker::before, .kicker::after {
+  content: "";
+  height: 1px; width: 3.2em;
+  background: linear-gradient(90deg, transparent, var(--line-soft), transparent);
+}
+.site-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.04;
+  margin: 0 auto;
+  max-width: 20ch;
+  font-size: clamp(2.4rem, 1.6rem + 4.5vw, 4.6rem);
+  color: var(--ink);
+}
+.site-title .amp { font-weight: 400; color: var(--rust); font-style: italic; font-family: var(--font-accent); }
+.subtitle {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  color: var(--ink-soft);
+  margin: 1.4rem auto 0;
+  max-width: 44ch;
+}
+
+/* ---------- layout shells ---------- */
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 1.5rem; }
+.wrap.wide { max-width: 920px; }
+
+.footnote {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  text-align: center;
+  padding: 2.5rem 1.5rem 4rem;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Intro ---------- */
+.intro {
+  padding: clamp(2rem, 5vw, 4rem) 1.5rem clamp(1rem,3vw,2.5rem);
+  text-align: center;
+}
+.intro .lead {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: clamp(1.3rem, 1.1rem + 1vw, 1.85rem);
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 48ch;
+  margin: 0 auto;
+}
+.intro .lead b { color: var(--rust); font-weight: 600; }
+
+/* ---------- Post list ---------- */
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem 2rem;
+  max-width: 760px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--paper-3);
+}
+.list-head h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--ink-soft);
+}
+.list-head .count { font-family: var(--mono); font-size: 0.75rem; color: var(--line); letter-spacing: 0.1em; }
+
+.posts { list-style: none; margin: 0; padding: 0; max-width: 760px; }
+.posts li {
+  padding: clamp(1.6rem, 4vw, 2.4rem) 1.5rem;
+  border-bottom: 1px solid var(--paper-3);
+  transition: background .25s;
+}
+.posts li:hover { background: linear-gradient(180deg, var(--paper-2), transparent); }
+.post-card { display: block; text-align: left; }
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.7rem;
+}
+.post-meta .dot { color: var(--line); }
+.post-card h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(1.55rem, 1.2rem + 1.6vw, 2.2rem);
+  line-height: 1.15;
+  margin: 0 0 0.7rem;
+  color: var(--ink);
+  letter-spacing: 0.005em;
+}
+.post-card:hover h3 { color: var(--rust); }
+.excerpt {
+  font-family: var(--font-accent);
+  font-size: clamp(1.1rem, 1rem + 0.7vw, 1.32rem);
+  font-style: italic;
+  color: var(--ink-soft);
+  margin: 0 0 0.9rem;
+  max-width: 48ch;
+}
+.read-more {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rust);
+  border-bottom: 1px dotted var(--line);
+  padding-bottom: 2px;
+}
+.read-more:hover { color: #7f371c; }
+
+/* ---------- Post page ---------- */
+.post-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1.8rem,4vw,3rem) 1.5rem 0;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.back {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-bottom: 1px dotted var(--line-soft);
+}
+.back:hover { color: var(--rust); }
+
+.post-head {
+  padding: clamp(1.5rem,4vw,3rem) 1.5rem clamp(2rem,5vw,3.5rem);
+  max-width: 720px;
+  margin: 0 auto;
+}
+.post-head .kicker { justify-content: flex-start; }
+.post-head h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 1.5rem + 3.4vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  margin: 1rem 0 0;
+  color: var(--ink);
+}
+.post-head .post-meta { margin-top: 1.6rem; }
+
+.article {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 1.5rem clamp(3rem,7vw,6rem);
+  font-family: var(--font-body);
+  font-size: clamp(1.12rem, 1rem + 0.8vw, 1.3rem);
+  line-height: 1.78;
+}
+.article p { margin: 0 0 1.5em; }
+.article p:last-child { margin-bottom: 0; }
+
+/* Drop-cap opening */
+.article > p.lead::first-letter {
+  font-family: var(--font-display);
+  font-weight: 600;
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.8;
+  padding: 0.06em 0.12em 0 0;
+  color: var(--rust);
+}
+
+.article blockquote {
+  margin: 2.4em 0;
+  padding: 0.4em 0 0.4em 1.6rem;
+  border-left: 3px solid var(--line);
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: clamp(1.4rem, 1.1rem + 1.4vw, 1.85rem);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.article blockquote p { margin: 0; font-size: inherit; }
+
+.article ol {
+  margin: 2em 0;
+  padding-left: 1.4em;
+  counter-reset: map;
+}
+.article ol li {
+  margin: 0 0 1em;
+  padding-left: 0.4em;
+}
+.article ol li::marker {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--rust);
+  letter-spacing: 0.1em;
+}
+
+.article em { color: var(--ink); }
+.article strong { color: var(--ink); font-weight: 600; }
+
+.colophon {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  border-top: 1px solid var(--paper-3);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.colophon a { color: var(--rust); }
+
+/* small compass mark, decorative */
+.marks { color: var(--line); letter-spacing: 0.2em; }

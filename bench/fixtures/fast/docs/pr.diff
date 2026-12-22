@@ -1,0 +1,44 @@
+--- a/logtrim.py	2026-12-19 03:18:12.847226515 +0100
++++ b/logtrim.py	2026-12-19 03:18:12.860249914 +0100
+@@ -29,6 +29,8 @@
+                     help="gzip uncompressed files older than DAYS days before deleting anything (default: 1; 0 disables)")
+     ap.add_argument("--keep", type=int, default=3, metavar="N",
+                     help="never delete the N newest files, even over budget (default: 3)")
++    ap.add_argument("--exclude", action="append", default=[], metavar="GLOB",
++                    help="skip files matching GLOB (repeatable), e.g. --exclude 'audit*'")
+     ap.add_argument("-n", "--dry-run", action="store_true", help="print actions without changing files")
+     ap.add_argument("-q", "--quiet", action="store_true", help="only print errors")
+     a = ap.parse_args(argv)
+@@ -42,19 +44,26 @@
+             print(msg)
+ 
+     now = time.time()
+-    files = sorted((p for p in a.dir.glob(a.pattern) if p.is_file() and not p.is_symlink()),
+-                   key=lambda p: p.stat().st_mtime)            # oldest first
++
++    def managed() -> list[Path]:
++        return sorted((p for p in a.dir.glob(a.pattern) if p.is_file() and not p.is_symlink()
++                       and not any(p.match(g) for g in a.exclude)),
++                      key=lambda p: (p.stat().st_mtime, p.name))   # oldest first; name breaks ties
++
++    files = managed()
+     if a.compress_after > 0:
+         for p in files[: max(0, len(files) - a.keep)]:
+             if p.suffix != ".gz" and now - p.stat().st_mtime > a.compress_after * 86400:
+                 say(f"compress {p}")
+                 if not a.dry_run:
+-                    with p.open("rb") as src, gzip.open(f"{p}.gz", "wb") as dst:
++                    tmp = p.with_name(p.name + ".gz.part")
++                    with p.open("rb") as src, gzip.open(tmp, "wb") as dst:
+                         shutil.copyfileobj(src, dst)
+-                    shutil.copystat(p, f"{p}.gz")
++                    shutil.copystat(p, tmp)
++                    os.replace(tmp, f"{p}.gz")       # atomic: a crash never leaves a truncated .gz
+                     p.unlink()
+-        files = sorted((p for p in a.dir.glob(a.pattern) if p.is_file() and not p.is_symlink()),
+-                       key=lambda p: p.stat().st_mtime) if not a.dry_run else files
++        if not a.dry_run:
++            files = managed()
+ 
+     total = sum(p.stat().st_size for p in files)
+     deletable = files[: max(0, len(files) - a.keep)]

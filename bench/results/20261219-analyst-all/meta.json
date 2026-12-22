@@ -1,0 +1,32 @@
+{
+  "category": "analyst",
+  "harness": "pi",
+  "models": [
+    "qwen4-35b-a3b",
+    "swift-qwen4-35b-a3b",
+    "ternary-bonsai-2.5-27b"
+  ],
+  "repeats": 2,
+  "tasks": [
+    "an-01-microkernel-ipc",
+    "an-02-lfs",
+    "an-03-numa-alloc",
+    "an-04-failure-modes",
+    "an-05-telemetry",
+    "an-06-rt-control",
+    "an-07-geo-cart",
+    "an-08-buffer-pool",
+    "an-09-async-runtime",
+    "an-10-ota",
+    "an-11-erasure-storage",
+    "an-12-plugin-sandbox"
+  ],
+  "task_file": "tasks/analyst.yaml",
+  "ctx": 65536,
+  "max_tokens": 32768,
+  "effort": "high",
+  "merged_from": [
+    "20261218-2336-analyst-all",
+    "20261219-0025-analyst-rest"
+  ]
+}

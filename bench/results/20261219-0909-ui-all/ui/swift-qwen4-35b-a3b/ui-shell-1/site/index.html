@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horologium — desktop shell</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <img id="wall" alt="">
+  <div class="shade" aria-hidden="true"></div>
+
+  <!-- ══ left vertical bar ══ -->
+  <aside class="bar clay-out">
+    <div class="bar-logo">H</div>
+    <div class="bar-seg"></div>
+    <nav class="ws" id="ws"></nav>
+    <div class="bar-seg"></div>
+    <nav class="apps">
+      <span class="app ms">folder</span>
+      <span class="app ms">mail</span>
+      <span class="app ms">terminal</span>
+      <span class="app ms">music_note</span>
+      <span class="app ms">photo_camera</span>
+    </nav>
+    <div class="bar-spacer"></div>
+    <div class="tray">
+      <span class="tray-i ms">wifi</span>
+      <span class="tray-i ms">volume_up</span>
+      <span class="tray-i ms">battery_full</span>
+    </div>
+    <div class="bar-seg"></div>
+    <div class="bar-foot">
+      <span class="app ms">settings</span>
+      <span class="app ms">power_settings_new</span>
+    </div>
+  </aside>
+
+  <!-- ══ top pill ══ -->
+  <div class="pill clay-out">
+    <span class="pill-date" id="pillDate">SAT · XVII DEC</span>
+    <span class="pill-div"></span>
+    <span class="ms pill-ic">cloud</span>
+    <span class="pill-w">12°</span>
+  </div>
+
+  <!-- ══ the clock ══ -->
+  <main class="clock-panel clay-out">
+    <svg class="finial" width="60" height="46" viewBox="0 0 60 46" aria-hidden="true">
+      <path d="M30 2 L34 14 L30 12 L26 14 Z" fill="url(#fin)"/>
+      <circle cx="30" cy="22" r="7" fill="url(#fin)" stroke="#3a2d14" stroke-width="1"/>
+      <circle cx="30" cy="22" r="2.6" fill="#2a2118"/>
+      <path d="M18 40 Q30 30 42 40 L42 44 L18 44 Z" fill="url(#fin)" stroke="#3a2d14" stroke-width="1"/>
+      <defs><linearGradient id="fin" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f0dcae"/><stop offset=".55" stop-color="#c9a55c"/><stop offset="1" stop-color="#7a5f2e"/>
+      </linearGradient></defs>
+    </svg>
+    <div class="clock" id="clock">
+      <div class="ring"></div>
+      <div class="dial"></div>
+      <svg class="dial-svg" id="dialSvg" viewBox="0 0 520 520"></svg>
+      <div class="glass"></div>
+    </div>
+    <div class="readout">
+      <div class="ro-time"><span id="roH">21</span><span class="ro-col">:</span><span id="roM">47</span></div>
+      <div class="ro-side">
+        <div class="ro-date" id="roDate">XVII · DEC · MMXXVI</div>
+        <div class="ro-motto">lux ex tenebris</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ dashboard ══ -->
+  <section class="dash clay-out">
+    <header class="dash-head">
+      <span class="dash-title">Curia</span>
+      <span class="dash-sub">dies · mensis · machina</span>
+      <svg class="dash-gear" width="20" height="20" viewBox="-12 -12 24 24" id="headGear"></svg>
+    </header>
+
+    <div class="media clay-in">
+      <div class="art" id="art">
+        <svg width="40" height="40" viewBox="-12 -12 24 24" id="artGear"></svg>
+      </div>
+      <div class="media-info">
+        <div class="m-title">Vespers for Strings &amp; Steam</div>
+        <div class="m-artist">The Boilerworks Quartet</div>
+        <div class="m-album">Aether &amp; Oil — Vol. II</div>
+      </div>
+      <div class="m-dev ms" title="Hearth Speaker">speakers</div>
+    </div>
+    <div class="prog clay-in"><div class="prog-fill" id="progFill"></div><div class="prog-knob"></div></div>
+    <div class="m-times"><span id="mCur">2:14</span><span class="m-len">5:26</span></div>
+    <div class="m-controls">
+      <span class="ctl ms">shuffle</span>
+      <span class="ctl ms">skip_previous</span>
+      <span class="ctl play ms" id="playBtn">play_arrow</span>
+      <span class="ctl ms">skip_next</span>
+      <span class="ctl ms">repeat</span>
+      <span class="vol-spacer"></span>
+      <span class="ctl ms vol-ic">volume_up</span>
+      <div class="vol clay-in"><div class="vol-fill"></div></div>
+    </div>
+
+    <div class="dash-row">
+      <div class="cal">
+        <div class="cal-head"><span class="cal-month" id="calMonth">December</span><span class="cal-year" id="calYear">MMXXVI</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="gauges" id="gauges"></div>
+    </div>
+
+    <div class="dash-foot">
+      <div class="chip clay-in"><span class="ms chip-ic">battery_charging_full</span><div class="chip-t"><b>82%</b><i>charging</i></div></div>
+      <div class="chip clay-in"><span class="ms chip-ic">database</span><div class="chip-t"><b>41%</b><i>vault disk</i></div></div>
+      <div class="chip clay-in"><span class="ms chip-ic">network_wifi</span><div class="chip-t"><b>2.1</b><i>Mb/s ↑</i></div></div>
+    </div>
+  </section>
+
+  <!-- ══ notifications ══ -->
+  <section class="notifs" id="notifs">
+    <div class="notif clay-out">
+      <div class="n-chip arch"><span class="ms">sync</span></div>
+      <div class="n-body">
+        <div class="n-top"><b>Syncthing</b><span>21:31</span></div>
+        <div class="n-text">Vault synced — 2.1 GB across 3 nodes. All rivets tight.</div>
+      </div>
+    </div>
+    <div class="notif clay-out">
+      <div class="n-chip arch alt"><span class="ms">calendar_month</span></div>
+      <div class="n-body">
+        <div class="n-top"><b>Vespers</b><span>21:40</span></div>
+        <div class="n-text">Chapel of the Escapement begins in 9 minutes.</div>
+      </div>
+    </div>
+    <div class="notif clay-out">
+      <div class="n-chip arch"><span class="ms">thermostat</span></div>
+      <div class="n-body">
+        <div class="n-top"><b>Boiler</b><span>20:58</span></div>
+        <div class="n-text">Hearth pressure nominal · 1.4 bar.</div>
+      </div>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

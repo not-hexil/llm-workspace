@@ -1,0 +1,80 @@
+{
+  "co-r06-futex-mutex": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-r07-vma": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-r08-gpt": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-r09-kernel-int3": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-c01-ebr": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-c02-intrusive-list": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-c03-fixed-pool": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-c04-mpmc": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-c05-mmap-file": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-c06-timer-wheel": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-k01-buddy": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-k02-ticket-lock": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  },
+  "co-k03-ksnprintf": {
+    "A": {
+      "model": "flint-v1.1",
+      "repeat": 0
+    }
+  }
+}

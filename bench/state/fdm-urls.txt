@@ -1,0 +1,5 @@
+https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/resolve/main/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf	-> models/manual/swift-qwen4-35b-a3b/	23.66 GB
+https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF/resolve/main/Q4_K_M/Swift-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf	-> models/manual/swift-qwen4-35b-a3b/	11.52 GB
+https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF/resolve/main/Ornith-1.5-35B-Q4_K_M.gguf	-> models/manual/ornith-1.5-35b-a3b/	21.71 GB
+https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/main/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf	-> models/manual/gemma-4-26b-a4b/	17.01 GB
+https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/resolve/main/Inkling-2-Mini-UD-Q3_K_XL.gguf	-> models/manual/inkling-2-mini/	13.63 GB

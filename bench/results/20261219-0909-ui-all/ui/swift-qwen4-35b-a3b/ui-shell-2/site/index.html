@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,initial-scale=1">
+<title>Horologium — Wayland shell</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<img id="wall" alt="">
+<div id="scrim"></div>
+<div id="vig"></div>
+
+<!-- ─── slim vertical bar: workspaces + tray ─── -->
+<aside id="rail">
+  <div id="sigil"><span class="bk">H</span></div>
+  <div class="rule"></div>
+  <nav id="ws" aria-label="workspaces"></nav>
+  <div class="rule"></div>
+  <div id="tray">
+    <span class="mi tray-i" title="network">wifi</span>
+    <span class="mi tray-i" title="sound">volume_up</span>
+    <span class="mi tray-i" title="temperature">thermostat</span>
+    <span class="mi tray-i" title="lock">lock</span>
+  </div>
+  <div class="rule"></div>
+  <button class="mi round-btn" id="gearbtn" title="settings">settings</button>
+</aside>
+
+<!-- ─── top bar ─── -->
+<header id="topbar">
+  <div class="tb-left">
+    <span class="bk wordmark">Horologium</span>
+    <span class="tb-div"></span>
+    <span class="sub">WAYLAND&nbsp;·&nbsp;CLAY&nbsp;·&nbsp;GOTHIC</span>
+  </div>
+  <div class="tb-mid">
+    <span class="mi tb-moon">dark_mode</span>
+    <span id="tbdate">—</span>
+  </div>
+  <div class="tb-right">
+    <span class="chip"><span class="mi">signal_cellular_alt</span><b>68</b></span>
+    <span class="chip"><span class="mi">volume_up</span><b>42</b></span>
+    <span class="chip"><span class="mi">battery_full</span><b>87%</b></span>
+    <span class="chip bell"><span class="mi">notifications</span><b>2</b><i class="pip"></i></span>
+    <button class="mi round-btn brass" title="dashboard">dashboard</button>
+  </div>
+</header>
+
+<!-- ─── the horological centrepiece ─── -->
+<main id="stage">
+  <div id="clockwrap">
+    <div id="glow"></div>
+    <svg id="biggear" viewBox="-400 -400 800 800" aria-hidden="true"></svg>
+    <div id="gearcluster"><svg id="gears" viewBox="0 0 300 200" aria-hidden="true"></svg></div>
+    <svg id="arch" viewBox="-230 -190 460 300" aria-hidden="true"></svg>
+    <svg id="clock" viewBox="0 0 680 680" role="img" aria-label="astronomical clock"></svg>
+    <div id="plaque"><span>tempus&nbsp;fugit&nbsp;·&nbsp;meminit</span></div>
+  </div>
+</main>
+
+<!-- ─── dashboard drop-down ─── -->
+<section id="dash">
+  <div class="neck"></div>
+
+  <article class="card" id="mediacard">
+    <div class="hd"><span class="t">Now Playing</span><span class="mi hd-i">more_horiz</span></div>
+    <div class="media">
+      <div id="art"><svg id="artgear" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+      <div class="minfo">
+        <div class="mtitle">Nunc Stans</div>
+        <div class="martist">Caelestia — <i>Aetherium</i>, MMXXV</div>
+        <div class="mprog"><div class="track"><div class="fill"></div><div class="knob"></div></div>
+          <div class="mtime"><span>1:24</span><span>4:07</span></div></div>
+      </div>
+    </div>
+    <div class="mctrl">
+      <span class="mi">shuffle</span>
+      <span class="mi">skip_previous</span>
+      <button class="mi playbtn">play_arrow</button>
+      <span class="mi">skip_next</span>
+      <span class="mi">repeat</span>
+      <span class="sp"></span>
+      <span class="mi">volume_up</span>
+      <div class="vol"><div class="track"><div class="fill v"></div></div></div>
+    </div>
+  </article>
+
+  <article class="card" id="syscard">
+    <div class="hd"><span class="t">Movement</span><span class="hd-sub">4d 12h uptime</span></div>
+    <div class="gauges" id="gauges"></div>
+    <div class="stats">
+      <div class="stat"><b>412<i>G</i></b><span>VAULT</span></div>
+      <div class="stat"><b>12.4<i>Mb</i></b><span>NET ↓</span></div>
+      <div class="stat"><b>63<i>W</i></b><span>DRAW</span></div>
+      <div class="stat"><b>144<i>Hz</i></b><span>REFRESH</span></div>
+    </div>
+  </article>
+
+  <article class="card" id="caltag">
+    <div class="hd"><span class="t" id="caltitle">—</span>
+      <span class="nav"><span class="mi">chevron_left</span><span class="mi">chevron_right</span></span></div>
+    <div id="cal"></div>
+    <div class="agenda"><i class="dot"></i><span>Vespers · 21:00 · Oratory</span><em>tomorrow</em></div>
+  </article>
+
+  <div id="notifs">
+    <article class="card notif">
+      <span class="mi nicon">cloud_sync</span>
+      <div class="nbody"><b>Vault sealed</b><span>3.2 GB written to /vault · verified</span></div>
+      <span class="ntime">2m</span>
+    </article>
+    <article class="card notif">
+      <span class="mi nicon warn">ac_unit</span>
+      <div class="nbody"><b>Frost warning</b><span>−4 °C until 09:00 · keep the kettle on</span></div>
+      <span class="ntime">18m</span>
+    </article>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,752 @@
+{
+  "rv-01-rust-rawbuf": {
+    "A": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "B": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "C": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "D": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "I": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "J": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "K": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "L": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    }
+  },
+  "rv-02-rust-oncebox": {
+    "A": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "B": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "E": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "H": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "I": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "J": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "K": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "L": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "rv-03-rust-ffi": {
+    "A": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "B": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "E": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "I": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "J": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "K": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "L": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    }
+  },
+  "rv-04-cpp-cache": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "C": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "G": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "H": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "I": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "J": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "K": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "L": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    }
+  },
+  "rv-05-cpp-spsc": {
+    "A": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "B": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "E": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "I": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "J": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "K": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "L": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    }
+  },
+  "rv-06-cpp-worker": {
+    "A": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "D": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "G": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "I": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "J": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "K": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "L": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    }
+  },
+  "rv-07-kernel-irq-lock": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "D": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "E": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "F": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "I": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "J": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "K": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "L": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    }
+  },
+  "rv-08-kernel-rcu": {
+    "A": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "B": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "C": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "F": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "I": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "J": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "K": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "L": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    }
+  },
+  "rv-09-kernel-dma-ring": {
+    "A": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "E": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "F": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "G": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "H": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "I": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "J": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "K": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "L": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    }
+  },
+  "rv-10-design-lease-lock": {
+    "A": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "E": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "F": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "G": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "I": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "J": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "K": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "L": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    }
+  },
+  "rv-11-design-cache": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "C": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "D": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "E": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "I": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "J": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "K": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "L": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    }
+  },
+  "rv-12-design-idempotency": {
+    "A": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "B": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "E": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "I": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "J": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "K": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "L": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    }
+  },
+  "rv-13-rust-async": {
+    "A": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "E": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "F": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "G": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "H": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "I": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "J": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "K": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "L": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    }
+  },
+  "rv-14-cpp-ub": {
+    "A": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "B": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "E": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    },
+    "F": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "I": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "J": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "K": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "L": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    }
+  },
+  "rv-15-rust-bank": {
+    "A": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 1
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "E": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 1
+    },
+    "G": {
+      "model": "gpt-oss-20b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "inkling-2-mini-gsq",
+      "repeat": 0
+    },
+    "I": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "J": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "K": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "L": {
+      "model": "gemma-4-26b-a4b-gpu",
+      "repeat": 0
+    }
+  }
+}

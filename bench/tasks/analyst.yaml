@@ -1,0 +1,209 @@
+# analyst — system design in depth (12 rubric tasks). Category settings: ctx 65536, max_tokens 32768, effort high.
+# Each prompt contains facts that rule out the obvious design (the "hidden constraints"). The first rubric items
+# check that the answer notices them; the rest judge depth. A full-marks answer must act on every fact given.
+tasks:
+  - id: an-01-microkernel-ipc
+    prompt: |
+      Design the synchronous IPC path for a capability-based microkernel on x86_64. Facts:
+        - Target: a client→server→client round trip (call + reply) under 1 µs on a 3 GHz core.
+        - The CPUs are affected by Meltdown, so user and kernel page tables must be separated.
+        - Messages range from 0 bytes to 64 KiB. Most are under 64 bytes.
+        - Servers run at lower priority than many of their clients. Hard-real-time clients exist.
+        - Capabilities can be passed in messages and must be revocable.
+      Write the design: message format, the kernel fast path, address-space switching, large transfers,
+      scheduling during calls, capability transfer and revocation. Give a cycle budget for the round trip.
+    rubric:
+      - "Notices the Meltdown fact implies separate page tables (KPTI-style) and uses PCID/ASIDs so the switch does not flush the TLB; counts the CR3 writes in the budget"
+      - "Notices low-priority servers serving high-priority clients: priority inheritance or scheduling-context donation through call/reply, so real-time clients are not blocked by priority inversion"
+      - "Large messages go through granted shared memory or a single direct copy, not a double copy through a kernel buffer; kernel time per operation stays bounded (preemption points or a size cap on the fast path)"
+      - "Fast path: short messages in registers, combined call and reply-and-receive operations, direct switch to the receiver without a full scheduler pass"
+      - "Capability transfer with a derivation tree (or equivalent) so revocation removes all derived copies, including a capability still in flight in an undelivered message"
+      - "A cycle budget with stated assumptions (syscall entry/exit, CR3 switches, IPC logic) that adds up to under 3000 cycles"
+
+  - id: an-02-lfs
+    prompt: |
+      Design a log-structured file system for a 2 TB zoned NVMe SSD (ZNS). Facts:
+        - Zones are 64 MiB and must be written sequentially; a zone must be reset before it is rewritten.
+        - The device allows at most 14 zones open for writing at once.
+        - The expected steady state is 85 % full, with a mix of small hot files and large cold media files.
+        - There is no power-loss capacitor; the system must survive power cuts at any moment.
+      Cover the on-disk layout, metadata and inode lookup, the write path, segment cleaning, crash recovery,
+      and how you would validate it.
+    rubric:
+      - "Segments are written sequentially inside zones (one or more segments per 64 MiB zone); cleaning frees whole zones and ends with a zone reset; no in-place or out-of-order writes"
+      - "Respects the 14-open-zone limit: bounds the number of concurrent logs (e.g. hot/warm/cold data and metadata) and reserves zones for cleaning and metadata"
+      - "Quantifies cleaning cost at 85 % utilisation (about 1/(1-u) ≈ 6.7× write amplification for uniform greedy) and lowers it with hot/cold separation and cost-benefit victim selection"
+      - "Crash safety without a capacitor: two alternating checkpoint regions with sequence numbers and checksums, roll-forward from the last checkpoint, explicit flush before a checkpoint is considered durable"
+      - "Inode map (or equivalent indirection) so moved blocks do not cascade rewrites up the tree"
+      - "Validation: power-cut injection at arbitrary write points, fsck-style invariant checker, long-running fill/delete workloads at 85 %"
+
+  - id: an-03-numa-alloc
+    prompt: |
+      Design a memory allocator for an in-memory analytics database on a 2-socket server: 64 cores per socket,
+      512 GiB per socket. Facts:
+        - Query workers are pinned per socket, but results are often built on one socket and freed by a
+          consumer thread on the other socket.
+        - The database loads tables at startup from a single loader thread.
+        - Allocation sizes range from 16 bytes to several GiB; large scans dominate memory bandwidth.
+        - Remote memory access costs about 1.7× local latency and the inter-socket link saturates under scans.
+      Describe the allocator structure, placement policy, cross-socket frees, large allocations, and how
+      you would measure success.
+    rubric:
+      - "Notices that a single loader thread with first-touch places all table memory on one socket; uses explicit placement (mbind/set_mempolicy, per-node loading threads, or interleave for shared tables)"
+      - "Cross-socket frees go back to the owning node through remote-free queues or per-node return lists, not into the freeing thread's local cache"
+      - "Per-node arenas with per-thread (or per-core) caches for small sizes; size classes bounding fragmentation"
+      - "Large allocations: direct mmap with huge pages (2 MiB / 1 GiB), placed on the node that will scan them; partitions big tables across nodes for parallel scans"
+      - "Considers contention and metadata locality (node-local metadata, avoiding false sharing)"
+      - "Measurement: local vs remote access counters (perf, numastat), link bandwidth, fragmentation and RSS over time, scan throughput per socket"
+
+  - id: an-04-failure-modes
+    prompt: |
+      Do a failure-mode analysis of this deployed system, then propose fixes in priority order.
+        - A 3-node Raft cluster stores account balances. Two nodes are in zone A, one node is in zone B.
+        - To raise throughput, nodes fsync the Raft log in batches every 100 ms; writes are acknowledged once
+          a majority has appended them to the log in memory.
+        - Reads are served by the leader using a leader lease of 10 s, based on each node's local clock (NTP).
+        - Clients call `transfer(from, to, amount)` with a 2 s timeout and retry automatically on timeout.
+        - Snapshots are taken every hour to the same disk as the log.
+      For each failure mode give the trigger, the effect on users, and the fix.
+    rubric:
+      - "Zone A failure loses quorum (2 of 3 nodes in one zone): the cluster becomes unavailable; fix by placing nodes in 3 zones"
+      - "Batched fsync with acknowledgement before durability: a correlated crash (zone power loss) loses acknowledged transfers; fix with fsync before ack or group commit"
+      - "Lease reads depend on bounded clock drift: a paused/skewed old leader can serve stale balances after a new leader is elected; fix with clock-bound margins, read-index, or monotonic-clock leases"
+      - "Client retries of a non-idempotent transfer can apply it twice; fix with request IDs / idempotency keys deduplicated in the state machine"
+      - "Snapshots on the same disk as the log: one disk failure or full disk takes both; disk-full handling and snapshot off-node"
+      - "Prioritises by impact (data loss and double transfers first) and states how to test each fix (fault injection, Jepsen-style checks)"
+
+  - id: an-05-telemetry
+    prompt: |
+      Design an ingestion and storage system for device telemetry. Facts:
+        - 2 million events per second sustained, average 300 bytes per event (JSON).
+        - Data must stay queryable for 30 days; dashboards query the last hour, and ad-hoc queries scan days.
+        - Hardware budget: 3 storage nodes, each with 8 × 7.68 TB NVMe drives. No other storage.
+        - The data must survive the loss of any one node.
+        - About 5 % of tenants produce 60 % of the events.
+      Cover ingestion, partitioning, storage format, retention, query path and back-pressure.
+    rubric:
+      - "Does the capacity arithmetic: ~600 MB/s, ~52 TB/day, ~1.55 PB raw for 30 days vs ~184 TB raw disk (~92 TB usable with 2 replicas); concludes raw retention does not fit"
+      - "Closes the gap explicitly: columnar storage with compression (needs roughly ≥ 17× with 2 replicas), schema-ifying JSON, and/or rollups/downsampling for older data; states the ratio needed"
+      - "Replication or erasure coding that survives one node loss, with its capacity cost included; notes that with only 3 nodes, re-protecting data after a loss needs free headroom on the 2 survivors"
+      - "Handles tenant skew: partitioning by time and hashed tenant, splitting hot tenants, per-tenant quotas"
+      - "Ingestion with a durable buffer/log, batching, and back-pressure or load shedding when storage falls behind"
+      - "Query path: recent data in memory or a hot tier for dashboards, partition pruning and pre-aggregates for scans"
+
+  - id: an-06-rt-control
+    prompt: |
+      Design the software architecture for a robot-arm controller running Linux with PREEMPT_RT on an 8-core
+      x86 board. Facts:
+        - The control loop runs at 1 kHz; a cycle that finishes more than 200 µs late is a fault.
+        - Every cycle's sensor data and commands must be logged to an SSD for later analysis.
+        - A network service (gRPC) changes trajectory targets at any time.
+        - The control code was prototyped with std::vector, std::map and a shared std::mutex for targets.
+      Describe threads and priorities, CPU and IRQ placement, memory handling, data exchange with the
+      network and logging, fault handling, and how you would prove the timing.
+    rubric:
+      - "Logging never blocks the RT thread: lock-free SPSC ring to a lower-priority writer thread; no file I/O in the loop"
+      - "Removes allocation from the loop (prototype containers allocate): preallocation, fixed-capacity structures, mlockall and prefaulted stacks to avoid page faults"
+      - "Target exchange without priority inversion: replaces the shared std::mutex with a PI mutex or a lock-free/double-buffer handoff"
+      - "CPU isolation: isolcpus/nohz_full or cpusets for the RT core, IRQ affinity away from it, SCHED_FIFO priority plan, clock_nanosleep with absolute deadlines"
+      - "Deadline-miss handling: detect overruns, watchdog, transition to a safe state (hold/brake)"
+      - "Proves timing with worst-case measurement under stress (cyclictest, tracing, long runs with load), not averages"
+
+  - id: an-07-geo-cart
+    prompt: |
+      Design the data layer for a shopping cart served from 3 regions (US, EU, Asia). Facts:
+        - Inter-region round-trip times are 80–150 ms.
+        - Cart writes must complete in under 50 ms at p99, measured at the client's region.
+        - A user can edit the same cart from two devices in different regions at the same time.
+        - An item the user removed must never reappear, but the user may add it again later.
+        - Checkout must not sell more units than are in stock.
+      Cover the replication model, conflict resolution, the checkout path, and garbage collection.
+    rubric:
+      - "Notices the 50 ms budget is below cross-region RTT, so cart writes cannot use synchronous cross-region consensus; uses local writes with asynchronous multi-region replication"
+      - "Uses an observed-remove set (OR-Set) or equivalent CRDT with unique add tags, so removes win over the adds they observed and re-adds still work; explains why LWW or a 2P-set fails"
+      - "Checkout/inventory uses a stronger path (single-home leader per SKU, consensus, or reservations/escrow), accepting higher latency there"
+      - "Quantity changes handled correctly (e.g. per-item counters or a map CRDT), not just set membership"
+      - "Tombstone/metadata garbage collection only after causal stability (all replicas have seen it), with a bound on growth"
+      - "Covers region failure and partitions: carts keep working locally, convergence after heal, and tests for it"
+
+  - id: an-08-buffer-pool
+    prompt: |
+      You are designing the storage engine of a transactional database. The dataset is 2 TB on NVMe, the
+      server has 256 GiB of RAM and 64 cores, and transactions must be durable with a write-ahead log.
+      A colleague proposes using mmap for the data files and letting the OS page cache do all caching.
+      Evaluate that proposal, then design the buffer management you would use instead (or justify mmap).
+    rubric:
+      - "WAL rule: with mmap the OS may write back a dirty page before its log record is durable; needs workarounds (shadow copies, mlock) or own buffer pool control of write-back"
+      - "I/O stalls: page faults block the thread synchronously, no async I/O or prefetch control; bad at 2 TB over 256 GiB"
+      - "Scalability: page-table updates and TLB shootdowns on eviction across 64 cores; mmap_lock contention"
+      - "Error handling: I/O errors arrive as SIGBUS instead of return codes; no checksum verification point on read"
+      - "Own buffer pool design: page table/hash with pinning, replacement policy (e.g. clock/LRU-K/2Q), async I/O (io_uring/O_DIRECT), background flushing respecting the page LSN vs flushed LSN"
+      - "Concurrency in the pool: latching scheme (optimistic/versioned latches or partitioned locks) to scale to 64 cores"
+
+  - id: an-09-async-runtime
+    prompt: |
+      Design the request-execution model for a Rust service on a 16-core machine. Facts:
+        - 40,000 short requests per second, each about 50 µs of CPU; their p99 latency must stay under 2 ms.
+        - 400 heavy requests per second, each about 10 ms of CPU (compression and JSON transforms).
+        - 100,000 mostly idle client connections.
+        - The current version uses a single tokio multi-threaded runtime for everything, and short-request
+          p99 is 25 ms during bursts of heavy requests.
+      Explain the cause, then design the fix with capacity numbers.
+    rubric:
+      - "Explains the cause: 10 ms CPU-bound tasks occupy runtime workers without yielding, so short tasks queued behind them wait (head-of-line blocking)"
+      - "Capacity arithmetic: short ≈ 2 cores (40k × 50 µs), heavy ≈ 4 cores (400 × 10 ms), so about 6 of 16 cores are busy on average; bursts are the problem, not total capacity"
+      - "Moves heavy work off the I/O runtime: a separate bounded CPU pool (rayon/dedicated threads/spawn_blocking with limits), sized from the numbers"
+      - "Admission control/back-pressure for heavy requests (bounded queue, shed or 429) so bursts cannot starve short requests"
+      - "Notes alternative/extra measures: cooperative yielding/budgeting, isolating cores, priority queues; explains why only yielding is not enough"
+      - "Verification: load test with mixed traffic and bursts, latency histograms per class, runtime metrics (tokio-console or task poll times)"
+
+  - id: an-10-ota
+    prompt: |
+      Design an over-the-air update system for 200,000 embedded Linux devices in the field. Facts:
+        - The root filesystem image is 400 MB; a typical release changes about 5 % of it.
+        - Devices are on metered cellular data capped at 50 MB per device per month, and connections drop often.
+        - Power can be cut at any time, including during an update.
+        - A bad release must never brick devices, and an attacker must not be able to install an old,
+          vulnerable signed release.
+      Cover the partition layout, download, install, boot and rollback, signing, and rollout.
+    rubric:
+      - "Notices the full 400 MB image exceeds the 50 MB/month cap; uses delta updates (binary diffs or chunk-based like casync/zchunk) with resumable downloads spread across days or months; handles devices on many old versions (delta chains or a content-chunked store)"
+      - "A/B slots with atomic switch; bootloader boot counter/health check with automatic rollback on failed boot"
+      - "Power-cut safety: the active slot is never written; verification of the inactive slot before switching"
+      - "Signed metadata and images (e.g. TUF-style roles) plus anti-rollback via a monotonic version counter (hardware/secure storage)"
+      - "Staged rollout with health telemetry, automatic halt, and cohort selection"
+      - "Key management: offline root key, key rotation, revocation"
+
+  - id: an-11-erasure-storage
+    prompt: |
+      Design the disk layout and redundancy scheme for an object store that must provide 10 PB of usable
+      capacity. Facts:
+        - Disks are 20 TB HDDs that sustain about 200 MB/s sequential.
+        - Target durability: 11 nines per object per year.
+        - Hardware is installed in racks of 40 disks; a whole rack can be lost (power or switch).
+        - Annual disk failure rate is about 1.5 %; unrecoverable read errors happen about once per 10^15 bits.
+      Choose the scheme, give the disk and rack counts, and explain rebuild and failure handling.
+    rubric:
+      - "Computes single-disk rebuild time (20 TB / 200 MB/s ≈ 28 h) and concludes classic RAID-5/6 per small group is too slow and URE-prone (one 20 TB disk is 1.6×10^14 bits, ~0.16 expected UREs; a rebuild reading 10 such disks expects ~1.6)"
+      - "Uses erasure coding (e.g. 10+4 or similar) with declustered placement so many disks rebuild in parallel, cutting rebuild time"
+      - "Rack failure domain: each stripe spans enough racks that losing one rack loses at most the tolerated number of fragments"
+      - "Capacity numbers: raw = usable × overhead (e.g. 1.4× → 14 PB → ~700 disks → ~18 racks), with spare capacity for rebuild"
+      - "Correlated failures and repair prioritisation (stripes with most lost fragments first), background scrubbing to find latent errors"
+      - "Gives a durability estimate or argument (MTTR, failure rate, tolerated failures) supporting the 11 nines target"
+
+  - id: an-12-plugin-sandbox
+    prompt: |
+      Design a sandbox for third-party plugins in a desktop note-taking app (Linux, macOS, Windows). Facts:
+        - Plugins must read and write only files the user explicitly selects in a dialog.
+        - Plugins may call exactly one HTTPS API host each, declared in their manifest.
+        - A buggy plugin must not freeze the app or use unbounded memory.
+        - Plugins are written by unknown authors and installed from a community catalogue.
+      Choose the isolation technology, then design file access, network access, resource limits, the host
+      API, and distribution.
+    rubric:
+      - "File access by capability handles (open file descriptors/tokens granted by the host dialog), not by path strings; avoids symlink and TOCTOU path tricks"
+      - "Network allowlist enforced by the host (proxy or host-side fetch API), checking the resolved address too; addresses DNS rebinding/redirects to other hosts"
+      - "Resource limits: CPU time via fuel/epoch interruption or OS limits, memory caps, and the plugin can be killed without freezing the UI (separate thread/process)"
+      - "Isolation choice justified (e.g. WASM with WASI capabilities vs OS process sandboxes per platform) with trade-offs across the three OSes"
+      - "Host API designed against confused-deputy abuse: least privilege per plugin, no generic 'run command' or 'read any note' without permission"
+      - "Distribution: signed plugins, catalogue review, update integrity, revocation/kill switch"

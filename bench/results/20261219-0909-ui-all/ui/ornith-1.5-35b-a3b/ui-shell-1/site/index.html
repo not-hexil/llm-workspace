@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horologium — Horological Wayland Shell</title>
+<style>
+/* ============================================================
+   HOROLOGIUM
+   dark-locked · wallpaper-reactive · horological clay-gothic
+   ============================================================ */
+
+:root{
+  /* runtime-injected by palette.js (derived from wallpaper). sane default */
+  --accent:#c96fd0;
+  --accent-soft:rgba(201,111,208,.55);
+  --accent-deep:#5a1f6e;
+  --warm:#e9c9a6;
+
+  /* dark-locked surfaces (stay dark on every wallpaper) */
+  --bg:        #0b0c0f;
+  --surf:      #14161b;
+  --surf-2:    #1b1e25;
+  --surf-3:    #22262f;
+  --edge:      #2a2f3a;
+  --txt:       #e7e4dd;
+  --txt-dim:   #9aa0ac;
+  --txt-faint: #5f6572;
+
+  --shadow-dk: rgba(0,0,0,.55);
+  --shadow-lt: rgba(255,255,255,.05);
+  --radius:    22px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:"Cormorant Garamond","Fraunces",serif;
+  background:var(--bg);
+  color:var(--txt);
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent-soft);color:#fff}
+
+/* ---- wallpaper + dark-locked veiling ---- */
+#wall{
+  position:fixed;inset:0;z-index:0;
+  background-size:cover;background-position:center;
+  transform:scale(1.03);
+  transition:filter 1.2s ease;
+}
+#wall::after{ /* keep it dark-locked */
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(120% 100% at 50% 40%, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.62) 42%, rgba(0,0,0,0.86) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0) 28%, rgba(0,0,0,.62) 100%);
+  pointer-events:none;
+}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 0 220px 60px rgba(0,0,0,.85);}
+
+/* subtle grain for the "used"/clay-gothic feel */
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+
+}
+
+/* ===== reusable clay / neumorphic surface ===== */
+.clay{
+  background:linear-gradient(150deg, var(--surf-2), var(--surf));
+  border-radius:var(--radius);
+  border:1px solid rgba(255,255,255,.045);
+  box-shadow:
+     10px 12px 24px var(--shadow-dk),
+    -8px -10px 22px var(--shadow-lt),
+     inset 0 1px 0 rgba(255,255,255,.06),
+     inset 0 -14px 22px rgba(0,0,0,.35);
+  position:relative;
+}
+.cay-in{
+  inset:1px;border-radius:calc(var(--radius) - 4px);
+  box-shadow: inset 0 2px 10px rgba(0,0,0,.5), inset 0 -2px 8px rgba(255,255,255,.04);
+  pointer-events:none;position:absolute;inset:0;
+}
+
+/* ===== top rail ===== */
+.rail{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);
+  z-index:20;display:flex;align-items:center;gap:14px;
+  padding:9px 14px;border-radius:18px;min-height:52px;
+}
+.rail .sep{width:1px;height:24px;background:linear-gradient(transparent,var(--edge),transparent)}
+.brand{font-family:"Cinzel","IMFell English",serif;letter-spacing:.32em;font-size:13px;
+  color:var(--txt-dim);text-transform:uppercase;padding-right:4px}
+.rstat{display:flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;
+  font-size:12px;color:var(--txt-dim)}
+.rstat .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 10px var(--accent-soft);animation:pulse 3s infinite ease-in-out}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ===== right slim vertical dock (Caelestia-style) ===== */
+.dock{
+  position:fixed;top:50%;right:22px;transform:translateY(-50%);z-index:25;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 9px;border-radius:26px;min-width:64px;
+}
+.dock .d-label{font-family:"Cinzel",serif;writing-mode:vertical-rl;letter-spacing:.3em;
+  font-size:9px;color:var(--txt-faint);text-transform:uppercase;margin-bottom:6px}
+.ws{
+  width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--txt-dim);
+  cursor:pointer;transition:.25s;
+  background:linear-gradient(150deg,var(--surf-3),var(--surf));
+  box-shadow:5px 5px 12px var(--shadow-dk),-4px -4px 10px var(--shadow-lt),
+             inset 0 1px 0 rgba(255,255,255,.05);
+}
+.ws:hover{color:var(--txt);transform:translateX(-2px)}
+.ws.active{color:var(--bg);background:linear-gradient(150deg,var(--accent),var(--accent-deep));
+  box-shadow:0 0 18px var(--accent-soft),inset 0 1px 0 rgba(255,255,255,.3)}
+.ws .bar{width:14px;height:3px;border-radius:2px;background:currentColor;opacity:.7}
+.d-sep{width:30px;height:1px;background:linear-gradient(90deg,transparent,var(--edge),transparent);margin:3px 0}
+.dicon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  color:var(--txt-dim);cursor:pointer;transition:.25s;
+  background:linear-gradient(150deg,var(--surf-3),var(--surf));
+  box-shadow:5px 5px 12px var(--shadow-dk),-4px -4px 10px var(--shadow-lt),
+             inset 0 1px 0 rgba(255,255,255,.05);
+  font-family:'Material Symbols Rounded';font-size:19px;font-style:normal}
+.dicon:hover{color:var(--txt);transform:translateY(-2px)}
+.dicon.on{color:var(--accent);text-shadow:0 0 12px var(--accent-soft)}
+
+/* ===== CENTER: the horological masterpiece ===== */
+.hub{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center}
+.clockwell{position:relative;width:560px;height:560px}
+
+/* gears behind the dial */
+.gear{position:absolute;border-radius:50%;
+  background:
+     repeating-conic-gradient(from 0deg, var(--accent-deep) 0deg 6deg, transparent 6deg 12deg),
+     radial-gradient(circle at 40% 35%, var(--surf-3), #0c0e12 70%);
+  mask:radial-gradient(circle at 50% 50%, transparent 30%, #000 31%, #000 52%, transparent 53%);
+  -webkit-mask:radial-gradient(circle at 50% 50%, transparent 30%, #000 31%, #000 52%, transparent 53%);
+  opacity:.5;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.gear.g1{width:300px;height:300px;top:14px;left:-70px;animation:spin 42s linear infinite}
+.gear.g2{width:210px;height:210px;bottom:24px;right:-56px;animation:spin 30s linear infinite reverse}
+.gear.g3{width:150px;height:150px;bottom:-20px;left:40px;animation:spin 24s linear infinite;opacity:.35}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.dial{
+  position:absolute;inset:24px;border-radius:50%;
+  background:
+    radial-gradient(120% 120% at 38% 30%, var(--surf-2), var(--surf) 55%, #0c0e12 100%);
+  box-shadow:
+    18px 22px 44px rgba(0,0,0,.65),
+    -14px -16px 36px rgba(255,255,255,.05),
+    inset 0 3px 10px rgba(255,255,255,.06),
+    inset 0 -24px 44px rgba(0,0,0,.7),
+    inset 0 0 0 1px rgba(255,255,255,.03);
+  overflow:hidden;
+}
+/* gothic arch ring / chapter */
+.dial::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    conic-gradient(from -90deg,
+      var(--accent) 0 1deg, transparent 1deg 5deg,
+      var(--accent-deep) 5deg 6deg, transparent 6deg 90deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%, transparent 46%, #000 47%, #000 50%, transparent 51%);
+          mask:radial-gradient(circle at 50% 50%, transparent 46%, #000 47%, #000 50%, transparent 51%);
+  opacity:.85}
+/* hour markers in gothic roman numerals */
+.num{position:absolute;left:50%;top:50%;font-family:"Cinzel","IMFell English",serif;
+  font-size:20px;color:var(--txt);letter-spacing:.05em;transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1));
+  text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.minmarks{position:absolute;inset:0}
+.mark{position:absolute;left:50%;top:50%;width:1.5px;height:7px;background:var(--txt-faint);
+  transform-origin:center;opacity:.55}
+.mark.major{height:13px;width:2.5px;background:var(--txt-dim);opacity:.85}
+
+/* center hub */
+.centerhub{position:absolute;left:50%;top:50%;width:22px;height:22px;border-radius:50%;
+  transform:translate(-50%,-50%);background:linear-gradient(150deg,var(--accent),var(--accent-deep));
+  box-shadow:0 0 18px var(--accent-soft),inset 0 1px 2px rgba(255,255,255,.4);z-index:8}
+
+/* hands */
+.hand{position:absolute;left:50%;top:50%;transform-origin:bottom center;border-radius:8px;z-index:6}
+.h-h{width:9px;height:130px;margin-left:-4.5px;bottom:50%;
+  background:linear-gradient(var(--txt),#cfc9be);box-shadow:0 0 8px rgba(0,0,0,.5)}
+.h-m{width:6px;height:190px;margin-left:-3px;bottom:50%;
+  background:linear-gradient(var(--txt),#bcb6ac);box-shadow:0 0 8px rgba(0,0,0,.5)}
+.h-s{width:2.5px;height:210px;margin-left:-1.25px;bottom:50%;background:var(--accent);
+  box-shadow:0 0 10px var(--accent-soft);transform-origin:bottom center
+.h-s::after{content:"";position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
+  width:2.5px;height:34px;background:var(--accent)}
+.h-s::before{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);
+  width:5px;height:12px;border-radius:3px;background:var(--accent-deep)}
+
+/* complications */
+.comp{position:absolute;border-radius:12px;background:linear-gradient(150deg,var(--surf-3),var(--surf));
+  box-shadow:5px 5px 12px rgba(0,0,0,.5),-4px -4px 10px rgba(255,255,255,.04),
+             inset 0 1px 0 rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  border:1px solid rgba(255,255,255,.04)}
+.comp .k{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--txt-faint);
+  letter-spacing:.18em;text-transform:uppercase;margin-bottom:3px}
+.comp .v{font-family:"Cinzel",serif;font-size:15px;color:var(--txt)}
+#comp-date{width:84px;height:56px;top:82px;left:-96px}
+#comp-mp{width:96px;height:60px;top:82px;right:-104px}
+#comp-qt{width:92px;height:56px;bottom:96px;left:-100px}
+#comp-temp{width:92px;height:56px;bottom:96px;right:-100px}
+
+/* moon phase disc */
+.moon{width:34px;height:18px;position:relative;overflow:hidden;border-radius:10px}
+.moon::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, #d9d3c7, #7f7a70);}
+.moon::after{content:"";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;
+  background:var(--surf-2);box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+
+/* world time arc */
+.wt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.wt .city{position:absolute;font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--txt-dim);
+  transform-origin:center}
+.wt .hh{position:absolute;left:50%;top:50%;width:1.5px;height:66px;margin-left:-.75px;bottom:50%;
+  background:linear-gradient(var(--warm),transparent);transform-origin:bottom center;opacity:.7}
+
+/* caption */
+.title{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);text-align:center;z-index:6}
+.title h1{font-family:"UnifrakturMaguntia","Cinzel",serif;font-size:46px;letter-spacing:.04em;
+  color:var(--txt);text-shadow:0 4px 20px rgba(0,0,0,.7);font-weight:400}
+.title .sub{font-family:"Cinzel",serif;font-size:12px;letter-spacing:.5em;color:var(--txt-dim);
+  text-transform:uppercase;margin-top:2px}
+
+/* ===== left dashboard panel (Caelestia dropdown) ===== */
+.dashboard{
+  position:fixed;top:86px;left:26px;z-index:20;width:320px;border-radius:24px;overflow:hidden;
+  padding:18px;
+}
+.dash-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dash-head h2{font-family:"Cinzel",serif;font-size:16px;letter-spacing:.16em;color:var(--txt)}
+.dash-head .tag{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--accent);
+  letter-spacing:.15em;border:1px solid var(--accent-soft);border-radius:20px;padding:3px 10px}
+
+/* media player */
+.media{border-radius:16px;overflow:hidden;display:flex;align-items:end;gap:12px;padding:12px;
+  background:linear-gradient(150deg,var(--surf-2),var(--surf));
+  box-shadow:5px 6px 14px var(--shadow-dk),-4px -4px 10px var(--shadow-lt),inset 0 1px 0 rgba(255,255,255,.05)}
+.cover{width:54px;height:54px;border-radius:10px;flex:none;
+  background:conic-gradient(from 45deg, var(--accent), var(--accent-deep), var(--accent), var(--accent-deep), var(--accent));
+  box-shadow:inset 0 0 14px rgba(0,0,0,.5)}
+.media .info{overflow:hidden}
+.media .t{font-family:"Fraunces",serif;font-size:15px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media .a{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--txt-dim)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:8px}
+.bar2{width:3px;background:linear-gradient(var(--accent),var(--accent-deep));border-radius:2px}
+.play{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--txt)}
+.play i,.bars .p{font-family:'Material Symbols Rounded';font-style:normal;font-size:19px;color:var(--txt);cursor:pointer}
+.play .pr{font-family:'Material Symbols Rounded';font-style:normal;font-size:26px;color:var(--accent)}
+
+/* gauges */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.sg{border-radius:16px;padding:12px 8px;text-align:center;
+  background:linear-gradient(150deg,var(--surf-2),var(--surf));
+  box-shadow:5px 5px 12px var(--shadow-dk),-4px -4px 10px var(--shadow-lt),inset 0 1px 0 rgba(255,255,255,.05)}
+.sg .gk{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--txt-faint);letter-spacing:.12em;text-transform:uppercase}
+.sg .gval{font-family:"Fraunces",serif;font-size:22px;color:var(--txt);line-height:1.1;margin:3px 0 2px}
+.sg .gunit{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--txt-dim)}
+.gauge-ring{width:44px;height:44px;margin:0 auto 6px;position:relative}
+
+/* calendar */
+.cal{border-radius:16px;padding:12px;margin-top:12px;
+  background:linear-gradient(150deg,var(--surf-2),var(--surf));
+  box-shadow:5px 5px 12px var(--shadow-dk),-4px -4px 10px var(--shadow-lt),inset 0 1px 0 rgba(255,255,255,.05)}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal-head .m{font-family:"Cinzel",serif;font-size:14px;letter-spacing:.1em;color:var(--txt)}
+.cal-head .d{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--accent);letter-spacing:.1em}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-days .dow{font-family:"JetBrains Mono",monospace;font-size:8px;color:var(--txt-faint)}
+.cal-days .day{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--txt-dim);
+  border-radius:8px;padding:4px 0;position:relative}
+.cal-days .day.tod{color:var(--bg);background:linear-gradient(150deg,var(--accent),var(--accent-deep));
+  box-shadow:0 0 12px var(--accent-soft);font-weight:700}
+.cal-days .day.today{outline:1px solid var(--accent-soft)}
+
+/* ===== notifications (right, below dock) ===== */
+.notifs{position:fixed;bottom:22px;right:26px;z-index:20;width:300px;display:flex;flex-direction:column;gap:10px}
+.nf{border-radius:18px;padding:13px 15px;animation:rise .5s ease both}
+.nf .nt{font-family:"Cinzel",serif;font-size:12px;letter-spacing:.06em;color:var(--accent);margin-bottom:4px}
+.nf .nb{font-family:"Fraunces",serif;font-size:14px;color:var(--txt);line-height:1.35}
+.nf .nm{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--txt-faint);margin-top:5px}
+.nf:hover{transform:translateX(-3px)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ===== bottom center world-time caption ===== */
+.ticker{position:fixed;bottom:18px;left:26px;z-index:20;border-radius:16px;padding:8px 16px;
+  font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--txt-dim);letter-spacing:.08em;
+  display:flex;gap:16px;align-items:center}
+.ticker b{color:var(--accent);font-weight:600}
+
+/* tooltip for dock */
+.dock[title]{cursor:default}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<!-- top rail -->
+<div class="rail clay">
+  <div class="brand">Horologium</div>
+  <div class="sep"></div>
+  <div class="rstat"><span class="dot"></span><span id="r-clock">--:--</span> · <span id="r-date">—</span></div>
+  <div class="sep"></div>
+  <div class="rstat"><i class="dicon on" style="font-size:15px">shield</i> secured</div>
+</div>
+
+<!-- slim vertical dock -->
+<div class="dock clay">
+  <div class="d-label">Workspaces</div>
+  <div class="ws active"><span class="bar"></span></div>
+  <div class="ws">2</div>
+  <div class="ws">3</div>
+  <div class="ws">4</div>
+  <div class="ws">5</div>
+  <div class="d-sep"></div>
+  <div class="dicon on" title="Wi-Fi">wifi</div>
+  <div class="dicon" title="Bluetooth">bluetooth</div>
+  <div class="dicon" title="Sound">volume_up</div>
+  <div class="dicon" title="Battery">battery_full</div>
+  <div class="d-sep"></div>
+  <div class="dicon" title="Dashboard" id="dash-toggle">dashboard</div>
+  <div class="dicon" title="Settings">settings</div>
+</div>
+
+<!-- center horological masterpiece -->
+<div class="hub">
+  <div class="clockwell">
+    <div class="gear g1"></div>
+    <div class="gear g2"></div>
+    <div class="gear g3"></div>
+    <div class="dial" id="dial">
+      <div class="minmarks" id="minmarks"></div>
+      <div id="nums"></div>
+      <div class="hand h-s" id="hs"></div>
+      <div class="hand h-m" id="hm"></div>
+      <div class="hand h-h" id="hh"></div>
+      <div class="centerhub"></div>
+    </div>
+    <!-- world time arc -->
+    <div class="wt" id="wt"></div>
+    <!-- complications -->
+    <div class="comp" id="comp-date"><span class="k">Date</span><span class="v" id="c-date">—</span></div>
+    <div class="comp" id="comp-mp"><span class="k">Moon</span><div class="moon"></div></div>
+    <div class="comp" id="comp-qt"><span class="k">Quarter</span><span class="v" id="c-q">—</span></div>
+    <div class="comp" id="comp-temp"><span class="k">Temp</span><span class="v" id="c-temp">—</span></div>
+  </div>
+  <div class="title">
+    <h1>Horologium</h1>
+    <div class="sub">Clay &middot; Gothic &middot; Horological</div>
+  </div>
+</div>
+
+<!-- left dashboard -->
+<aside class="dashboard clay" id="dashboard">
+  <div class="dash-head">
+    <h2>Dashboard</h2>
+    <span class="tag">SYS · ONLINE</span>
+  </div>
+
+  <div class="media">
+    <div class="cover"></div>
+    <div style="flex:1">
+      <div class="t">The Brass Meridian</div>
+      <div class="a">Aether Automata · Op. XLVII</div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="play"><i class="p">skip_next</i><i>play_arrow</i><i>skip_previous</i></div>
+  </div>
+
+  <div class="stats">
+    <div class="sg"><div class="gauge-ring" id="ring-cpu"></div><div class="gk">CPU</div><div class="gval" id="v-cpu">—</div><div class="gunit">3.8 GHz</div></div>
+    <div class="sg"><div class="gauge-ring" id="ram-ring"></div><div class="gk">RAM</div><div class="gval" id="v-ram">—</div><div class="gunit">11.2 GB</div></div>
+    <div class="sg"><div class="gauge-ring" id="tem-ring"></div><div class="gk">Temp</div><div class="gval" id="v-tem">—</div><div class="gunit">47 °C</div></div>
+  </div>
+
+  <div class="cal">
+    <div class="cal-head"><span class="m" id="cal-month">—</span><span class="d" id="cal-frag">—</span></div>
+    <div class="cal-days" id="cal-days"></div>
+  </div>
+</aside>
+
+<!-- notifications -->
+<div class="notifs">
+  <div class="nf clay">
+    <div class="nt">CLOCKWORK</div>
+    <div class="nb">Autumnal equinox — garden lights dim at dusk.</div>
+    <div class="nm">2m ago</div>
+  </div>
+  <div class="nf clay">
+    <div class="nt">SYSTEM</div>
+    <div class="nb">Watchtower synced · 5 new watchfaces installed.</div>
+    <div class="nm">18m ago</div>
+  </div>
+</div>
+
+<div class="ticker clay">
+  <span><b>LDN</b> <span id="t-ldn">—</span></span>
+  <span><b>TYO</b> <span id="t-tyo">—</span></span>
+  <span><b>NYC</b> <span id="t-nyc">—</span></span>
+  <span><b>+</b> astronomical dial active</span>
+</div>
+
+<script>
+/* ============================================================
+   1. URL params : wall=1|2|3 , time=HH:MM
+   ============================================================ */
+const P = new URLSearchParams(location.search);
+const WALL = Math.max(1, Math.min(3, parseInt(P.get("wall")||"1",10)));
+const FROZEN = P.get("time");                 // "HH:MM" or null
+
+document.getElementById("wall").style.backgroundImage =
+   `url('assets/wall-${WALL}.jpg')`;
+
+/* ============================================================
+   2. Wallpaper-reactive palette (sample canvas, never hard-code)
+   ============================================================ */
+function hueToHex(h,s,l){
+  s/=100;l/=100;
+  const k=n=>(n+h/30)%12;
+  const a=s*Math.min(l,1-l);
+  const f=n=>l-k(n)*a+ (n<=6? (1-a):(-(1-a)));
+  const x=r=>Math.round(255*r).toString(16).padStart(2,"0");
+  return `#${x(f(0))}${x(f(8))}${x(f(4))}`;
+}
+function lerp(a,b,t){return a+(b-a)*t}
+
+function derivePalette(){
+  const c=document.createElement("canvas");c.width=c.height=128;
+  const ctx=c.getContext("2d");
+  const img=new Image();img.src=`assets/wall-${WALL}.jpg`;
+  if(img.complete){ paint(); }
+  else { img.addEventListener("load", paint); }
+  function paint(){
+    ctx.drawImage(img,0,0,128,128);
+    let d=ctx.getImageData(0,0,128,128).data;
+
+    // Hue-bucketed, saturation-weighted energy -> dominant, stable accent hue.
+    // Averaging over the whole image (not a thresholded subset) keeps it sane
+    // even on the low-chroma, warm "playing-cards" wallpaper.
+    const bins=new Array(12).fill(0);
+    const hueW=new Array(12).fill(0);          // saturation-weighted hue sum
+    for(let i=0;i<d.length;i+=4){
+      const R=d[i],G=d[i+1],B=d[i+2];
+      const mx=Math.max(R,G,B),mn=Math.min(R,G,B),r=mx-mn;
+      if(r<25 || r<=0.22*mx) continue;          // skip dark / near-gray
+      let h;
+      if(mx===R) h=60*((G-B)/r + (G<B?6:0));
+      else if(mx===G) h=60*((B-R)/r + 2);
+      else h=60*((R-G)/r + 4);
+      if(h<0) h+=360;
+      const b=Math.floor(h/30)%12;
+      bins[b]+=r; hueW[b]+=h*r;
+    }
+    let accBin=0,best=-1;
+    for(let b=0;b<12;b++){ if(bins[b]>best){best=bins[b];accBin=b; } }
+    let H = (best>200)? (hueW[accBin]/bins[accBin]) : 34; // warm default if nearly desaturated
+    if(H<0)H+=360; if(H>=360)H-=360;
+
+    // Chroma strength -> saturation, kept restrained for a premium look.
+    const strength=Math.min(1, best/40000);
+    const S=Math.round(lerp(46, 68, 0.45+0.55*strength));
+    const L=58;
+
+    const acc=hueToHex(H,S,L);
+    const accSoft=`hsla(${H.toFixed(0)}, ${S}%, 55%, 0.5)`;
+    const accDeep=hueToHex(H, Math.max(42,S-18), 30);
+
+    const root=document.documentElement;
+    root.style.setProperty("--accent",acc);
+    root.style.setProperty("--accent-soft",accSoft);
+    root.style.setProperty("--accent-deep",accDeep);
+    root.style.setProperty("--warm", H>10 && H<75 ? "#e9c9a6" : "#e9c9a6");
+  }
+}
+if(document.readyState==="complete") derivePalette();
+else window.addEventListener("load",derivePalette);
+
+/* ============================================================
+   3. Clock — the centrepiece
+   ============================================================ */
+const nums = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+const numsEl=document.getElementById("nums");
+nums.forEach((n,i)=>{
+  const el=document.createElement("div");
+  el.className="num";el.textContent=n;
+  el.style.setProperty("--a",(i*30)+"deg");
+  el.style.setProperty("--r",208);
+  numsEl.appendChild(el);
+});
+const marksEl=document.getElementById("minmarks");
+for(let i=0;i<60;i++){
+  const m=document.createElement("div");
+  m.className="mark"+(i%5===0?" major":"");
+  m.style.transform=`rotate(${i*6}deg)`;
+  marksEl.appendChild(m);
+}
+
+// world-time arc labels
+const cities=[["LDN",0],["TYO",9],["NYC",-5]];
+const wtEl=document.getElementById("wt");
+cities.forEach(([code,off],i)=>{
+  const a=(-90 + (off/12)*180); // spread across top arc
+  const hh=document.createElement("div");hh.className="hh";
+  hh.style.transform=`rotate(${a}deg)`;
+  wtEl.appendChild(hh);
+  const lab=document.createElement("div");lab.className="city";
+  lab.textContent=code;
+  lab.style.transform=`translate(-50%,-50%) rotate(${a}deg) translateY(-150px) rotate(${(-a)}deg)`;
+  wtEl.appendChild(lab);
+});
+
+function fmtClock(date){ return date.toTimeString().slice(0,5); }
+
+function setDateLabel(date){
+  const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const wd=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  document.getElementById("c-date").textContent=date.getDate();
+  document.getElementById("r-date").textContent=`${wd[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]}`;
+  // calendar
+  const calDays=document.getElementById("cal-days");calDays.innerHTML="";
+  const dows=["M","T","W","T","F","S","S"];
+  dows.forEach(d=>{const e=document.createElement("div");e.className="dow";e.textContent=d;calDays.appendChild(e);});
+  const fy=date.getFullYear(),fm=date.getMonth();
+  const d1=new Date(fy,fm,1).getDay();
+  const dim=new Date(fy,fm+1,0).getDate();
+  const today=new Date();
+  for(let i=0;i<d1;i++){const e=document.createElement("div");e.className="day";calDays.appendChild(e);}
+  for(let day=1;day<=dim;day++){
+    const e=document.createElement("div");e.className="day";e.textContent=day;
+    if(day===date.getDate() && date.getMonth()===fm){
+      e.classList.add("tod"); if(today.getDate()===day&&today.getMonth()===fm&&today.getFullYear()===fy)e.classList.add("today");
+    }
+    calDays.appendChild(e);
+  }
+  document.getElementById("cal-month").textContent=`${months[fm]} ${fy}`;
+  document.getElementById("cal-frag").textContent=`W ${weekNo(date)} · ${wd[date.getDay()]}`;
+}
+function weekNo(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-y)/864e6-3+((y.getUTCDay()+6)%7))/7);}
+
+function quarter(d){return Math.floor(d.getMonth()/3)+1;}
+
+function render(date){
+  const hh=date.getHours(),mm=date.getMinutes(),ss=date.getSeconds();
+  const ms=date.getMilliseconds();
+  const sec=((ss+ms/1000)*6);
+  const min=((mm+(ss/60))*6);
+  const hr=((hh%12)+(mm/60))*30;
+  document.getElementById("hs").style.transform=`rotate(${sec}deg)`;
+  document.getElementById("hm").style.transform=`rotate(${min}deg)`;
+  document.getElementById("hh").style.transform=`rotate(${hr}deg)`;
+  document.getElementById("r-clock").textContent=fmtClock(date);
+  // world times
+  cities.forEach(([code,off])=>{
+    const utc=date.getTime()+date.getTimezoneOffset()*60000;
+    const loc=utc+off*3600000;
+    const ld=new Date(loc);
+    const el=document.getElementById("t-"+code.toLowerCase());if(el)el.textContent=ld.toTimeString().slice(0,5);
+  });
+}
+
+function tick(){
+  const now=FROZEN? (()=>{const[h,m]=FROZEN.split(":").map(Number);return new Date(2000,0,1,h,m);})() : new Date();
+  render(now);
+  setDateLabel(now);
+}
+tick();
+if(!FROZEN)setInterval(tick,1000);
+
+/* ============================================================
+   4. Stats gauges (ring charts) + bars
+   ============================================================ */
+function drawRing(id,pct,color){
+  const el=document.getElementById(id);if(!el)return;
+  const s=44,c=3.14159*34;
+  el.innerHTML=`<svg viewBox="0 0 44 44" width="44" height="44">
+    <circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="4"/>
+    <circle cx="22" cy="22" r="17" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}" transform="rotate(-90 22 22)"/>
+  </svg>`;
+}
+function buildBars(){
+  const b=document.getElementById("bars");
+  for(let i=0;i<22;i++){
+    const bar=document.createElement("div");bar.className="bar2";
+    bar.style.height=(4+Math.random()*22)+"px";
+    b.appendChild(bar);
+  }
+}
+buildBars();
+function refreshStats(){
+  const cpu=42+Math.random()*20, ram=62+Math.random()*10, tem=44+Math.random()*8;
+  const acc=getComputedStyle(root).getPropertyValue("--accent").trim();
+  drawRing("ring-cpu",cpu,acc);
+  drawRing("ram-ring",ram,acc);
+  drawRing("tem-ring",Math.min(100,tem),acc);
+  document.getElementById("v-cpu").textContent=Math.round(cpu)+"%";
+  document.getElementById("v-ram").textContent=(ram/100*16).toFixed(1)+"G";
+  document.getElementById("v-tem").textContent=Math.round(tem)+"°";
+  root=document.documentElement;
+}
+let root=document.documentElement;
+refreshStats();setInterval(refreshStats,4000);
+
+/* workspace click */
+document.querySelectorAll(".ws").forEach(w=>w.addEventListener("click",()=>{
+  document.querySelectorAll(".ws").forEach(x=>x.classList.remove("active"));
+  w.classList.add("active");
+}));
+</script>
+</body>
+</html>

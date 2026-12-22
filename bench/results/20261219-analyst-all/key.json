@@ -1,0 +1,314 @@
+{
+  "an-01-microkernel-ipc": {
+    "A": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "an-02-lfs": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "an-03-numa-alloc": {
+    "A": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "an-04-failure-modes": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    }
+  },
+  "an-05-telemetry": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    }
+  },
+  "an-06-rt-control": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "an-07-geo-cart": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "an-08-buffer-pool": {
+    "A": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "an-09-async-runtime": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "an-10-ota": {
+    "A": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    }
+  },
+  "an-11-erasure-storage": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    }
+  },
+  "an-12-plugin-sandbox": {
+    "A": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    }
+  }
+}

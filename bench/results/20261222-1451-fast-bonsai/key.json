@@ -1,0 +1,102 @@
+{
+  "fa-01-log-incidents": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "fa-02-rfc-summary": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    }
+  },
+  "fa-03-code-summary": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    }
+  },
+  "fa-04-meeting-actions": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "fa-05-release-notes": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "fa-06-readme": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "fa-07-migration-guide": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "fa-08-api-reference": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "fa-09-pr-description": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    }
+  },
+  "fa-10-postmortem": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  }
+}

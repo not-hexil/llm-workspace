@@ -1,0 +1,34 @@
+{
+  "category": "coder",
+  "harness": "pi",
+  "models": [
+    "inkling-2-mini-gsq",
+    "ornith-1.5-35b-a3b",
+    "swift-qwen4-35b-a3b"
+  ],
+  "repeats": 1,
+  "tasks": [
+    "co-r01-spsc-ring",
+    "co-r02-frame-bitmap",
+    "co-r03-pt-walker",
+    "co-r04-elf64",
+    "co-r05-slab",
+    "co-r06-futex-mutex",
+    "co-r07-vma",
+    "co-r08-gpt",
+    "co-r09-kernel-int3",
+    "co-c01-ebr",
+    "co-c02-intrusive-list",
+    "co-c03-fixed-pool",
+    "co-c04-mpmc",
+    "co-c05-mmap-file",
+    "co-c06-timer-wheel",
+    "co-k01-buddy",
+    "co-k02-ticket-lock",
+    "co-k03-ksnprintf"
+  ],
+  "task_file": "tasks/coder.yaml",
+  "ctx": 65536,
+  "max_tokens": 32768,
+  "effort": "high"
+}

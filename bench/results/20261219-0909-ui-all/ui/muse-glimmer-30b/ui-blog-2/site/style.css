@@ -1,0 +1,176 @@
+/* Field Notes from the Interior — style */
+
+:root {
+  --paper: #f7f3e8;
+  --ink: #1e1e1e;
+  --ink-muted: #4a4a4a;
+  --rule: #c9bfae;
+  --accent: #5a6b5a;
+  --accent-2: #7a6a4f;
+  --max-width: 760px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Cormorant', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fonts */
+@font-face { font-family: 'Cinzel'; src: url('assets/fonts/Cinzel.ttf') format('truetype'); }
+@font-face { font-family: 'Cormorant'; src: url('assets/fonts/CormorantGaramond.ttf') format('truetype'); }
+@font-face { font-family: 'Cormorant Italic'; src: url('assets/fonts/CormorantGaramond-Italic.ttf') format('truetype'); }
+@font-face { font-family: 'Fraunces'; src: url('assets/fonts/Fraunces.ttf') format('truetype'); }
+@font-face { font-family: 'IMFellEnglish'; src: url('assets/fonts/IMFellEnglish.ttf') format('truetype'); }
+@font-face { font-family: 'IMFellEnglish Italic'; src: url('assets/fonts/IMFellEnglish-Italic.ttf') format('truetype'); }
+@font-face { font-family: 'UnifrakturMaguntia'; src: url('assets/fonts/UnifrakturMaguntia.ttf') format('truetype'); }
+
+/* Layout */
+.site {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 24px;
+  margin-bottom: 36px;
+}
+h1, h2, h3 {
+  font-family: 'Cinzel', serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+h1 {
+  font-size: 2.2rem;
+  margin: 0 0 6px;
+}
+.tagline {
+  font-family: 'Cormorant Italic', serif;
+  color: var(--ink-muted);
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* Intro */
+.intro {
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  margin-bottom: 40px;
+}
+
+/* Posts list */
+.posts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.post-card {
+  border-top: 1px solid var(--rule);
+  padding: 20px 0;
+}
+.post-card:first-child { border-top: none; }
+.post-title {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+.post-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.post-title a:hover { text-decoration: underline; }
+.meta {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+.excerpt {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Decorative contour */
+.contour {
+  position: relative;
+}
+.contour::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 22px, var(--rule) 22px 23px);
+  opacity: 0.3;
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .contour::after { display: none; }
+}
+
+/* Post page */
+.post-header {
+  margin-bottom: 28px;
+}
+.post-meta {
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+article p {
+  margin: 1em 0;
+}
+blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 16px;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin: 1.5em 0;
+}
+ol {
+  padding-left: 1.4em;
+}
+a {
+  color: var(--accent-2);
+}
+a:focus, a:hover { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Back link */
+.back {
+  display: inline-block;
+  margin-top: 36px;
+  font-family: 'Fraunces', serif;
+  text-decoration: none;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  h1 { font-size: 1.8rem; }
+  .site { padding: 32px 18px 64px; }
+}
+
+/* Notebook margin numbers */
+.notebook {
+  position: relative;
+}
+.notebook::before {
+  content: "1 2 3 4 5 6 7 8 9 10";
+  position: absolute;
+  left: -60px;
+  top: 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'UnifrakturMaguntia', serif;
+  font-size: 0.7rem;
+  color: #c9bfae;
+  opacity: 0.6;
+  letter-spacing: 4px;
+}
+@media (max-width: 800px) {
+  .notebook::before { display: none; }
+}

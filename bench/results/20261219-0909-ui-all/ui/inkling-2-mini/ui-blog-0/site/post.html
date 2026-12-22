@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Map Is Not the Storm — Field Notes from the Interior</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='%23f3ecd9' stroke='%232c2a1e' stroke-width='2'/%3E%3Cpath d='M20 6 L23 19 L20 34 L17 19 Z' fill='%238f3f1f'/%3E%3Ccircle cx='20' cy='20' r='2.4' fill='%232c2a1e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f3ecd9">
+<meta name="description" content="For most of my twenties I treated my mind like a house with one room I never entered. Now I draw maps of the weather instead.">
+<style>
+  @font-face{font-family:"Fraunces";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/Fraunces.ttf") format("truetype-variations");}
+  @font-face{font-family:"Cinzel";font-style:normal;font-weight:400 900;font-display:swap;src:url("assets/fonts/Cinzel.ttf") format("truetype-variations");}
+  @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:300 700;font-display:swap;src:url("assets/fonts/CormorantGaramond.ttf") format("truetype-variations");}
+  @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:300 700;font-display:swap;src:url("assets/fonts/CormorantGaramond-Italic.ttf") format("truetype-variations");}
+  @font-face{font-family:"IM Fell English";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/IMFellEnglish.ttf") format("truetype");}
+  @font-face{font-family:"IM Fell English";font-style:italic;font-weight:400;font-display:swap;src:url("assets/fonts/IMFellEnglish-Italic.ttf") format("truetype");}
+
+  :root{
+    --paper:#f3ecd9;
+    --paper-2:#eadfc3;
+    --paper-3:#faf4e4;
+    --ink:#2c2a1e;
+    --ink-soft:#4f4832;
+    --muted:#6a604a;
+    --rust:#8f3f1f;
+    --indigo:#2f4a5e;
+    --contour:#d3c49a;
+    --hairline:#d9cda6;
+    --frame:#b7a97f;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{background:var(--paper)}
+  body{
+    margin:0;
+    background-color:var(--paper);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.24 0 0 0 0 0.21 0 0 0 0 0.12 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(120% 70% at 50% 0%, rgba(255,252,240,.55) 0%, rgba(255,252,240,0) 55%);
+    font-family:"IM Fell English", Georgia, serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    font-optical-sizing:auto;
+  }
+  ::selection{background:#ead9ac;color:var(--ink)}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.6rem)}
+
+  .masthead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem clamp(1.1rem,4vw,2.6rem);border-bottom:1px solid var(--hairline);background:linear-gradient(180deg, rgba(255,252,242,.5), rgba(255,252,242,0));position:relative}
+  .masthead::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:rgba(183,169,127,.55)}
+  .brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;min-width:0}
+  .brand svg{width:30px;height:30px;flex:0 0 30px}
+  .brand-name{font-family:"Cinzel",serif;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:.74rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-name em{font-style:normal;color:var(--rust)}
+  .back{display:inline-flex;align-items:center;gap:.45rem;text-decoration:none;font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;padding:.5rem .7rem;border:1px solid var(--hairline);border-radius:2px;background:rgba(250,244,228,.7);transition:border-color .2s ease, color .2s ease}
+  .back:hover{border-color:var(--rust);color:var(--rust)}
+  .back svg{width:14px;height:10px}
+  @media (max-width:640px){ .brand-name{font-size:.58rem;letter-spacing:.16em} .back span.long{display:none} }
+
+  /* ---------- article head ---------- */
+  .post-head{padding:clamp(2.6rem,5vw,4rem) 0 clamp(1.4rem,2.6vw,2.2rem);text-align:center}
+  .post-head .kicker{display:flex;align-items:center;justify-content:center;gap:.9rem;font-family:"Cinzel",serif;font-weight:500;font-size:.66rem;letter-spacing:.32em;text-transform:uppercase;color:var(--rust);margin:0 0 1.2rem}
+  .post-head .kicker::before,.post-head .kicker::after{content:"";width:30px;height:1px;background:var(--rust);opacity:.7}
+  .post-head h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.06;letter-spacing:.005em;margin:0 auto;max-width:20ch}
+  .post-head h1 em{font-style:italic;font-weight:500;color:var(--ink-soft)}
+  .post-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem .8rem;margin-top:1.4rem;font-family:"Cinzel",serif;font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .post-meta b{color:var(--ink-soft);font-weight:600}
+  .post-meta .dot{color:var(--rust)}
+  .ornament{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:1.7rem auto 0;max-width:520px}
+  .ornament::before,.ornament::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--frame))}
+  .ornament::after{background:linear-gradient(270deg,transparent,var(--frame))}
+  .ornament span{width:9px;height:9px;border:1.3px solid var(--rust);transform:rotate(45deg);display:block}
+
+  /* ---------- grid ---------- */
+  .post-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:clamp(1.8rem,4vw,3.4rem);align-items:start;padding-bottom:1rem}
+  @media (max-width:1020px){ .post-grid{grid-template-columns:1fr} }
+
+  /* ---------- article body ---------- */
+  .article{max-width:660px;margin:0 auto;font-size:1.24rem;line-height:1.78;color:var(--ink);position:relative}
+  @media (min-width:1021px){
+    .article::before{content:"";position:absolute;left:-2.35rem;top:.9rem;bottom:.9rem;width:1px;background:linear-gradient(180deg,transparent,#e0a773 12%,#e0a773 88%,transparent)}
+  }
+  @media (max-width:640px){ .article{font-size:1.12rem;line-height:1.75} }
+  .article > p{margin:0 0 1.55em}
+  .article p.lede{font-size:1.42rem;line-height:1.62;color:var(--ink);font-weight:500;margin-bottom:1.7em}
+  @media (max-width:640px){ .article p.lede{font-size:1.22rem;line-height:1.6} }
+  .article p.lede::first-letter{font-family:"Fraunces",serif;font-weight:600;font-size:4.7rem;line-height:.72;float:left;padding:.62rem .85rem 0 0;color:var(--rust)}
+  .article strong{font-weight:400;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.12em}
+  .article em{font-family:"IM Fell English",serif;font-style:italic;color:var(--ink-soft)}
+  @media (prefers-reduced-motion: no-preference){
+    .article > p{animation:rise .7s ease both}
+    .article > p:nth-child(2){animation-delay:.12s}
+    .article > p:nth-child(3){animation-delay:.24s}
+    .article > p:nth-child(4){animation-delay:.36s}
+    .article > p:nth-child(5){animation-delay:.48s}
+    .article > p:nth-child(6){animation-delay:.6s}
+    .article > p:nth-child(7){animation-delay:.72s}
+    .article > blockquote{animation:rise .7s ease both .22s}
+    .article > ol{animation:rise .7s ease both .5s}
+    @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  }
+
+  .article blockquote{
+    margin:2.3rem 0;padding:1.5rem 1.6rem 1.6rem;background:#f8f1de;
+    border-left:3px solid var(--rust);border-top:1px solid var(--hairline);border-right:1px solid var(--hairline);border-bottom:1px solid var(--hairline);
+    position:relative;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;
+    font-size:1.62rem;line-height:1.42;color:#37321f;
+  }
+  .article blockquote::before{content:"“";display:block;font-family:"Fraunces",serif;font-style:normal;font-weight:600;font-size:3.1rem;line-height:.9;color:var(--rust);margin-bottom:.4rem}
+  .article blockquote footer{font-family:"Cinzel",serif;font-style:normal;font-size:.6rem;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-top:1rem}
+
+  ol.practical{list-style:none;counter-reset:q;padding:0;margin:0 0 1.7em}
+  ol.practical li{counter-increment:q;display:grid;grid-template-columns:3.3rem minmax(0,1fr);gap:.5rem;padding:1.05rem 0;border-bottom:1px dashed var(--hairline)}
+  ol.practical li:first-child{padding-top:.2rem}
+  ol.practical li:last-child{border-bottom:none}
+  ol.practical li::before{content:counter(q,decimal-leading-zero);font-family:"Cinzel",serif;font-weight:600;font-size:1.02rem;letter-spacing:.1em;color:var(--rust);padding-top:.35rem}
+  ol.practical .lead{display:block;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:1.32rem;line-height:1.3;color:var(--ink);margin-bottom:.15rem}
+  ol.practical .rest{color:var(--ink-soft);font-size:1.06em}
+
+  .sig{display:flex;align-items:center;justify-content:center;gap:1rem;margin:2.4rem 0 0}
+  .sig::before,.sig::after{content:"";height:1px;width:64px;background:var(--frame)}
+  .sig span{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- rail ---------- */
+  .rail .card{background:var(--paper-3);border:1px solid var(--hairline);padding:1.05rem 1.05rem 1.15rem;margin-bottom:1.3rem;box-shadow:0 14px 30px -26px rgba(74,60,32,.5)}
+  .rail h4{margin:0 0 .8rem;font-family:"Cinzel",serif;font-weight:600;font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--rust);display:flex;align-items:center;gap:.55rem}
+  .rail h4::after{content:"";height:1px;flex:1;background:var(--hairline)}
+  .rail svg.map{display:block;width:100%;height:auto;margin-bottom:.7rem}
+  .rail p.note{font-size:1.02rem;line-height:1.6;color:var(--ink-soft);margin:0}
+  .rail .meta-list{font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);line-height:2.2;margin:0;padding:0;list-style:none}
+  .rail .meta-list b{color:var(--ink);font-weight:600}
+  .rail .elsewhere{font-family:"IM Fell English",serif;font-size:1rem;line-height:1.6;color:var(--ink-soft);margin:0}
+  .rail .elsewhere strong{font-family:"Cormorant Garamond",serif;font-weight:700;color:var(--ink)}
+  @media (max-width:1020px){ .rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem;padding-bottom:1.4rem} .rail .card{margin-bottom:0} }
+
+  /* ---------- footer ---------- */
+  footer.colophon{border-top:1px solid var(--hairline);margin-top:2.6rem;padding:2.1rem 0 2.6rem;text-align:center}
+  .colophon a.back-home{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;font-family:"Cinzel",serif;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;color:var(--rust);border:1px solid var(--rust);padding:.8rem 1.4rem;border-radius:2px;background:rgba(250,244,228,.6);transition:background-color .2s ease,color .2s ease}
+  .colophon a.back-home:hover{background:var(--rust);color:#faf4e4}
+  .colophon .sub{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:.95rem;color:var(--muted);margin:1.1rem 0 0}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <a class="brand" href="index.html" aria-label="Field Notes from the Interior — home">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="16.5" fill="none" stroke="#2c2a1e" stroke-width="1.4"/>
+      <circle cx="20" cy="20" r="12.5" fill="none" stroke="#8f3f1f" stroke-width=".7" stroke-dasharray="2 3"/>
+      <path d="M20 7.5 L22.3 19.7 L20 32.5 L17.7 19.7 Z" fill="#8f3f1f"/>
+      <path d="M20 7.5 L22.3 19.7 L20 20.6 Z" fill="#2c2a1e" opacity=".85"/>
+      <circle cx="20" cy="20" r="2.1" fill="#f3ecd9" stroke="#2c2a1e" stroke-width="1.1"/>
+    </svg>
+    <span class="brand-name">Field Notes <em>from the Interior</em></span>
+  </a>
+  <a class="back" href="index.html" aria-label="Back to all entries">
+    <svg viewBox="0 0 16 10" aria-hidden="true"><path d="M16 5 H3 M6 1 L2 5 L6 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    <span class="long">Back to the notes</span>
+  </a>
+</header>
+
+<main>
+  <div class="wrap">
+    <header class="post-head">
+      <p class="kicker">Entry No. 01</p>
+      <h1>The Map Is <em>Not</em> the Storm</h1>
+      <p class="post-meta"><b>30 November 2026</b><span class="dot">·</span><span>6 min read</span><span class="dot">·</span><span>Field notes</span></p>
+      <div class="ornament" aria-hidden="true"><span></span></div>
+    </header>
+
+    <div class="post-grid">
+      <article class="article" aria-label="The Map Is Not the Storm">
+        <p class="lede">For most of my twenties I treated my mind like a house with one room I never entered. The door was there, the noise behind it was there, and my strategy was to keep busy enough not to hear it.</p>
+
+        <p>This year I started drawing instead. Not well — I mean drawing maps. Every evening I take one page of a cheap notebook and sketch where I have been that day: not geography, but weather. Where the fog sat. Where I got lost. Which thoughts kept circling like gulls over the same patch of water.</p>
+
+        <p>The first maps were useless. They were all fog. Whole pages shaded grey with a single word in the middle: <em>tired</em>. But after a few weeks, something happened that I did not expect. The fog started to have edges.</p>
+
+        <p>I noticed that Tuesday afternoons were always low-lying. That a certain kind of message — short, unpunctuated, from people I love — produced the same steep cliff every time. That I was happiest not when things went well, but when I was making something with my hands and forgot to narrate myself.</p>
+
+        <blockquote>
+          A map does not calm the storm. It only tells you that the storm has a shape, and that you have stood at its edge before.
+        </blockquote>
+
+        <p>I used to think taming chaos meant defeating it. Now I suspect it means learning its coastline. The chaos is still there. I just know, roughly, where the land is.</p>
+
+        <p>Some practical things that helped, in case they help you:</p>
+
+        <ol class="practical">
+          <li><span class="lead">One page, every day, no exceptions.</span><span class="rest">Bad maps count.</span></li>
+          <li><span class="lead">Name the weather, not the verdict.</span><span class="rest">“Fog over the work question” instead of “I’m failing.”</span></li>
+          <li><span class="lead">Mark the safe harbours.</span><span class="rest">People, places, songs. Draw them bigger than they feel.</span></li>
+          <li><span class="lead">Reread on Sundays.</span><span class="rest">Patterns are invisible from inside a single day.</span></li>
+        </ol>
+
+        <p>I am not finished. I don’t think anyone gets to be finished. But I can now walk into that room I avoided, light a small lamp, and look around. It is messy. It is mine.</p>
+
+        <div class="sig"><span>Filed — the field notes</span></div>
+      </article>
+
+      <aside class="rail" aria-label="Margin notes">
+        <div class="card">
+          <h4>Exhibit A</h4>
+<svg class="map" viewBox="0 0 340 212" role="img" aria-label="A small topographic map from day one to day thirty" xmlns="http://www.w3.org/2000/svg">
+  <rect x="3" y="3" width="334" height="206" fill="#f8f2e1" stroke="#b7a97f" stroke-width="1.1"/>
+  <rect x="8" y="8" width="324" height="196" fill="none" stroke="#b7a97f" stroke-width=".5" opacity=".7"/>
+  <g>
+    <path d="M 197.4 104.0 C 197.2 104.5, 197.0 104.9, 196.7 105.4 C 196.4 105.8, 196.0 106.2, 195.7 106.6 C 195.3 107.0, 194.9 107.4, 194.6 107.8 C 194.2 108.2, 193.9 108.6, 193.5 108.9 C 193.2 109.3, 192.9 109.6, 192.6 110.0 C 192.3 110.3, 192.1 110.7, 191.8 111.1 C 191.6 111.4, 191.4 111.8, 191.3 112.2 C 191.1 112.6, 191.0 113.0, 190.8 113.4 C 190.7 113.8, 190.5 114.2, 190.4 114.6 C 190.2 115.0, 190.0 115.5, 189.8 115.9 C 189.6 116.3, 189.3 116.7, 189.0 117.0 C 188.7 117.4, 188.4 117.7, 188.0 118.0 C 187.6 118.3, 187.2 118.6, 186.7 118.9 C 186.2 119.1, 185.7 119.3, 185.2 119.4 C 184.7 119.6, 184.1 119.7, 183.6 119.9 C 183.0 120.0, 182.5 120.1, 182.0 120.2 C 181.4 120.3, 180.9 120.4, 180.4 120.5 C 179.9 120.6, 179.4 120.7, 179.0 120.9 C 178.5 121.1, 178.1 121.2, 177.6 121.5 C 177.2 121.7, 176.7 122.0, 176.3 122.2 C 175.8 122.5, 175.4 122.8, 174.9 123.1 C 174.4 123.5, 173.9 123.8, 173.4 124.1 C 172.9 124.4, 172.3 124.8, 171.8 125.0 C 171.2 125.3, 170.6 125.6, 170.0 125.8 C 169.4 126.0, 168.8 126.2, 168.1 126.3 C 167.5 126.5, 166.8 126.5, 166.2 126.6 C 165.5 126.6, 164.9 126.6, 164.3 126.5 C 163.6 126.5, 163.0 126.4, 162.4 126.3 C 161.7 126.1, 161.1 126.0, 160.5 125.8 C 159.9 125.6, 159.3 125.4, 158.8 125.1 C 158.2 124.9, 157.6 124.7, 157.1 124.4 C 156.6 124.1, 156.1 123.8, 155.6 123.5 C 155.1 123.2, 154.6 122.9, 154.1 122.5 C 153.7 122.1, 153.3 121.8, 152.9 121.3 C 152.6 120.9, 152.3 120.5, 152.0 120.0 C 151.7 119.6, 151.5 119.1, 151.3 118.6 C 151.2 118.1, 151.0 117.5, 151.0 117.0 C 150.9 116.5, 150.9 116.0, 150.8 115.5 C 150.8 115.0, 150.9 114.4, 150.9 114.0 C 150.9 113.5, 150.9 113.0, 150.9 112.6 C 150.9 112.2, 150.9 111.8, 150.8 111.4 C 150.7 111.0, 150.6 110.7, 150.4 110.3 C 150.2 110.0, 150.0 109.7, 149.7 109.4 C 149.4 109.1, 149.0 108.8, 148.7 108.5 C 148.3 108.2, 147.8 107.8, 147.4 107.5 C 147.0 107.2, 146.5 106.8, 146.1 106.5 C 145.6 106.1, 145.2 105.7, 144.8 105.3 C 144.5 104.9, 144.2 104.4, 143.9 104.0 C 143.6 103.6, 143.5 103.1, 143.3 102.6 C 143.2 102.2, 143.2 101.7, 143.2 101.2 C 143.2 100.8, 143.3 100.3, 143.4 99.9 C 143.5 99.4, 143.7 99.0, 143.9 98.5 C 144.1 98.1, 144.3 97.7, 144.5 97.3 C 144.8 96.8, 145.0 96.4, 145.2 96.0 C 145.5 95.6, 145.7 95.2, 145.9 94.7 C 146.2 94.3, 146.4 93.9, 146.6 93.5 C 146.8 93.0, 147.1 92.6, 147.3 92.2 C 147.6 91.7, 147.8 91.3, 148.1 90.9 C 148.4 90.5, 148.7 90.0, 149.0 89.6 C 149.4 89.3, 149.7 88.9, 150.1 88.5 C 150.5 88.2, 151.0 87.8, 151.5 87.5 C 151.9 87.2, 152.4 86.9, 153.0 86.7 C 153.5 86.4, 154.0 86.2, 154.6 86.0 C 155.1 85.8, 155.7 85.6, 156.3 85.4 C 156.8 85.3, 157.4 85.1, 158.0 85.0 C 158.5 84.8, 159.1 84.7, 159.7 84.5 C 160.2 84.4, 160.8 84.3, 161.4 84.1 C 161.9 84.0, 162.5 83.9, 163.0 83.8 C 163.6 83.7, 164.2 83.6, 164.8 83.5 C 165.4 83.5, 165.9 83.4, 166.5 83.4 C 167.1 83.5, 167.7 83.5, 168.3 83.6 C 168.9 83.7, 169.4 83.9, 170.0 84.0 C 170.6 84.2, 171.1 84.5, 171.6 84.7 C 172.1 85.0, 172.6 85.3, 173.1 85.6 C 173.6 85.9, 174.0 86.3, 174.4 86.6 C 174.9 86.9, 175.3 87.2, 175.7 87.5 C 176.1 87.8, 176.4 88.1, 176.8 88.3 C 177.2 88.5, 177.6 88.7, 178.1 88.8 C 178.5 88.9, 179.0 89.0, 179.5 89.0 C 180.0 89.1, 180.5 89.0, 181.1 89.0 C 181.7 89.0, 182.3 89.0, 182.9 88.9 C 183.6 88.9, 184.3 88.8, 185.0 88.8 C 185.7 88.8, 186.4 88.8, 187.1 88.8 C 187.8 88.8, 188.5 88.9, 189.2 89.0 C 189.9 89.2, 190.5 89.3, 191.1 89.5 C 191.8 89.8, 192.3 90.0, 192.9 90.3 C 193.4 90.6, 193.9 91.0, 194.3 91.3 C 194.7 91.7, 195.1 92.1, 195.4 92.5 C 195.8 93.0, 196.1 93.4, 196.3 93.9 C 196.6 94.3, 196.8 94.8, 197.0 95.3 C 197.2 95.7, 197.4 96.2, 197.6 96.7 C 197.7 97.2, 197.9 97.7, 198.0 98.2 C 198.1 98.6, 198.1 99.1, 198.2 99.6 C 198.2 100.1, 198.2 100.6, 198.2 101.1 C 198.2 101.6, 198.1 102.1, 198.0 102.6 C 197.8 103.1, 197.7 103.5, 197.4 104.0 Z" fill="none" stroke="#cd9a6c" stroke-width="1.3" opacity=".95"/>
+    <path d="M 214.5 104.0 C 214.4 104.8, 214.1 105.5, 213.9 106.2 C 213.7 107.0, 213.3 107.7, 213.0 108.4 C 212.7 109.1, 212.4 109.8, 212.0 110.5 C 211.7 111.2, 211.4 111.9, 211.0 112.6 C 210.7 113.3, 210.4 113.9, 210.1 114.6 C 209.8 115.3, 209.5 116.0, 209.3 116.7 C 209.0 117.4, 208.7 118.1, 208.4 118.8 C 208.2 119.5, 207.9 120.2, 207.5 120.9 C 207.2 121.6, 206.8 122.3, 206.4 123.0 C 206.0 123.6, 205.5 124.3, 204.9 124.9 C 204.4 125.5, 203.8 126.1, 203.1 126.7 C 202.5 127.2, 201.8 127.7, 201.0 128.2 C 200.3 128.7, 199.5 129.1, 198.8 129.6 C 198.0 130.0, 197.2 130.4, 196.4 130.9 C 195.7 131.3, 194.9 131.7, 194.2 132.2 C 193.4 132.7, 192.7 133.2, 192.0 133.7 C 191.3 134.3, 190.6 134.9, 189.9 135.5 C 189.2 136.2, 188.6 136.9, 187.9 137.6 C 187.1 138.3, 186.4 139.1, 185.6 139.9 C 184.8 140.6, 184.0 141.4, 183.1 142.2 C 182.2 142.9, 181.3 143.6, 180.2 144.2 C 179.2 144.8, 178.1 145.3, 177.0 145.7 C 175.9 146.1, 174.7 146.4, 173.6 146.5 C 172.4 146.6, 171.2 146.6, 170.0 146.5 C 168.8 146.4, 167.6 146.1, 166.5 145.7 C 165.4 145.4, 164.2 144.9, 163.2 144.3 C 162.1 143.8, 161.1 143.1, 160.2 142.4 C 159.3 141.8, 158.4 141.0, 157.5 140.3 C 156.7 139.6, 155.9 138.8, 155.1 138.1 C 154.4 137.4, 153.7 136.7, 153.0 136.1 C 152.2 135.4, 151.6 134.8, 150.9 134.2 C 150.2 133.6, 149.6 133.1, 148.9 132.5 C 148.2 132.0, 147.6 131.4, 147.0 130.9 C 146.3 130.4, 145.7 129.8, 145.1 129.3 C 144.5 128.8, 143.9 128.3, 143.3 127.7 C 142.7 127.2, 142.2 126.7, 141.6 126.1 C 141.1 125.6, 140.6 125.0, 140.0 124.5 C 139.5 124.0, 139.0 123.4, 138.4 122.9 C 137.9 122.4, 137.3 121.9, 136.7 121.4 C 136.1 120.9, 135.4 120.4, 134.7 119.9 C 134.0 119.4, 133.2 118.9, 132.4 118.5 C 131.6 118.0, 130.8 117.5, 129.9 116.9 C 129.1 116.4, 128.1 115.9, 127.3 115.3 C 126.4 114.7, 125.5 114.1, 124.8 113.5 C 124.0 112.8, 123.2 112.1, 122.6 111.4 C 122.0 110.6, 121.4 109.8, 121.0 109.0 C 120.6 108.2, 120.3 107.4, 120.2 106.5 C 120.0 105.7, 120.0 104.8, 120.1 104.0 C 120.2 103.2, 120.5 102.3, 120.8 101.5 C 121.1 100.7, 121.5 99.8, 121.9 99.1 C 122.3 98.3, 122.8 97.5, 123.2 96.7 C 123.7 96.0, 124.1 95.2, 124.5 94.5 C 124.9 93.7, 125.3 93.0, 125.6 92.2 C 125.9 91.5, 126.2 90.7, 126.4 89.9 C 126.7 89.1, 126.9 88.3, 127.1 87.5 C 127.3 86.7, 127.5 85.8, 127.8 85.0 C 128.1 84.2, 128.3 83.3, 128.7 82.5 C 129.1 81.7, 129.5 80.8, 130.0 80.1 C 130.6 79.3, 131.2 78.6, 131.9 77.9 C 132.6 77.3, 133.4 76.7, 134.3 76.2 C 135.2 75.7, 136.2 75.2, 137.2 74.8 C 138.3 74.5, 139.4 74.2, 140.5 74.0 C 141.6 73.7, 142.7 73.6, 143.9 73.5 C 145.0 73.4, 146.1 73.3, 147.2 73.2 C 148.3 73.2, 149.4 73.1, 150.5 73.1 C 151.5 73.1, 152.6 73.1, 153.6 73.0 C 154.6 73.0, 155.5 73.0, 156.5 72.9 C 157.4 72.9, 158.4 72.8, 159.3 72.8 C 160.2 72.8, 161.1 72.7, 162.0 72.7 C 162.9 72.7, 163.8 72.7, 164.7 72.7 C 165.6 72.7, 166.5 72.7, 167.4 72.8 C 168.3 72.8, 169.1 72.9, 170.0 72.9 C 170.9 73.0, 171.7 73.1, 172.6 73.1 C 173.5 73.2, 174.3 73.2, 175.2 73.2 C 176.1 73.2, 177.0 73.2, 177.9 73.1 C 178.8 73.1, 179.7 73.0, 180.7 72.8 C 181.7 72.7, 182.7 72.4, 183.8 72.2 C 184.9 72.0, 186.1 71.7, 187.3 71.5 C 188.5 71.3, 189.7 71.0, 191.0 70.8 C 192.3 70.6, 193.6 70.4, 194.9 70.3 C 196.2 70.2, 197.6 70.2, 198.9 70.3 C 200.1 70.4, 201.4 70.6, 202.6 70.9 C 203.7 71.2, 204.8 71.6, 205.8 72.2 C 206.8 72.7, 207.6 73.3, 208.4 74.1 C 209.1 74.8, 209.7 75.6, 210.2 76.5 C 210.7 77.4, 211.1 78.3, 211.4 79.2 C 211.7 80.2, 211.8 81.2, 212.0 82.1 C 212.1 83.1, 212.2 84.0, 212.3 85.0 C 212.4 85.9, 212.4 86.8, 212.5 87.7 C 212.5 88.5, 212.6 89.4, 212.7 90.2 C 212.9 91.0, 213.0 91.8, 213.2 92.6 C 213.3 93.4, 213.5 94.1, 213.7 94.9 C 213.9 95.6, 214.1 96.4, 214.2 97.1 C 214.4 97.9, 214.5 98.7, 214.6 99.4 C 214.7 100.2, 214.8 100.9, 214.7 101.7 C 214.7 102.5, 214.6 103.2, 214.5 104.0 Z" fill="none" stroke="#cd9a6c" stroke-width="1.3" opacity=".95"/>
+    <path d="M 233.4 104.0 C 233.0 105.1, 232.5 106.1, 232.0 107.2 C 231.5 108.2, 230.9 109.2, 230.3 110.2 C 229.8 111.2, 229.2 112.1, 228.7 113.1 C 228.2 114.1, 227.8 115.0, 227.4 116.0 C 227.0 117.0, 226.7 117.9, 226.5 118.9 C 226.2 120.0, 226.0 121.0, 225.8 122.0 C 225.7 123.1, 225.6 124.2, 225.4 125.3 C 225.2 126.4, 225.1 127.6, 224.9 128.7 C 224.6 129.8, 224.4 131.0, 224.0 132.2 C 223.7 133.3, 223.3 134.5, 222.8 135.6 C 222.2 136.7, 221.6 137.8, 221.0 138.9 C 220.3 139.9, 219.5 141.0, 218.7 142.0 C 217.9 143.0, 217.0 144.0, 216.1 145.0 C 215.2 146.0, 214.2 147.0, 213.2 148.0 C 212.2 148.9, 211.2 149.9, 210.1 150.8 C 209.0 151.8, 207.9 152.7, 206.8 153.7 C 205.6 154.6, 204.4 155.5, 203.1 156.3 C 201.8 157.2, 200.5 158.0, 199.1 158.7 C 197.6 159.4, 196.2 160.1, 194.6 160.5 C 193.1 161.0, 191.4 161.4, 189.8 161.6 C 188.1 161.8, 186.4 161.8, 184.7 161.6 C 183.0 161.5, 181.2 161.1, 179.6 160.7 C 177.9 160.2, 176.2 159.5, 174.6 158.7 C 173.0 158.0, 171.5 157.0, 170.0 156.1 C 168.5 155.2, 167.2 154.1, 165.9 153.1 C 164.6 152.1, 163.4 151.1, 162.2 150.2 C 161.0 149.2, 160.0 148.3, 158.9 147.6 C 157.8 146.9, 156.8 146.2, 155.7 145.7 C 154.6 145.1, 153.5 144.7, 152.4 144.4 C 151.3 144.1, 150.1 143.9, 148.9 143.8 C 147.6 143.7, 146.3 143.6, 145.0 143.5 C 143.7 143.5, 142.3 143.5, 140.9 143.4 C 139.5 143.3, 138.0 143.2, 136.6 143.0 C 135.1 142.8, 133.7 142.6, 132.3 142.3 C 130.9 142.0, 129.6 141.6, 128.3 141.1 C 127.0 140.6, 125.8 140.1, 124.6 139.4 C 123.4 138.8, 122.2 138.1, 121.2 137.4 C 120.1 136.7, 119.0 135.9, 118.0 135.1 C 117.0 134.3, 116.0 133.5, 115.0 132.7 C 114.0 131.8, 113.0 131.0, 112.0 130.1 C 111.0 129.2, 110.0 128.4, 109.1 127.4 C 108.1 126.5, 107.1 125.6, 106.2 124.6 C 105.3 123.6, 104.4 122.6, 103.7 121.6 C 102.9 120.5, 102.2 119.4, 101.6 118.3 C 101.0 117.2, 100.5 116.0, 100.1 114.8 C 99.7 113.7, 99.5 112.5, 99.4 111.2 C 99.3 110.0, 99.3 108.8, 99.4 107.6 C 99.5 106.4, 99.8 105.2, 100.0 104.0 C 100.3 102.8, 100.6 101.6, 101.0 100.5 C 101.3 99.3, 101.7 98.2, 102.0 97.0 C 102.3 95.9, 102.6 94.7, 102.9 93.6 C 103.2 92.4, 103.4 91.3, 103.7 90.1 C 103.9 89.0, 104.1 87.8, 104.3 86.6 C 104.6 85.4, 104.8 84.2, 105.1 83.0 C 105.5 81.9, 105.8 80.7, 106.4 79.5 C 106.9 78.4, 107.5 77.3, 108.3 76.2 C 109.1 75.2, 110.1 74.2, 111.2 73.3 C 112.3 72.5, 113.6 71.7, 114.9 71.0 C 116.3 70.4, 117.9 69.9, 119.5 69.4 C 121.0 69.0, 122.8 68.7, 124.5 68.5 C 126.1 68.2, 127.9 68.1, 129.6 68.0 C 131.2 67.9, 132.9 67.9, 134.4 67.8 C 136.0 67.8, 137.5 67.8, 138.9 67.6 C 140.2 67.5, 141.5 67.4, 142.7 67.1 C 143.9 66.9, 145.0 66.5, 146.0 66.1 C 147.1 65.7, 148.1 65.2, 149.1 64.6 C 150.0 64.0, 151.0 63.3, 152.0 62.5 C 152.9 61.8, 153.9 61.0, 155.0 60.2 C 156.0 59.4, 157.1 58.6, 158.2 57.8 C 159.4 57.0, 160.6 56.3, 161.8 55.6 C 163.1 54.9, 164.4 54.2, 165.8 53.6 C 167.1 53.1, 168.6 52.5, 170.0 52.1 C 171.4 51.6, 172.9 51.2, 174.5 50.9 C 176.0 50.6, 177.5 50.3, 179.1 50.0 C 180.7 49.8, 182.3 49.6, 183.9 49.5 C 185.5 49.3, 187.2 49.2, 188.8 49.2 C 190.5 49.1, 192.2 49.1, 193.9 49.2 C 195.5 49.3, 197.2 49.4, 198.9 49.6 C 200.5 49.9, 202.1 50.2, 203.7 50.7 C 205.2 51.2, 206.8 51.8, 208.1 52.5 C 209.5 53.2, 210.8 54.0, 212.0 55.0 C 213.1 56.0, 214.2 57.0, 215.1 58.2 C 215.9 59.4, 216.7 60.6, 217.3 61.9 C 217.9 63.2, 218.4 64.6, 218.8 65.9 C 219.3 67.2, 219.6 68.6, 219.9 69.9 C 220.2 71.2, 220.4 72.5, 220.7 73.7 C 221.0 74.9, 221.3 76.0, 221.6 77.1 C 222.0 78.2, 222.4 79.2, 223.0 80.2 C 223.5 81.1, 224.1 82.0, 224.7 82.9 C 225.4 83.8, 226.2 84.7, 227.0 85.6 C 227.7 86.5, 228.6 87.4, 229.3 88.3 C 230.1 89.2, 230.9 90.2, 231.5 91.1 C 232.2 92.1, 232.8 93.1, 233.2 94.2 C 233.7 95.2, 234.0 96.3, 234.1 97.4 C 234.3 98.5, 234.3 99.6, 234.2 100.7 C 234.0 101.8, 233.7 102.9, 233.4 104.0 Z" fill="none" stroke="#b7a071" stroke-width="1.3" opacity=".95"/>
+    <path d="M 248.6 104.0 C 248.2 105.3, 247.8 106.6, 247.6 108.0 C 247.4 109.3, 247.3 110.6, 247.3 111.9 C 247.4 113.3, 247.6 114.6, 247.9 116.1 C 248.2 117.5, 248.6 119.0, 249.1 120.5 C 249.6 122.1, 250.3 123.7, 250.9 125.4 C 251.4 127.1, 252.0 128.9, 252.5 130.6 C 252.9 132.4, 253.3 134.3, 253.5 136.1 C 253.6 137.9, 253.7 139.8, 253.4 141.6 C 253.2 143.3, 252.7 145.1, 252.0 146.7 C 251.3 148.4, 250.3 149.9, 249.2 151.4 C 248.0 152.8, 246.6 154.2, 245.1 155.4 C 243.6 156.6, 241.8 157.6, 240.0 158.6 C 238.2 159.6, 236.3 160.4, 234.3 161.2 C 232.4 162.0, 230.3 162.6, 228.3 163.2 C 226.2 163.8, 224.2 164.4, 222.1 164.8 C 220.0 165.3, 218.0 165.7, 215.9 166.0 C 213.8 166.4, 211.8 166.6, 209.7 166.8 C 207.7 167.0, 205.6 167.1, 203.5 167.2 C 201.5 167.2, 199.4 167.1, 197.4 167.0 C 195.4 166.8, 193.3 166.5, 191.4 166.2 C 189.4 165.9, 187.4 165.4, 185.5 164.9 C 183.6 164.4, 181.8 163.9, 180.0 163.3 C 178.2 162.8, 176.5 162.1, 174.8 161.6 C 173.2 161.1, 171.6 160.6, 170.0 160.2 C 168.4 159.9, 166.9 159.6, 165.3 159.4 C 163.8 159.3, 162.3 159.3, 160.7 159.4 C 159.0 159.5, 157.4 159.7, 155.7 160.1 C 154.0 160.4, 152.2 160.8, 150.3 161.3 C 148.4 161.8, 146.5 162.3, 144.4 162.8 C 142.4 163.2, 140.3 163.7, 138.1 164.0 C 136.0 164.3, 133.8 164.6, 131.7 164.6 C 129.6 164.6, 127.4 164.5, 125.4 164.2 C 123.4 164.0, 121.4 163.5, 119.6 162.8 C 117.8 162.2, 116.1 161.3, 114.5 160.4 C 112.9 159.5, 111.5 158.3, 110.2 157.2 C 108.9 156.0, 107.7 154.8, 106.5 153.5 C 105.4 152.2, 104.4 150.9, 103.3 149.6 C 102.3 148.3, 101.3 147.0, 100.2 145.8 C 99.1 144.5, 98.1 143.3, 96.9 142.1 C 95.8 140.9, 94.6 139.7, 93.4 138.5 C 92.2 137.3, 90.9 136.1, 89.6 134.9 C 88.4 133.7, 87.0 132.5, 85.8 131.2 C 84.6 129.9, 83.4 128.6, 82.4 127.2 C 81.3 125.8, 80.4 124.4, 79.6 122.9 C 78.8 121.4, 78.2 119.9, 77.8 118.3 C 77.3 116.8, 77.1 115.1, 77.0 113.6 C 76.9 112.0, 77.0 110.3, 77.2 108.7 C 77.4 107.2, 77.8 105.6, 78.3 104.0 C 78.7 102.4, 79.3 100.9, 79.9 99.4 C 80.5 97.9, 81.1 96.4, 81.8 94.9 C 82.5 93.5, 83.2 92.1, 83.9 90.6 C 84.7 89.2, 85.4 87.9, 86.3 86.5 C 87.1 85.1, 88.0 83.8, 88.9 82.5 C 89.9 81.2, 90.9 80.0, 92.0 78.8 C 93.2 77.6, 94.4 76.5, 95.7 75.4 C 97.1 74.4, 98.5 73.4, 100.1 72.5 C 101.6 71.6, 103.3 70.8, 104.9 70.1 C 106.6 69.4, 108.4 68.7, 110.0 68.1 C 111.7 67.5, 113.4 67.0, 115.0 66.4 C 116.6 65.8, 118.2 65.3, 119.6 64.7 C 121.0 64.1, 122.3 63.4, 123.5 62.6 C 124.7 61.8, 125.7 61.0, 126.7 59.9 C 127.6 58.9, 128.4 57.7, 129.3 56.4 C 130.1 55.1, 130.8 53.7, 131.6 52.1 C 132.4 50.6, 133.2 48.9, 134.1 47.2 C 135.0 45.5, 135.9 43.7, 137.1 42.0 C 138.2 40.3, 139.5 38.6, 140.9 37.1 C 142.3 35.5, 143.8 34.0, 145.5 32.8 C 147.2 31.6, 149.1 30.5, 151.0 29.6 C 153.0 28.8, 155.0 28.1, 157.1 27.7 C 159.2 27.2, 161.4 27.0, 163.5 27.0 C 165.7 27.0, 167.9 27.1, 170.0 27.4 C 172.1 27.7, 174.3 28.1, 176.3 28.6 C 178.4 29.1, 180.4 29.7, 182.4 30.3 C 184.4 30.9, 186.4 31.5, 188.3 32.2 C 190.2 32.9, 192.1 33.6, 194.0 34.3 C 195.8 35.0, 197.6 35.7, 199.4 36.4 C 201.2 37.2, 202.9 38.0, 204.6 38.8 C 206.3 39.7, 207.9 40.6, 209.5 41.5 C 211.0 42.5, 212.5 43.5, 213.9 44.6 C 215.3 45.7, 216.7 46.9, 217.9 48.1 C 219.1 49.3, 220.2 50.6, 221.3 51.9 C 222.3 53.1, 223.3 54.5, 224.3 55.7 C 225.2 57.0, 226.1 58.3, 227.0 59.6 C 227.9 60.8, 228.8 62.0, 229.7 63.2 C 230.6 64.3, 231.6 65.4, 232.6 66.5 C 233.7 67.6, 234.8 68.6, 235.9 69.7 C 237.0 70.7, 238.2 71.7, 239.4 72.7 C 240.6 73.8, 241.8 74.8, 243.0 75.9 C 244.1 77.0, 245.3 78.2, 246.3 79.3 C 247.3 80.5, 248.2 81.8, 248.9 83.1 C 249.7 84.4, 250.3 85.8, 250.6 87.1 C 251.0 88.5, 251.2 90.0, 251.3 91.4 C 251.3 92.8, 251.1 94.3, 250.9 95.7 C 250.6 97.1, 250.2 98.5, 249.8 99.9 C 249.5 101.3, 249.0 102.7, 248.6 104.0 Z" fill="none" stroke="#b7a071" stroke-width="1.3" opacity=".95"/>
+    <path d="M 275.7 104.0 C 276.5 105.8, 277.4 107.6, 278.3 109.5 C 279.2 111.4, 280.3 113.4, 281.3 115.4 C 282.3 117.5, 283.3 119.6, 284.2 121.7 C 285.0 123.9, 285.9 126.1, 286.4 128.3 C 286.9 130.5, 287.3 132.8, 287.3 135.1 C 287.2 137.3, 287.0 139.5, 286.3 141.6 C 285.6 143.6, 284.5 145.7, 283.1 147.5 C 281.6 149.3, 279.8 151.0, 277.7 152.5 C 275.6 154.0, 273.1 155.3, 270.5 156.4 C 267.9 157.5, 265.0 158.4, 262.1 159.1 C 259.2 159.9, 256.1 160.4, 253.2 160.9 C 250.2 161.4, 247.2 161.7, 244.3 162.0 C 241.5 162.3, 238.7 162.5, 236.1 162.8 C 233.6 163.1, 231.1 163.4, 228.8 163.8 C 226.5 164.1, 224.3 164.5, 222.3 165.0 C 220.2 165.5, 218.3 166.1, 216.4 166.7 C 214.5 167.3, 212.7 168.0, 210.9 168.7 C 209.1 169.4, 207.3 170.2, 205.5 170.9 C 203.7 171.6, 201.9 172.3, 200.0 173.0 C 198.1 173.6, 196.3 174.2, 194.3 174.8 C 192.4 175.4, 190.5 175.9, 188.5 176.4 C 186.5 177.0, 184.5 177.4, 182.5 177.9 C 180.4 178.3, 178.4 178.8, 176.3 179.2 C 174.2 179.7, 172.2 180.2, 170.0 180.7 C 167.8 181.2, 165.7 181.8, 163.4 182.3 C 161.2 182.9, 158.9 183.5, 156.5 184.0 C 154.1 184.6, 151.7 185.1, 149.2 185.6 C 146.7 186.0, 144.2 186.4, 141.6 186.7 C 139.1 186.9, 136.4 187.0, 133.9 187.0 C 131.4 186.9, 128.8 186.6, 126.4 186.2 C 123.9 185.7, 121.5 185.1, 119.3 184.2 C 117.0 183.4, 114.9 182.3, 112.9 181.1 C 110.9 180.0, 109.0 178.6, 107.3 177.2 C 105.5 175.8, 103.9 174.3, 102.3 172.8 C 100.8 171.3, 99.3 169.7, 97.8 168.2 C 96.3 166.7, 94.8 165.2, 93.3 163.8 C 91.7 162.4, 90.2 161.1, 88.5 159.8 C 86.8 158.4, 85.0 157.2, 83.2 155.9 C 81.4 154.7, 79.4 153.5, 77.5 152.2 C 75.6 150.9, 73.6 149.7, 71.7 148.3 C 69.8 146.9, 67.9 145.4, 66.3 143.9 C 64.7 142.3, 63.1 140.7, 61.9 138.9 C 60.7 137.2, 59.6 135.3, 59.0 133.4 C 58.3 131.5, 58.0 129.4, 58.0 127.4 C 57.9 125.4, 58.3 123.3, 58.8 121.2 C 59.4 119.2, 60.3 117.1, 61.3 115.2 C 62.3 113.2, 63.6 111.2, 64.9 109.4 C 66.2 107.5, 67.7 105.7, 69.1 104.0 C 70.4 102.3, 71.8 100.6, 73.1 99.0 C 74.4 97.4, 75.6 95.9, 76.7 94.4 C 77.7 92.9, 78.7 91.4, 79.6 90.0 C 80.4 88.5, 81.2 87.0, 81.8 85.6 C 82.5 84.1, 83.1 82.6, 83.7 81.2 C 84.3 79.7, 84.8 78.2, 85.4 76.7 C 86.0 75.2, 86.6 73.7, 87.2 72.2 C 87.9 70.7, 88.5 69.1, 89.2 67.6 C 89.9 66.1, 90.7 64.6, 91.4 63.0 C 92.2 61.5, 93.0 60.0, 93.7 58.3 C 94.5 56.7, 95.2 55.1, 96.0 53.4 C 96.8 51.7, 97.5 49.9, 98.2 48.0 C 99.0 46.2, 99.7 44.2, 100.6 42.2 C 101.4 40.2, 102.2 38.1, 103.2 36.1 C 104.1 34.0, 105.2 31.8, 106.4 29.7 C 107.6 27.7, 109.0 25.6, 110.5 23.7 C 112.1 21.8, 113.9 19.9, 115.8 18.3 C 117.8 16.7, 120.0 15.3, 122.3 14.2 C 124.6 13.1, 127.2 12.2, 129.8 11.7 C 132.4 11.1, 135.2 10.9, 138.0 10.9 C 140.8 10.9, 143.7 11.2, 146.5 11.7 C 149.2 12.2, 152.1 12.9, 154.8 13.7 C 157.5 14.6, 160.1 15.6, 162.7 16.6 C 165.2 17.5, 167.6 18.6, 170.0 19.6 C 172.4 20.5, 174.6 21.5, 176.9 22.3 C 179.1 23.1, 181.3 23.8, 183.4 24.4 C 185.6 25.0, 187.7 25.5, 189.9 26.0 C 192.1 26.4, 194.2 26.7, 196.4 27.1 C 198.6 27.5, 200.8 27.8, 203.0 28.2 C 205.2 28.6, 207.4 29.0, 209.5 29.5 C 211.7 30.1, 213.8 30.7, 215.9 31.5 C 217.9 32.2, 219.9 33.1, 221.7 34.1 C 223.6 35.1, 225.3 36.3, 226.9 37.5 C 228.6 38.7, 230.1 40.1, 231.5 41.4 C 233.0 42.8, 234.3 44.2, 235.6 45.6 C 236.9 47.0, 238.1 48.5, 239.4 49.9 C 240.6 51.3, 241.8 52.6, 243.1 54.0 C 244.4 55.3, 245.6 56.6, 246.9 57.9 C 248.3 59.2, 249.6 60.5, 251.0 61.8 C 252.3 63.1, 253.7 64.4, 255.1 65.7 C 256.4 67.0, 257.8 68.3, 259.1 69.7 C 260.4 71.1, 261.6 72.6, 262.7 74.0 C 263.8 75.5, 264.8 77.1, 265.8 78.6 C 266.7 80.2, 267.4 81.8, 268.2 83.5 C 268.9 85.1, 269.5 86.8, 270.1 88.5 C 270.7 90.2, 271.2 91.8, 271.7 93.6 C 272.3 95.3, 272.9 97.0, 273.5 98.7 C 274.2 100.4, 274.9 102.2, 275.7 104.0 Z" fill="none" stroke="#b7a071" stroke-width="1.3" opacity=".95"/>
+    <path d="M 312.6 104.0 C 312.9 106.4, 313.0 108.9, 313.0 111.3 C 312.9 113.7, 312.7 116.2, 312.2 118.6 C 311.7 121.0, 311.0 123.4, 310.0 125.7 C 309.0 128.0, 307.7 130.3, 306.1 132.4 C 304.5 134.6, 302.5 136.6, 300.3 138.5 C 298.1 140.4, 295.5 142.1, 292.8 143.7 C 290.1 145.2, 287.0 146.6, 283.9 147.8 C 280.9 149.0, 277.6 150.1, 274.4 151.0 C 271.2 152.0, 268.0 152.7, 265.0 153.5 C 262.0 154.3, 259.0 154.9, 256.4 155.7 C 253.7 156.5, 251.3 157.2, 249.1 158.1 C 246.9 159.0, 245.0 160.0, 243.2 161.1 C 241.5 162.3, 240.1 163.6, 238.7 165.1 C 237.3 166.6, 236.2 168.3, 235.0 170.1 C 233.8 171.8, 232.7 173.8, 231.5 175.8 C 230.3 177.7, 229.0 179.8, 227.6 181.8 C 226.2 183.8, 224.6 185.8, 222.9 187.7 C 221.2 189.5, 219.2 191.3, 217.2 192.8 C 215.1 194.4, 212.8 195.7, 210.4 196.9 C 208.1 198.1, 205.5 199.0, 202.9 199.8 C 200.3 200.6, 197.6 201.2, 194.9 201.7 C 192.2 202.2, 189.4 202.5, 186.7 202.8 C 183.9 203.1, 181.1 203.3, 178.4 203.5 C 175.6 203.7, 172.8 203.9, 170.0 204.0 C 167.2 204.2, 164.4 204.4, 161.5 204.6 C 158.7 204.7, 155.8 204.9, 152.9 205.1 C 150.0 205.2, 147.1 205.3, 144.2 205.3 C 141.2 205.3, 138.2 205.2, 135.3 205.0 C 132.4 204.8, 129.4 204.4, 126.5 203.9 C 123.6 203.4, 120.8 202.7, 118.0 201.9 C 115.3 201.0, 112.6 200.0, 110.0 198.9 C 107.5 197.7, 105.0 196.4, 102.6 195.1 C 100.2 193.7, 97.9 192.2, 95.7 190.8 C 93.4 189.3, 91.3 187.8, 89.1 186.2 C 87.0 184.7, 84.8 183.2, 82.7 181.6 C 80.6 180.1, 78.5 178.6, 76.4 177.0 C 74.3 175.5, 72.1 174.0, 70.1 172.4 C 68.0 170.8, 65.9 169.1, 64.1 167.4 C 62.2 165.7, 60.3 163.9, 58.8 162.0 C 57.2 160.0, 55.8 158.0, 54.7 155.9 C 53.7 153.8, 52.8 151.5, 52.4 149.2 C 51.9 146.9, 51.8 144.5, 52.0 142.1 C 52.2 139.7, 52.8 137.2, 53.6 134.8 C 54.3 132.4, 55.5 130.0, 56.6 127.7 C 57.7 125.4, 59.2 123.1, 60.4 121.0 C 61.7 118.9, 63.1 116.8, 64.2 114.9 C 65.2 112.9, 66.3 111.1, 66.9 109.3 C 67.6 107.5, 68.0 105.8, 68.1 104.0 C 68.3 102.2, 68.0 100.6, 67.6 98.8 C 67.1 97.0, 66.3 95.2, 65.3 93.3 C 64.4 91.3, 63.2 89.3, 62.0 87.2 C 60.8 85.1, 59.5 82.9, 58.3 80.7 C 57.2 78.4, 56.0 76.0, 55.1 73.6 C 54.2 71.2, 53.5 68.7, 53.0 66.2 C 52.6 63.7, 52.4 61.2, 52.5 58.8 C 52.6 56.4, 53.0 53.9, 53.6 51.6 C 54.2 49.2, 55.1 46.9, 56.2 44.7 C 57.3 42.5, 58.6 40.3, 60.0 38.2 C 61.5 36.1, 63.1 34.0, 64.8 32.1 C 66.6 30.1, 68.4 28.1, 70.4 26.3 C 72.3 24.4, 74.4 22.6, 76.5 20.9 C 78.7 19.2, 81.0 17.5, 83.4 16.0 C 85.8 14.4, 88.3 13.0, 91.0 11.8 C 93.6 10.5, 96.4 9.4, 99.3 8.5 C 102.2 7.7, 105.3 7.0, 108.4 6.5 C 111.5 6.1, 114.7 5.8, 117.9 5.8 C 121.0 5.8, 124.3 6.0, 127.5 6.3 C 130.7 6.6, 133.9 7.2, 136.9 7.7 C 140.0 8.3, 143.0 9.0, 145.9 9.6 C 148.8 10.2, 151.6 10.9, 154.4 11.4 C 157.1 12.0, 159.7 12.5, 162.3 12.8 C 164.9 13.1, 167.4 13.3, 170.0 13.3 C 172.6 13.4, 175.1 13.3, 177.6 13.1 C 180.2 13.0, 182.8 12.7, 185.4 12.5 C 188.1 12.3, 190.8 12.0, 193.5 11.8 C 196.2 11.7, 199.0 11.6, 201.7 11.7 C 204.4 11.9, 207.1 12.1, 209.8 12.7 C 212.4 13.2, 214.9 13.9, 217.3 14.9 C 219.7 15.8, 222.0 17.0, 224.2 18.3 C 226.3 19.7, 228.2 21.2, 230.1 22.8 C 231.9 24.4, 233.6 26.2, 235.2 27.9 C 236.8 29.6, 238.2 31.4, 239.8 33.1 C 241.3 34.8, 242.7 36.4, 244.3 37.9 C 245.9 39.4, 247.5 40.9, 249.2 42.2 C 251.0 43.5, 252.9 44.7, 255.0 45.9 C 257.0 47.0, 259.3 48.1, 261.6 49.2 C 264.0 50.2, 266.5 51.3, 269.0 52.4 C 271.6 53.5, 274.3 54.6, 276.9 55.9 C 279.5 57.1, 282.1 58.4, 284.6 59.9 C 287.1 61.4, 289.5 63.0, 291.8 64.7 C 294.0 66.4, 296.1 68.2, 297.9 70.1 C 299.8 72.1, 301.4 74.1, 302.9 76.2 C 304.4 78.3, 305.6 80.5, 306.7 82.8 C 307.8 85.0, 308.7 87.3, 309.5 89.7 C 310.3 92.0, 310.9 94.4, 311.5 96.8 C 312.0 99.2, 312.4 101.6, 312.6 104.0 Z" fill="none" stroke="#b7a071" stroke-width="1.3" opacity=".95"/>
+  </g>
+  <path d="M 52 168 C 96 158, 122 128, 156 118 C 196 104, 218 82, 256 52"
+        fill="none" stroke="#8f3f1f" stroke-width="2.4" stroke-dasharray="0.1 6.5" stroke-linecap="round"/>
+  <circle cx="52" cy="168" r="5.5" fill="none" stroke="#2c2a1e" stroke-width="1.5"/>
+  <circle cx="52" cy="168" r="2.4" fill="#2c2a1e"/>
+  <text x="56" y="190" font-family="Cinzel, serif" font-size="8.5" letter-spacing="1.8" fill="#4f4832">DAY 01</text>
+  <g transform="translate(256 50)">
+    <path d="M0 -9 L2.4 -2.4 L9 0 L2.4 2.4 L0 9 L-2.4 2.4 L-9 0 L-2.4 -2.4 Z" fill="#8f3f1f"/>
+  </g>
+  <text x="256" y="32" text-anchor="middle" font-family="Cinzel, serif" font-size="8.5" letter-spacing="1.8" fill="#8f3f1f">DAY 30</text>
+</svg>
+          <p class="note">From the door at day one to the small lamp — the weather of a day, mapped in pencil.</p>
+        </div>
+        <div class="card">
+          <h4>Details</h4>
+          <ul class="meta-list">
+            <li>Filed <b>30 November 2026</b></li>
+            <li>Reading time <b>6 minutes</b></li>
+            <li>Collection <b>Entry No. 01</b></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Elsewhere in the collection</h4>
+          <p class="elsewhere"><strong>Contour Lines</strong> — 12 Oct 2026, 4 min<br>
+          <strong>Static, Then Signal</strong> — 3 Aug 2026, 5 min</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="back-home" href="index.html">
+      <svg viewBox="0 0 16 10" aria-hidden="true" width="14" height="10"><path d="M16 5 H3 M6 1 L2 5 L6 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      Back to the collection
+    </a>
+    <p class="sub">Field Notes from the Interior — maps drawn in pencil, corrected often.</p>
+  </div>
+</footer>
+
+</body>
+</html>

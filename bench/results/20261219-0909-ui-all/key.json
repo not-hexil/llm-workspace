@@ -1,0 +1,150 @@
+{
+  "ui-shell": {
+    "A": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "B": {
+      "model": "inkling-2-mini",
+      "repeat": 2
+    },
+    "C": {
+      "model": "gemma-4-26b-a4b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "gemma-4-26b-a4b",
+      "repeat": 2
+    },
+    "F": {
+      "model": "ornith-1.5-35b-a3b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 2
+    },
+    "I": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "J": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "K": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 2
+    },
+    "L": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "M": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "N": {
+      "model": "ornith-1.5-35b-a3b",
+      "repeat": 2
+    },
+    "O": {
+      "model": "muse-glimmer-30b",
+      "repeat": 2
+    },
+    "P": {
+      "model": "ornith-1.5-35b-a3b",
+      "repeat": 1
+    },
+    "Q": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "R": {
+      "model": "gemma-4-26b-a4b",
+      "repeat": 0
+    }
+  },
+  "ui-blog": {
+    "A": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "muse-glimmer-30b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "swift-qwen4-35b-a3b",
+      "repeat": 2
+    },
+    "E": {
+      "model": "muse-glimmer-30b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "ornith-1.5-35b-a3b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "ornith-1.5-35b-a3b",
+      "repeat": 2
+    },
+    "I": {
+      "model": "gemma-4-26b-a4b",
+      "repeat": 0
+    },
+    "J": {
+      "model": "gemma-4-26b-a4b",
+      "repeat": 1
+    },
+    "K": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 2
+    },
+    "L": {
+      "model": "inkling-2-mini",
+      "repeat": 0
+    },
+    "M": {
+      "model": "inkling-2-mini",
+      "repeat": 2
+    },
+    "N": {
+      "model": "gemma-4-26b-a4b",
+      "repeat": 2
+    },
+    "O": {
+      "model": "inkling-2-mini",
+      "repeat": 1
+    },
+    "P": {
+      "model": "muse-glimmer-30b",
+      "repeat": 2
+    },
+    "Q": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 1
+    },
+    "R": {
+      "model": "ornith-1.5-35b-a3b",
+      "repeat": 0
+    }
+  }
+}

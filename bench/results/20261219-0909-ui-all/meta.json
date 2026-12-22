@@ -1,0 +1,21 @@
+{
+  "category": "ui",
+  "harness": "pi",
+  "models": [
+    "qwen4-35b-a3b",
+    "swift-qwen4-35b-a3b",
+    "gemma-4-26b-a4b",
+    "muse-glimmer-30b",
+    "inkling-2-mini",
+    "ornith-1.5-35b-a3b"
+  ],
+  "repeats": 3,
+  "tasks": [
+    "ui-shell",
+    "ui-blog"
+  ],
+  "task_file": "tasks/ui.yaml",
+  "ctx": 65536,
+  "max_tokens": 32768,
+  "effort": "medium"
+}

@@ -1,0 +1,244 @@
+# planner — reasoning (8 exact-answer problems, keys from keys/planner_answers.py) and
+# OS/kernel/system planning (12 rubric tasks). Category settings: ctx 65536, max_tokens 32768, effort high.
+tasks:
+  # ---------------- exact answers (auto-graded) ----------------
+  - id: pl-x1-schedule
+    prompt: |
+      Eight build jobs run on 2 identical workers. A job can start only after all its prerequisites have
+      finished; a started job runs to completion on one worker (no preemption, no splitting). Workers may idle.
+        A: 3 min, no prerequisites
+        B: 5 min, after A
+        C: 6 min, after A and B
+        D: 2 min, after A and B
+        E: 1 min, after B and D
+        F: 5 min, after E
+        G: 5 min, after C
+        H: 6 min, after B
+      What is the minimum possible time, in minutes, until all eight jobs are finished?
+    answer: ["21"]
+
+  - id: pl-x2-cache
+    prompt: |
+      A 2-way set-associative cache has 4 sets and 16-byte lines, uses LRU replacement within a set, and starts empty.
+      Byte addresses are mapped as: line = addr / 16, set = line mod 4, tag = line / 4 (integer division).
+      This sequence of byte addresses is read in order:
+        0x030, 0x104, 0x0C0, 0x020, 0x050, 0x104, 0x090, 0x044,
+        0x104, 0x010, 0x104, 0x000, 0x090, 0x040, 0x0C0, 0x030
+      How many of the 16 reads are misses?
+    answer: ["11"]
+
+  - id: pl-x3-paging
+    prompt: |
+      On x86_64 with 4-level paging and 4 KiB pages, give the PML4 index, PDPT index, PD index, PT index
+      and page offset for the virtual address 0x00007F3A12345678. All five values in decimal, comma-separated,
+      in that order (example format: 1,2,3,4,5).
+    answer: ["254,232,145,325,1656"]
+
+  - id: pl-x4-buddy
+    prompt: |
+      A buddy allocator manages 64 KiB at offset 0 with a minimum block of 4 KiB. Requests are rounded up to the
+      next power-of-two block size. To allocate, it takes the lowest-address free block of the smallest order that
+      can satisfy the request, splitting it as needed (the lower half is kept for the allocation, the upper half
+      becomes free). On free, a block merges with its buddy repeatedly while the buddy is free.
+      Operations in order:
+        a = alloc(5 KiB); b = alloc(4 KiB); c = alloc(12 KiB); free(a);
+        d = alloc(8 KiB); free(b); e = alloc(20 KiB); f = alloc(16 KiB)
+      Give the offsets in KiB of d, e and f, comma-separated, writing "fail" for an allocation that cannot be
+      satisfied (example format: 4,8,fail).
+    answer: ["0,32,fail"]
+
+  - id: pl-x5-litmus
+    prompt: |
+      C++ memory model (std::atomic, all variables initially 0, each thread runs once). For each litmus test,
+      answer whether the stated final outcome is ALLOWED (yes) or FORBIDDEN (no).
+      (a) Store buffering, all operations memory_order_relaxed:
+          T1: x.store(1); r1 = y.load();   T2: y.store(1); r2 = x.load();   Outcome: r1 == 0 && r2 == 0
+      (b) The same store-buffering test with every operation memory_order_seq_cst. Outcome: r1 == 0 && r2 == 0
+      (c) Message passing: T1: data.store(1, relaxed); flag.store(1, release);
+          T2: r1 = flag.load(acquire); r2 = data.load(relaxed).   Outcome: r1 == 1 && r2 == 0
+      (d) IRIW with release stores and acquire loads:
+          T1: x.store(1, release);  T2: y.store(1, release);
+          T3: r1 = x.load(acquire); r2 = y.load(acquire);
+          T4: r3 = y.load(acquire); r4 = x.load(acquire);
+          Outcome: r1 == 1 && r2 == 0 && r3 == 1 && r4 == 0
+      Answer as four comma-separated words in order (example format: yes,yes,no,no).
+    answer: ["yes,no,no,yes"]
+
+  - id: pl-x6-rta
+    prompt: |
+      Four periodic tasks run on one CPU under fixed-priority preemptive rate-monotonic scheduling
+      (shorter period = higher priority). Deadlines equal periods; all release at time 0; no blocking or overhead.
+        T1: C=1, T=5    T2: C=2, T=8    T3: C=3, T=12    T4: C=4, T=20
+      What is the worst-case response time of T4?
+    answer: ["20"]
+
+  - id: pl-x7-liars
+    prompt: |
+      Five servers A–E answer a health probe. Exactly two of them are compromised. A compromised server's
+      statement is always false; an honest server's statement is always true.
+        A: "B is compromised."
+        B: "C and D are both honest."
+        C: "A is compromised or E is compromised."
+        D: "Exactly one of A and C is compromised."
+        E: "D is compromised."
+      Which two servers are compromised? Give the two letters in alphabetical order with no separator (example: BD).
+    answer: ["AE", "A,E", "AandE"]
+
+  - id: pl-x8-bits
+    prompt: |
+      How many 32-bit unsigned integers x satisfy both conditions:
+        (1) x & (x - 1) has exactly one bit set, and
+        (2) x is divisible by 3?
+    answer: ["256"]
+
+  # ---------------- planning (judged blind on the rubric) ----------------
+  - id: pl-p01-frame-allocator
+    prompt: |
+      A hobby x86_64 kernel written in Rust uses a bitmap physical frame allocator (one bit per 4 KiB frame,
+      linear scan). It now needs multi-page contiguous allocations for DMA buffers and huge pages, and the scan
+      is too slow on 32 GiB machines. Plan the migration to a buddy allocator: milestones in order, data structures,
+      how to bootstrap it from the bootloader memory map, how to keep the kernel bootable at every step, and how to
+      test it. Be concrete; no generic project-management advice.
+    rubric:
+      - "Bootstraps the buddy free lists from the memory map before any heap exists (static/early storage, no allocation inside the allocator)"
+      - "Handles reserved/holes/non-power-of-two regions by splitting regions into maximal aligned blocks"
+      - "Keeps the old allocator behind a trait/interface so the switch is incremental and reversible"
+      - "Addresses locking/SMP (per-CPU caches or a lock) and interrupt context allocation"
+      - "Concrete test plan: host-side unit tests of the allocator core plus in-kernel stress/fragmentation tests"
+      - "Covers 2 MiB huge-page and DMA constraints (alignment, below-4GiB zone or zones in general)"
+
+  - id: pl-p02-async-runtime
+    prompt: |
+      Plan a minimal multi-threaded async runtime in Rust without tokio or async-std (std only), able to run a
+      TCP echo server on Linux. Give the components, the order to build them, the key invariants, and the risks
+      that usually cause hangs or UB.
+    rubric:
+      - "Reactor on epoll (or io_uring) with registration keyed by token and wakers stored per readiness interest"
+      - "Executor with a task queue; Waker implementation (RawWakerVTable or Wake trait) with correct ref-counting"
+      - "Handles spurious wakeups / lost wakeups (re-poll after registration, edge vs level trigger choice explained)"
+      - "Work distribution across threads (global queue or work stealing) and Send/Sync bounds on spawned futures"
+      - "Shutdown and task cancellation (drop of JoinHandle, closing sockets, waking blocked reactor)"
+      - "Build order starts with a single-threaded block_on and grows; includes tests for wakeup correctness"
+
+  - id: pl-p03-journaling
+    prompt: |
+      An ext2-like filesystem in a hobby kernel corrupts metadata after power loss. Plan adding ordered-mode
+      metadata journaling: on-disk journal layout, transaction lifecycle, the write ordering rules, recovery, and
+      how to verify crash consistency.
+    rubric:
+      - "Journal layout with descriptor/commit blocks (and checksums) and a superblock tracking head/tail"
+      - "Ordered mode: data blocks written before the metadata transaction commits"
+      - "Explicit write barriers / FLUSH+FUA ordering between journal writes, commit block and checkpoint"
+      - "Recovery replays only fully committed transactions, idempotently"
+      - "Checkpointing and journal space reclamation (tail advance) with handling of a full journal"
+      - "Crash testing by injecting power cuts at every write (e.g. block-device write log replay) and fsck after recovery"
+
+  - id: pl-p04-riscv-port
+    prompt: |
+      Plan porting a small Rust kernel from x86_64 to riscv64gc running on QEMU's virt machine. List the work in
+      order, what must be abstracted per architecture, and what to verify at each step.
+    rubric:
+      - "Boot via OpenSBI/SBI: entry in S-mode, hart id and device tree pointer in a0/a1"
+      - "Arch abstraction layer: paging (Sv39/Sv48), trap entry, context switch, timer, interrupt controller"
+      - "Trap handling via stvec/scause/sepc and the PLIC/CLINT (or ACLINT/AIA) for interrupts"
+      - "Device discovery from the device tree instead of ACPI; UART (ns16550) as first output"
+      - "Multi-hart bring-up via SBI HSM; TLB management with sfence.vma"
+      - "Verification at each step with QEMU + GDB and CI running both architectures"
+
+  - id: pl-p05-smp-bringup
+    prompt: |
+      A single-core x86_64 hobby kernel must start using all cores. Plan SMP bring-up and the kernel changes it
+      forces, in order, including what breaks first and how to detect it.
+    rubric:
+      - "Discover CPUs via ACPI MADT; start APs with INIT-SIPI-SIPI and a real-mode trampoline below 1 MiB"
+      - "Per-CPU data (GS base) and per-CPU stacks, GDT/TSS/IDT per core"
+      - "Local APIC timer per core and IPIs; TLB shootdown protocol when page tables change"
+      - "Audit global state and locks: spinlocks that disable interrupts, no lock held across sleep"
+      - "Scheduler run-queues per CPU (or a locked global queue first) and load balancing later"
+      - "Detection: lock-order checking/lockdep-style tooling, stress tests, QEMU -smp with multiple counts"
+
+  - id: pl-p06-cap-ipc
+    prompt: |
+      Plan adding capability-based synchronous IPC (seL4/Zircon-style) to a Rust microkernel that currently uses
+      global integer process ids for messaging. Cover the object model, the syscall surface, the migration path for
+      existing servers, and the security properties you will test.
+    rubric:
+      - "Per-process capability table (handles) referencing kernel objects; rights bits and rights attenuation on transfer"
+      - "Endpoint objects with send/receive/call/reply semantics and reply capabilities"
+      - "Capability transfer inside messages and revocation strategy"
+      - "Migration path: compatibility shim mapping old pid messaging onto endpoints, servers ported one by one"
+      - "Fast path / zero-copy considerations for small messages (register-based transfer)"
+      - "Tests for confinement: no ambient authority, forged handle rejected, revoked capability unusable"
+
+  - id: pl-p07-cpp-to-rust
+    prompt: |
+      A 40k-line C++17 network daemon (epoll, custom memory pools, protobuf config) has recurring use-after-free
+      bugs. Plan an incremental migration to Rust that keeps it shippable every week.
+    rubric:
+      - "Strangler approach: pick leaf modules first (parsers, protocol codecs) behind a stable C ABI/cxx bridge"
+      - "Ownership rules at the FFI boundary documented (who frees, lifetimes, no Rust panics across FFI)"
+      - "Build integration (cargo + CMake/Corrosion or similar) and a single test suite exercising both"
+      - "Differential/fuzz testing of rewritten components against the C++ originals"
+      - "Plan for the event loop: keep C++ epoll loop initially or switch to a Rust reactor, with justification"
+      - "Measurable milestones and rollback criteria (perf and crash-rate metrics)"
+
+  - id: pl-p08-mpmc-queue
+    prompt: |
+      Plan building and validating a bounded lock-free MPMC queue library in C++20 for production use.
+      Cover algorithm choice, memory ordering, ABA, and how you will convince yourself it is correct.
+    rubric:
+      - "Picks a known algorithm (e.g. Vyukov bounded MPMC with per-slot sequence numbers) and explains why"
+      - "Explicit memory orders per operation with reasoning (acquire/release pairs on sequence numbers)"
+      - "ABA and wraparound handled (sequence counters, sizes power of two)"
+      - "False sharing avoided (cache-line padding/alignment of indices and slots)"
+      - "Validation beyond unit tests: TSan, model checking (CDSChecker/GenMC/Relacy) and long randomized stress"
+      - "Benchmarks under contention and a defined fallback/blocking behaviour when full/empty"
+
+  - id: pl-p09-tcpip
+    prompt: |
+      Plan a minimal userspace-capable TCP/IP stack for a hobby OS using a virtio-net device in QEMU. Order the
+      work so that something is testable early, and name the hard parts.
+    rubric:
+      - "virtio-net driver first: virtqueues, descriptor rings, feature negotiation, interrupts/polling"
+      - "Bottom-up order: Ethernet, ARP, IPv4, ICMP echo (first testable milestone), then UDP, then TCP"
+      - "TCP state machine with retransmission timers, sliding window and sequence wraparound"
+      - "Buffer management (packet buffers, zero-copy considerations) and socket API exposed to userspace"
+      - "Testing with QEMU user/tap networking, pcap captures and interop against a Linux host"
+      - "Mentions checksum offload/validation and MTU/fragmentation handling (or explicitly defers it)"
+
+  - id: pl-p10-latency
+    prompt: |
+      After upgrading a Rust gRPC service's dependencies (tokio, tonic, allocator), p99 latency went from 8 ms to
+      30 ms while p50 is unchanged. Plan the investigation step by step, from cheapest to most expensive.
+    rubric:
+      - "Reproduce with a controlled load test and bisect the dependency upgrade (one crate at a time / cargo lockfile bisect)"
+      - "Separates queueing from service time (tail at low load vs high load, tracing spans per stage)"
+      - "Checks blocking work on async executor threads (tokio-console, blocking detection)"
+      - "Profiles tails specifically: off-CPU/latency profiling, perf/eBPF, allocator behaviour"
+      - "Considers runtime config changes (worker threads, LIFO slot, cooperative budgeting) introduced by the upgrade"
+      - "Defines a stop criterion and verification (before/after histograms, not averages)"
+
+  - id: pl-p11-kv-store
+    prompt: |
+      Plan a crash-safe embedded key-value store in Rust writing to a raw block device (no filesystem), targeting
+      high write throughput. Cover the storage design, durability guarantees, compaction, and testing.
+    rubric:
+      - "WAL with checksummed records and group commit; explicit durability point (flush/FUA) before ack"
+      - "LSM design: memtable, immutable SSTables, manifest with atomic version switch"
+      - "Compaction strategy (leveled vs tiered) with write/space amplification trade-off stated"
+      - "Free-space management on a raw device (extent allocator, superblock with two copies/generations)"
+      - "Recovery procedure ordering: manifest, then WAL replay, handling torn writes"
+      - "Testing: fault injection of torn/lost writes, property tests against a model (e.g. BTreeMap), long soak"
+
+  - id: pl-p12-wayland-shell
+    prompt: |
+      Plan the architecture of a Rust Wayland desktop shell (status bar, launcher, notification daemon) for a
+      wlroots-based compositor. Cover process structure, protocols, rendering, IPC between components, and the
+      order to build it in.
+    rubric:
+      - "Uses layer-shell (zwlr_layer_shell_v1) for bar/launcher/notifications surfaces; notes protocol availability"
+      - "Notification daemon implements org.freedesktop.Notifications over D-Bus"
+      - "Process structure decision (single daemon vs separate processes) with failure isolation reasoning"
+      - "Rendering approach (CPU with tiny-skia/softbuffer vs GPU with wgpu) and HiDPI/fractional scaling"
+      - "IPC between components with versioning and back-pressure; survives compositor restart"
+      - "Build order with an early end-to-end milestone (a bar showing a clock) and tests where possible"

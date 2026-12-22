@@ -1,0 +1,6 @@
+{"task_id": "smoke-rubric", "label": "A", "items": [2, 2, 1], "notes": "FIFO and starvation correct; 'load distribution' bullet vague."}
+{"task_id": "smoke-rubric", "label": "B", "items": [2, 2, 0], "notes": "False claim: ticket locks still make every waiter spin on now_serving, so release invalidates all waiters, not one."}
+{"task_id": "smoke-rubric", "label": "C", "items": [1, 2, 2], "notes": "No next/serving counters named; otherwise correct."}
+{"task_id": "smoke-check", "label": "A", "items": [2], "notes": "saturating_add"}
+{"task_id": "smoke-check", "label": "B", "items": [2], "notes": "checked_add().unwrap_or(MAX)"}
+{"task_id": "smoke-check", "label": "C", "items": [2], "notes": "saturating_add"}

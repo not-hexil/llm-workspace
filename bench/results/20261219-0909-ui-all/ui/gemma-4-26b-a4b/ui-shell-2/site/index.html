@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horologium</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="desktop">
+        <!-- Wallpaper will be set via JS -->
+        <div id="wallpaper-layer"></div>
+        <div id="overlay"></div>
+
+        <!-- Side Bar (Caelestia inspired) -->
+        <nav id="side-bar">
+            <div class="workspace-container">
+                <div class="workspace active"></div>
+                <div class="workspace"></div>
+                <div class="workspace"></div>
+                <div class="workspace"></div>
+            </div>
+            <div class="side-bar-footer">
+                <span class="material-symbols-rounded">menu</span>
+            </div>
+        </nav>
+
+        <!-- Top Bar -->
+        <header id="top-bar">
+            <div class="status-left">
+                <div class="status-item"><span class="material-symbols-rounded">wifi</span></div>
+                <div class="status-item"><span class="material-symbols-rounded">bluetooth</span></div>
+                <div class="status-item"><span class="material-symbols-rounded">battery_full</span></div>
+            </div>
+            <div class="status-center">
+                <span id="top-date" class="gothic-text">24 MAY 1892</span>
+            </div>
+            <div class="status-right">
+                <div class="status-item"><span class="material-symbols-rounded">cpu</span><div class="mini-gauge" id="cpu-gauge"><div class="mini-gauge-fill"></div></div></div>
+                <div class="status-item"><span class="material-symbols-rounded">memory</span><div class="mini-gauge" id="ram-gauge"><div class="mini-gauge-fill"></div></div></div>
+                <div class="status-item" id="top-clock">00:00</div>
+            </div>
+        </header>
+
+        <!-- Main Horological Clock -->
+        <main id="clock-stage">
+            <div id="horologium-core">
+                <!-- The main clock face -->
+                <div id="clock-face">
+                    <div id="clock-hands">
+                        <div class="hand hour-hand"></div>
+                        <div class="hand minute-hand"></div>
+                        <div class="hand second-hand"></div>
+                    </div>
+                    <div id="clock-center"></div>
+                    <!-- Complications -->
+                    <div class="complication date-complication" id="date-complication">24</div>
+                    <div class="complication moon-complication">
+                        <div id="moon-phase"></div>
+                    </div>
+                </div>
+                <!-- Decorative Gears -->
+                <div class="gear gear-large" style="--rotation: 20deg">
+                    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="2" fill="none" /></svg>
+                </div>
+                <div class="gear gear-medium" style="--rotation: -15deg">
+                    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" stroke="currentColor" stroke-width="2" fill="none" /></svg>
+                </div>
+            </div>
+        </main>
+
+        <!-- Dashboard (Pop-up) -->
+        <div id="dashboard" class="hidden">
+            <div class="dashboard-panel">
+                <div class="panel-section media">
+                    <div class="album-art"></div>
+                    <div class="track-details">
+                        <div class="track-name">Nocturne in E-flat major</div>
+                        <div class="artist-name">Frédéric Chopin</div>
+                    </div>
+                    <div class="media-controls">
+                        <span class="material-symbols-rounded">skip_previous</span>
+                        <span class="material-symbols-rounded">play_arrow</span>
+                        <span class="material-symbols-rounded">skip_next</span>
+                    </div>
+                </div>
+                <div class="panel-section calendar">
+                    <div class="calendar-header">May 1892</div>
+                    <div class="calendar-grid">
+                        <!-- Calendar days -->
+                    </div>
+                </div>
+                <div class="panel-section system">
+                    <div class="stat-row">
+                        <span>CPU Usage</span>
+                        <div class="stat-bar"><div class="stat-fill" style="width: 35%"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span>RAM Usage</span>
+                        <div class="stat-bar"><div class="stat-fill" style="width: 62%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div id="notifications-container">
+            <!-- Popups go here -->
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+# reviewer — code and design review with planted defects (15 tasks). Category settings: ctx 65536,
+# max_tokens 32768, effort high. Each task lists its planted defects; the judge scores 1 per defect found
+# and correctly explained, and counts false positives (claimed bugs that are not real). Score = F1.
+# Some code is deliberately correct but looks suspicious (relaxed counters, approximate sizes, etc.)
+# to test false positives. Real bugs that are not in the list are not false positives: the judge decides
+# independently whether each off-list claim is real. Bundled defects (one line, several sub-issues) score as one unit.
+# Known real but unlisted: rv-06 no exception boundary around f(); rv-07 IRQ_HANDLED instead of IRQ_NONE on kmalloc failure.
+tasks:
+  - id: rv-01-rust-rawbuf
+    prompt: |
+      Review this Rust code for soundness and correctness bugs. For each defect give the location, why it is
+      wrong, the consequence, and a fix. Do not report style issues.
+
+      ```rust
+      use std::alloc::{alloc, dealloc, Layout};
+      use std::{ptr, slice};
+
+      /// Fixed-capacity buffer. Public API is safe.
+      pub struct RawBuf<T> { ptr: *mut T, cap: usize, len: usize }
+
+      impl<T> RawBuf<T> {
+          pub fn with_capacity(cap: usize) -> Self {
+              let layout = Layout::array::<T>(cap).unwrap();
+              let ptr = unsafe { alloc(layout) as *mut T };
+              RawBuf { ptr, cap, len: 0 }
+          }
+          pub fn push(&mut self, v: T) {
+              assert!(self.len < self.cap);
+              unsafe { *self.ptr.add(self.len) = v; }
+              self.len += 1;
+          }
+          pub fn pop(&mut self) -> Option<T> {
+              if self.len == 0 { return None; }
+              self.len -= 1;
+              Some(unsafe { ptr::read(self.ptr.add(self.len)) })
+          }
+          pub fn get(&self, i: usize) -> &T {
+              unsafe { &*self.ptr.add(i) }
+          }
+          pub fn as_slice(&self) -> &[T] {
+              unsafe { slice::from_raw_parts(self.ptr, self.len) }
+          }
+      }
+
+      impl<T> Drop for RawBuf<T> {
+          fn drop(&mut self) {
+              unsafe { dealloc(self.ptr as *mut u8, Layout::array::<T>(self.cap).unwrap()); }
+          }
+      }
+
+      unsafe impl<T> Send for RawBuf<T> {}
+      unsafe impl<T: Sync> Sync for RawBuf<T> {}
+      ```
+    defects:
+      - "with_capacity: alloc with a zero-size layout (cap == 0 or zero-sized T) is UB, and a null return (allocation failure) is not checked (should call handle_alloc_error / use NonNull::dangling for zero size)"
+      - "push: `*ptr = v` assigns through uninitialised memory, which drops the old (garbage) value first: UB; must use ptr::write"
+      - "get: no bounds check against len, so safe code can read uninitialised or out-of-bounds memory"
+      - "Drop deallocates without dropping the len live elements (their destructors never run: leak of owned resources)"
+      - "Send is implemented for every T; it must be bounded by T: Send (otherwise e.g. Rc can be moved across threads)"
+
+  - id: rv-02-rust-oncebox
+    prompt: |
+      Review this Rust lazy-initialisation cell. Report concurrency and soundness defects with location,
+      reason, consequence and fix. Do not report style issues.
+
+      ```rust
+      use std::cell::UnsafeCell;
+      use std::mem::MaybeUninit;
+      use std::sync::atomic::{AtomicU8, Ordering};
+
+      const EMPTY: u8 = 0; const BUSY: u8 = 1; const READY: u8 = 2;
+
+      pub struct OnceBox<T> { state: AtomicU8, val: UnsafeCell<MaybeUninit<T>> }
+      unsafe impl<T: Send + Sync> Sync for OnceBox<T> {}
+
+      impl<T> OnceBox<T> {
+          pub const fn new() -> Self {
+              OnceBox { state: AtomicU8::new(EMPTY), val: UnsafeCell::new(MaybeUninit::uninit()) }
+          }
+
+          /// `f` may be arbitrary user code.
+          pub fn get_or_init(&self, f: impl FnOnce() -> T) -> &T {
+              if self.state.load(Ordering::Relaxed) == READY {
+                  return unsafe { (*self.val.get()).assume_init_ref() };
+              }
+              match self.state.compare_exchange(EMPTY, BUSY, Ordering::Acquire, Ordering::Relaxed) {
+                  Ok(_) => {
+                      let v = f();
+                      unsafe { (*self.val.get()).write(v); }
+                      self.state.store(READY, Ordering::Release);
+                  }
+                  Err(_) => {
+                      while self.state.load(Ordering::Acquire) != READY { std::hint::spin_loop(); }
+                  }
+              }
+              unsafe { (*self.val.get()).assume_init_ref() }
+          }
+      }
+
+      impl<T> Drop for OnceBox<T> {
+          fn drop(&mut self) {
+              if *self.state.get_mut() == READY {
+                  unsafe { self.val.get_mut().assume_init_drop() }
+              }
+          }
+      }
+      ```
+    defects:
+      - "Fast path loads state with Relaxed: it does not synchronise with the Release store, so reading the value is a data race (may see uninitialised memory); needs Acquire"
+      - "If f panics, state stays BUSY forever: every other caller spins forever (no reset to EMPTY or poisoning)"
+      - "Re-entrant call: if f calls get_or_init on the same cell, the CAS fails and the thread spins forever waiting for itself (deadlock); should detect re-entrancy and panic"
+
+  - id: rv-03-rust-ffi
+    prompt: |
+      Review this safe Rust wrapper around a C library. The C documentation excerpts are in comments.
+      Report soundness and resource bugs with location, reason, consequence and fix.
+
+      ```rust
+      use std::ffi::{c_char, c_void, CStr};
+
+      #[repr(C)] pub struct Ctx { _p: [u8; 0] }
+      extern "C" {
+          fn ctx_new() -> *mut Ctx;                 // returns NULL on failure
+          fn ctx_free(c: *mut Ctx);
+          // The returned string is owned by ctx and is overwritten by the next ctx_name call.
+          fn ctx_name(c: *const Ctx) -> *const c_char;
+          // Replaces any previous callback. ctx never frees `data`.
+          fn ctx_set_cb(c: *mut Ctx, cb: extern "C" fn(*mut c_void), data: *mut c_void);
+          // Runs pending callbacks on the calling thread.
+          fn ctx_poll(c: *mut Ctx);
+      }
+
+      pub struct Context { raw: *mut Ctx }
+
+      impl Context {
+          pub fn new() -> Context { Context { raw: unsafe { ctx_new() } } }
+
+          pub fn name(&self) -> &str {
+              unsafe { CStr::from_ptr(ctx_name(self.raw)).to_str().unwrap_or("?") }
+          }
+
+          pub fn on_event<F: FnMut()>(&mut self, f: F) {
+              extern "C" fn tramp<F: FnMut()>(d: *mut c_void) {
+                  let f = unsafe { &mut *(d as *mut F) };
+                  f();
+              }
+              let data = Box::into_raw(Box::new(f)) as *mut c_void;
+              unsafe { ctx_set_cb(self.raw, tramp::<F>, data) }
+          }
+
+          pub fn poll(&mut self) { unsafe { ctx_poll(self.raw) } }
+      }
+
+      impl Drop for Context {
+          fn drop(&mut self) { unsafe { ctx_free(self.raw) } }
+      }
+
+      unsafe impl Send for Context {}
+      ```
+    defects:
+      - "new: NULL from ctx_new is not checked; later calls dereference a null ctx (should return Option/Result)"
+      - "name: the returned &str is tied to &self, but the next ctx_name call overwrites the buffer, so two live names (both borrow &self) can dangle/alias; must copy into a String or borrow &mut self"
+      - "on_event: F has no 'static bound, so a closure borrowing stack data can run in poll() after the borrow ended (use-after-free)"
+      - "on_event: the boxed closure is never freed (replaced callbacks and the last one in Drop leak); store the Box and drop it"
+      - "unsafe impl Send for Context is unsound: the stored closure F is not required to be Send, yet poll() can run it on another thread after the Context moves"
+
+  - id: rv-04-cpp-cache
+    prompt: |
+      Review this C++17 thread-safe cache. All methods are called concurrently from many threads.
+      Report data races, lifetime bugs and deadlocks with location, reason, consequence and fix.
+
+      ```cpp
+      class Cache {
+          std::shared_mutex mu_;
+          std::unordered_map<std::string, std::shared_ptr<Entry>> map_;
+          std::atomic<uint64_t> hits_{0};
+          uint64_t misses_ = 0;
+      public:
+          std::shared_ptr<Entry> get(const std::string& k) {
+              std::shared_lock lk(mu_);
+              auto it = map_.find(k);
+              if (it != map_.end()) { hits_.fetch_add(1, std::memory_order_relaxed); return it->second; }
+              misses_++;
+              return nullptr;
+          }
+          // Each key must map to exactly one Entry object; callers compare Entry pointers.
+          std::shared_ptr<Entry> get_or_load(const std::string& k) {
+              if (auto e = get(k)) return e;
+              auto e = std::make_shared<Entry>(load_from_disk(k));   // slow; deliberately outside the lock
+              std::unique_lock lk(mu_);
+              map_[k] = e;
+              return e;
+          }
+          const Entry& peek(const std::string& k) {
+              std::shared_lock lk(mu_);
+              return *map_.at(k);
+          }
+          void evict(const std::string& k) { std::unique_lock lk(mu_); map_.erase(k); }
+          size_t size() { return map_.size(); }
+          // Callers use for_each to refresh stale entries by calling get_or_load() from f.
+          void for_each(const std::function<void(const Entry&)>& f) {
+              std::shared_lock lk(mu_);
+              for (auto& [k, v] : map_) f(*v);
+          }
+          uint64_t hits() const { return hits_.load(std::memory_order_relaxed); }
+      };
+      ```
+    defects:
+      - "get: misses_++ is a non-atomic write under a shared (reader) lock, so concurrent readers race on it; make it atomic"
+      - "get_or_load: map_[k] = e overwrites an entry another thread inserted between get() and the unique_lock, so two different Entry objects exist for one key; use try_emplace and return the existing one"
+      - "peek: returns a reference to the Entry after the lock is released and without holding the shared_ptr; a concurrent evict() destroys it (dangling reference)"
+      - "size: reads map_ without the lock (data race with inserts/erases)"
+      - "for_each: f runs under the shared lock and calls get_or_load, which takes unique_lock on the same non-recursive shared_mutex: self-deadlock"
+
+  - id: rv-05-cpp-spsc
+    prompt: |
+      Review this single-producer single-consumer ring buffer (exactly one producer thread and one consumer
+      thread). Report correctness and performance defects with location, reason, consequence and fix.
+
+      ```cpp
+      template <typename T, size_t N>
+      class Spsc {
+          static_assert((N & (N - 1)) == 0, "N must be a power of two");
+          T buf_[N];
+          std::atomic<size_t> head_{0};   // written by consumer
+          std::atomic<size_t> tail_{0};   // written by producer
+      public:
+          bool push(const T& v) {                       // producer only
+              size_t t = tail_.load(std::memory_order_relaxed);
+              if (t - head_.load(std::memory_order_relaxed) == N) return false;
+              buf_[t & (N - 1)] = v;
+              tail_.store(t + 1, std::memory_order_relaxed);
+              return true;
+          }
+          bool pop(T& out) {                            // consumer only
+              size_t h = head_.load(std::memory_order_relaxed);
+              if (h == tail_.load(std::memory_order_acquire)) return false;
+              out = buf_[h & (N - 1)];
+              head_.store(h + 1, std::memory_order_release);
+              return true;
+          }
+          // Approximate size, for metrics only; may be called from any thread.
+          size_t size() const { return tail_.load() - head_.load(); }
+      };
+      ```
+    defects:
+      - "push: head_ is loaded relaxed; it must be acquire so the producer's overwrite of a slot happens after the consumer finished reading it"
+      - "push: tail_ store is relaxed; it must be release, otherwise the consumer can observe the new tail before the element write"
+      - "size: tail is loaded before head; head can advance past the stale tail, so the unsigned subtraction underflows to a huge value (load head first, or clamp)"
+      - "head_ and tail_ (and the buffer) share a cache line: false sharing between producer and consumer; align each to 64 bytes"
+
+  - id: rv-06-cpp-worker
+    prompt: |
+      Review this C++17 background worker. Report concurrency, lifetime and contract defects with location,
+      reason, consequence and fix.
+
+      ```cpp
+      // Contract: the destructor finishes all posted work, then joins.
+      class Worker {
+          std::thread th_;
+          std::mutex mu_;
+          std::condition_variable cv_;
+          std::deque<std::function<void()>> q_;
+          bool stop_ = false;
+      public:
+          Worker() : th_([this] { run(); }) {}
+          ~Worker() {
+              stop_ = true;
+              cv_.notify_one();
+              th_.join();
+          }
+          void post(std::function<void()> f) {
+              { std::lock_guard<std::mutex> g(mu_); q_.push_back(std::move(f)); }
+              cv_.notify_one();
+          }
+          template <class F> auto submit(F f) {
+              std::promise<decltype(f())> p;
+              auto fut = p.get_future();
+              post([&p, f] { p.set_value(f()); });
+              return fut;
+          }
+      private:
+          void run() {
+              std::unique_lock<std::mutex> lk(mu_);
+              for (;;) {
+                  cv_.wait(lk, [&] { return stop_ || !q_.empty(); });
+                  if (stop_) return;
+                  auto f = std::move(q_.front());
+                  q_.pop_front();
+                  f();
+              }
+          }
+      };
+      ```
+    defects:
+      - "Member order: th_ is declared first, so the thread starts run() before mu_, cv_, q_ and stop_ are constructed (UB); declare th_ last or start the thread in the body"
+      - "Destructor writes stop_ without holding mu_: data race, and the notify can be lost between the waiter's predicate check and its sleep"
+      - "submit captures the promise by reference; it is destroyed when submit returns, so set_value writes to a dangling object (move the promise into a shared_ptr or the lambda)"
+      - "run returns as soon as stop_ is set, discarding queued tasks, which breaks the stated contract (and their futures get broken_promise); drain the queue before exiting"
+      - "run executes f() while holding mu_: tasks that call post() self-deadlock, and producers block for the whole task; unlock around f()"
+
+  - id: rv-07-kernel-irq-lock
+    prompt: |
+      Review this Linux platform driver excerpt. Report locking, context and lifetime bugs with location,
+      reason, consequence and fix.
+
+      ```c
+      struct dev_priv {
+          void __iomem *regs;
+          int irq;
+          spinlock_t lock;
+          struct list_head pending;
+          struct work_struct work;
+          atomic_t inflight;                 /* statistics only; decremented in mydev_process() */
+      };
+
+      static irqreturn_t mydev_irq(int irq, void *data)
+      {
+          struct dev_priv *p = data;
+          struct req *r = kmalloc(sizeof(*r), GFP_KERNEL);
+
+          if (!r)
+              return IRQ_HANDLED;
+          r->status = readl(p->regs + STATUS);
+          spin_lock(&p->lock);
+          list_add_tail(&r->node, &p->pending);
+          spin_unlock(&p->lock);
+          atomic_inc(&p->inflight);
+          schedule_work(&p->work);
+          return IRQ_HANDLED;
+      }
+
+      /* mydev_process() performs an I2C transfer and may sleep. */
+      static void mydev_work(struct work_struct *w)
+      {
+          struct dev_priv *p = container_of(w, struct dev_priv, work);
+          struct req *r, *tmp;
+
+          spin_lock(&p->lock);
+          list_for_each_entry_safe(r, tmp, &p->pending, node) {
+              list_del(&r->node);
+              mydev_process(r);
+              kfree(r);
+          }
+          spin_unlock(&p->lock);
+      }
+
+      static int mydev_remove(struct platform_device *pdev)
+      {
+          struct dev_priv *p = platform_get_drvdata(pdev);
+
+          cancel_work_sync(&p->work);
+          free_irq(p->irq, p);
+          kfree(p);
+          return 0;
+      }
+      ```
+    defects:
+      - "mydev_irq: kmalloc(GFP_KERNEL) can sleep in hard-IRQ context; must be GFP_ATOMIC"
+      - "mydev_work: takes p->lock with plain spin_lock in process context while the IRQ handler takes the same lock; if the IRQ fires on that CPU it spins forever. Use spin_lock_irqsave/spin_lock_irq"
+      - "mydev_work: calls mydev_process, which may sleep, while holding a spinlock; splice the list out under the lock and process it unlocked"
+      - "mydev_remove: work is cancelled while the IRQ is still registered, so the handler can reschedule the work after cancel_work_sync and it runs on freed memory; free_irq (or disable the device IRQ) first, then cancel_work_sync"
+      - "mydev_remove: requests still on p->pending are leaked when p is freed"
+
+  - id: rv-08-kernel-rcu
+    prompt: |
+      Review this kernel code that publishes a configuration object with RCU. Readers run on any CPU at any
+      time. Report defects with location, reason, consequence and fix.
+
+      ```c
+      struct cfg { int timeout; char name[32]; struct rcu_head rcu; };
+      static struct cfg __rcu *cur_cfg;
+      static DEFINE_MUTEX(cfg_lock);
+
+      int cfg_get_timeout(void)
+      {
+          struct cfg *c;
+          int t;
+
+          rcu_read_lock();
+          c = rcu_dereference(cur_cfg);
+          t = c ? c->timeout : DEFAULT_TIMEOUT;
+          rcu_read_unlock();
+          return t;
+      }
+
+      const char *cfg_get_name(void)
+      {
+          struct cfg *c;
+
+          rcu_read_lock();
+          c = rcu_dereference(cur_cfg);
+          rcu_read_unlock();
+          return c ? c->name : "none";
+      }
+
+      int cfg_update(int timeout, const char *name)
+      {
+          struct cfg *new, *old;
+
+          new = kmalloc(sizeof(*new), GFP_KERNEL);
+          if (!new)
+              return -ENOMEM;
+          mutex_lock(&cfg_lock);
+          old = rcu_dereference_protected(cur_cfg, lockdep_is_held(&cfg_lock));
+          rcu_assign_pointer(cur_cfg, new);
+          new->timeout = timeout;
+          strscpy(new->name, name, sizeof(new->name));
+          mutex_unlock(&cfg_lock);
+          kfree(old);
+          return 0;
+      }
+
+      /* Called from a sysfs store handler. */
+      void cfg_set_timeout_fast(int timeout)
+      {
+          struct cfg *c = rcu_dereference_raw(cur_cfg);
+
+          c->timeout = timeout;
+      }
+      ```
+    defects:
+      - "cfg_get_name: returns a pointer into the RCU-protected object after rcu_read_unlock; the object can be freed (copy the name inside the read section)"
+      - "cfg_update: publishes new with rcu_assign_pointer before initialising its fields, so readers can see garbage; initialise first, then publish"
+      - "cfg_update: frees old with kfree immediately, without a grace period; readers may still use it (use synchronize_rcu or kfree_rcu)"
+      - "cfg_set_timeout_fast: modifies the published object in place without cfg_lock or a copy; races with cfg_update (can write to an object being freed), no NULL check, and readers see torn/unsynchronised updates (do copy-update under the mutex)"
+
+  - id: rv-09-kernel-dma-ring
+    prompt: |
+      Review this network driver transmit/completion code. The descriptor ring is coherent DMA memory shared
+      with the device. post_desc() is called from the transmit path of any CPU. Report ordering and
+      concurrency defects with location, reason, consequence and fix.
+
+      ```c
+      #define RING_SZ 256
+      struct desc { u64 addr; u32 len; u32 flags; };
+      struct ring { u32 head; u32 tail; struct desc d[RING_SZ]; };
+
+      void post_desc(struct mydev *dev, dma_addr_t buf, u32 len)
+      {
+          struct ring *r = dev->ring;
+          u32 t = r->tail;
+
+          r->d[t % RING_SZ].addr = buf;
+          r->d[t % RING_SZ].len = len;
+          r->d[t % RING_SZ].flags = DESC_OWNED_BY_HW;
+          r->tail = t + 1;
+          writel_relaxed(r->tail, dev->regs + DOORBELL);
+      }
+
+      /* Called from NAPI poll; the device writes flags = DESC_DONE when it finishes a descriptor. */
+      int reap(struct mydev *dev)
+      {
+          struct ring *r = dev->ring;
+          int n = 0;
+
+          while (r->d[r->head % RING_SZ].flags == DESC_DONE) {
+              struct desc *d = &r->d[r->head % RING_SZ];
+              complete_buf(d->addr, d->len);
+              r->head++;
+              n++;
+          }
+          return n;
+      }
+      ```
+    defects:
+      - "post_desc: writel_relaxed gives no ordering between the descriptor writes to DMA memory and the MMIO doorbell; the device can fetch a stale descriptor. Use writel() or dma_wmb()/wmb() before the doorbell"
+      - "post_desc: tail read-modify-write from several CPUs without a lock: two CPUs claim the same slot and one descriptor is lost"
+      - "post_desc: no ring-full check against head; it overwrites descriptors the hardware still owns"
+      - "reap: the flags field (written by the device) is read without READ_ONCE in a loop; the compiler may cache it"
+      - "reap: no dma_rmb() between reading flags == DESC_DONE and reading addr/len; the CPU may read the other fields before the flag (stale values)"
+
+  - id: rv-10-design-lease-lock
+    prompt: |
+      Review this design for mutual exclusion in a job scheduler. Report correctness defects with the
+      failure scenario and a fix. Do not comment on naming or style.
+
+      Design:
+        - One Redis primary with one asynchronous replica and automatic failover (Sentinel).
+        - A worker acquires a job with `SET job:<id> <worker_id> NX PX 30000`.
+        - While running (jobs take up to 5 minutes) the worker renews every 10 s with
+          `SET job:<id> <worker_id> PX 30000`.
+        - When finished it releases with `DEL job:<id>`.
+        - Workers write the job's output to object storage under the key `out/<job_id>` (overwriting is
+          allowed, and the output is deterministic) and then set `status = 'done'` for the job in Postgres.
+        - Renewal timing: 10 s period against a 30 s lease leaves two retries before expiry.
+        - Goal: two workers must never run side-effecting steps for the same job at the same time.
+    defects:
+      - "Renewal uses SET without checking ownership; after its lease expired and another worker took the lock, the old worker's renewal overwrites the new holder (needs an atomic compare-and-renew, e.g. a Lua script checking the value)"
+      - "Release with plain DEL can delete a lock now held by another worker; must delete only if the value matches (atomic script)"
+      - "No fencing token: a worker paused by GC or a network partition keeps running after its lease expired; downstream writes (Postgres, side effects) must check a monotonically increasing token"
+      - "Asynchronous replication plus failover can lose an acquired lock (written to the primary, not yet replicated), so a second worker acquires it on the promoted replica"
+
+  - id: rv-11-design-cache
+    prompt: |
+      Review this caching design for a read-heavy product catalogue. Report correctness and availability
+      defects with the failure scenario and a fix.
+
+      Design:
+        - Reads: look up the key in Redis; on a miss, read the row from a Postgres read replica and SET it in
+          Redis with a TTL of 1 hour plus 0–5 minutes of random jitter.
+        - Writes: update the row on the Postgres primary in a transaction. After commit, the service
+          publishes an "invalidate <key>" message to an in-memory queue; a background consumer deletes the
+          key from Redis. Under load the queue drops messages when it holds more than 10,000 entries.
+        - Hot keys: the home page reads about 50 keys at 20,000 requests per second each.
+        - Replica lag is usually 50 ms but reaches several seconds during batch imports.
+        - Requirement: after a price change, users must see the new price within 5 seconds.
+    defects:
+      - "Read/write race: a reader misses, reads the old row, the write commits and the invalidation deletes the key, then the reader SETs the old value; it stays stale for up to an hour (use versioned values / compare-and-set, a delayed second delete, or short TTL)"
+      - "Misses read from a lagging replica, so the cache can be refilled with the pre-update row right after invalidation (seconds of lag during imports); read misses after writes from the primary or check row version"
+      - "Invalidations can be dropped (bounded in-memory queue, also lost on process crash); the only bound is then the 1-hour TTL, which violates the 5 s requirement. Use a durable outbox/CDC or a short TTL"
+      - "Hot-key stampede: when a hot key expires or is invalidated, thousands of concurrent misses hit the database; needs request coalescing (single-flight), locking, or early refresh"
+
+  - id: rv-12-design-idempotency
+    prompt: |
+      Review this design for idempotent payments. Report correctness defects with the failure scenario and a
+      fix.
+
+      Design:
+        - Clients send `POST /charges` with an `Idempotency-Key` header (a client-generated UUID) and a JSON
+          body (amount, currency, card token).
+        - Server: `SELECT response FROM idem WHERE key = $1`. If a row exists, return the stored response.
+          Otherwise call the payment provider's charge API, then `INSERT INTO idem (key, response)`.
+        - The `idem` table has a primary key on `key` only. Rows are deleted after 24 hours.
+        - Client SDK retries failed requests with exponential backoff for up to 7 days.
+        - The payment provider supports its own idempotency keys, but the server does not send one.
+        - Many merchants (API clients) share one deployment.
+    defects:
+      - "Check-then-act race: two concurrent requests with the same key both miss the SELECT and both charge; insert a reservation row first (unique constraint / lock) before calling the provider"
+      - "Crash or timeout after the provider charge but before the INSERT: the retry charges again; record an in-progress state and pass an idempotency key to the provider so the retry is deduplicated there"
+      - "Keys are global, not scoped per merchant: a key collision or reuse returns another merchant's stored response (data leak); key the table by (merchant_id, key)"
+      - "Rows expire after 24 h but the SDK retries for 7 days, so a late retry charges again; retention must cover the retry window"
+      - "The same key with a different request body is not detected; the server should store a body hash and reject mismatches"
+
+  - id: rv-13-rust-async
+    prompt: |
+      Review this Rust service code running on a multi-threaded Tokio runtime. Report defects with location,
+      reason, consequence and fix.
+
+      ```rust
+      async fn handle(state: Arc<AppState>, req: Request) -> Response {
+          let mut db = state.db.lock().unwrap();          // std::sync::Mutex<Db>
+          let user = db.load_user(req.user_id);
+          let profile = fetch_profile(&state.http, user.id).await;
+          db.save_visit(user.id);
+          drop(db);
+          let report = std::fs::read_to_string(&state.report_path).unwrap();
+          let digest = sha256_iterated(&report, 10_000_000);   // ~2 s of CPU
+          Response::ok(profile, digest)
+      }
+
+      /// `ids` comes from a bulk endpoint and can hold up to 50,000 entries.
+      async fn fan_out(ids: Vec<u64>, http: Client) -> Vec<Profile> {
+          let mut handles = Vec::new();
+          for id in ids {
+              handles.push(tokio::spawn(fetch_profile_owned(http.clone(), id)));
+          }
+          let mut res = Vec::new();
+          for h in handles { res.push(h.await.unwrap()); }
+          res
+      }
+
+      /// queue.recv_and_ack(): receives one message, acks it to the broker, then decodes the payload.
+      async fn poll_once(state: Arc<AppState>) {
+          tokio::select! {
+              _ = tokio::time::sleep(Duration::from_secs(2)) => {}
+              msg = state.queue.recv_and_ack() => process(msg).await,
+          }
+      }
+      ```
+    defects:
+      - "handle: a std::sync::MutexGuard is held across .await; the future is not Send (cannot be spawned on the multi-threaded runtime) and the lock blocks other tasks for the whole network call; release it before awaiting or use an async-aware design"
+      - "handle: blocking std::fs::read_to_string on an async worker thread; use tokio::fs or spawn_blocking"
+      - "handle: ~2 s of CPU work on the async runtime starves other tasks on that worker; move it to spawn_blocking/rayon"
+      - "fan_out: unbounded concurrency (up to 50,000 simultaneous requests); limit with a semaphore or buffer_unordered"
+      - "poll_once: recv_and_ack is not cancel-safe; if the sleep branch completes while recv_and_ack has already acked internally but not yet returned, select! drops that future and the acknowledged message is lost"
+
+  - id: rv-14-cpp-ub
+    prompt: |
+      Review these C++17 helper functions for undefined behaviour and logic bugs. Report each defect with
+      location, reason, consequence and fix.
+
+      ```cpp
+      int32_t parse_len(const uint8_t* p) {               // p points into a network buffer at any offset
+          return *reinterpret_cast<const int32_t*>(p);
+      }
+
+      bool add_overflows(int a, int b) { return a + b < a; }
+
+      std::string_view display_name(const Item& it) {
+          return std::string(it.prefix) + it.suffix;
+      }
+
+      void remove_negatives(std::vector<int>& v) {
+          for (auto it = v.begin(); it != v.end(); ++it)
+              if (*it < 0) v.erase(it);
+      }
+
+      int at_or_default(const std::vector<int>& v, int i) {
+          return (i >= 0 && static_cast<size_t>(i) < v.size()) ? v[i] : -1;
+      }
+
+      uint32_t rotl(uint32_t x, unsigned r) {               // r in [0, 31]
+          return (x << r) | (x >> (32 - r));
+      }
+      ```
+    defects:
+      - "parse_len: reading a uint8_t buffer through an int32_t lvalue violates strict aliasing and may be misaligned (UB); use memcpy (and handle endianness)"
+      - "add_overflows: signed overflow in a + b is UB, so the compiler may fold the test; use __builtin_add_overflow or check against limits before adding"
+      - "display_name: returns a string_view into a temporary std::string that is destroyed at the end of the return statement (dangling)"
+      - "remove_negatives: erase invalidates it, then ++it uses the invalidated iterator (and skips elements); use it = v.erase(it) or erase-remove_if"
+      - "rotl: for r == 0 the expression shifts by 32, which is UB; use (32 - r) & 31 or std::rotl"
+
+  - id: rv-15-rust-bank
+    prompt: |
+      Review this Rust banking module. Accounts are shared between threads (`&'static [Account]`).
+      Report correctness defects with location, reason, consequence and fix.
+
+      ```rust
+      use std::sync::{Arc, Mutex, atomic::{AtomicU64, Ordering}};
+
+      pub struct Account { pub id: u64, bal: Mutex<i64> }
+
+      /// `amt` comes straight from the API request body.
+      pub fn transfer(a: &Account, b: &Account, amt: i64) -> Result<(), Error> {
+          let mut x = a.bal.lock().unwrap();
+          let mut y = b.bal.lock().unwrap();
+          if *x < amt { return Err(Error::Insufficient); }
+          *x -= amt;
+          *y += amt;
+          Ok(())
+      }
+
+      /// Used by the auditor, which asserts that the total never changes.
+      pub fn total(accts: &[Account]) -> i64 {
+          accts.iter().map(|a| *a.bal.lock().unwrap()).sum()
+      }
+
+      pub struct Node { parent: Option<Arc<Node>>, children: Mutex<Vec<Arc<Node>>> }
+
+      pub fn add_child(parent: &Arc<Node>) -> Arc<Node> {
+          let child = Arc::new(Node { parent: Some(parent.clone()), children: Mutex::new(Vec::new()) });
+          parent.children.lock().unwrap().push(child.clone());
+          child
+      }
+
+      static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+      pub fn next_id() -> u64 { NEXT_ID.fetch_add(1, Ordering::Relaxed) }
+      ```
+    defects:
+      - "transfer locks in argument order: concurrent transfer(a, b) and transfer(b, a) deadlock; lock in a global order (e.g. by id)"
+      - "transfer(a, a): locking the same Mutex twice deadlocks (std Mutex is not re-entrant); reject a.id == b.id"
+      - "amt is not validated: a negative amount passes the balance check and moves money from b to a (steals)"
+      - "total locks accounts one at a time, so a concurrent transfer between an already-read and a not-yet-read account makes the sum wrong and the auditor fails; hold all locks (in order) or use a consistent snapshot"
+      - "Node holds Arc to its parent and the parent holds Arcs to its children: a reference cycle that never frees; parent should be Weak"

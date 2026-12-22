@@ -1,0 +1,8 @@
+[project]
+name = "local-llm-mcp"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "mcp[cli]>=2.3.0",
+]

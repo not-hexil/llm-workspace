@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horologium</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-locked">
+    <div id="desktop">
+        <div id="wallpaper"></div>
+        
+        <div id="shell">
+            <!-- Side Bar -->
+            <nav id="side-bar">
+                <div class="workspaces">
+                    <div class="workspace active"></div>
+                    <div class="workspace"></div>
+                    <div class="workspace"></div>
+                    <div class="workspace"></div>
+                </div>
+                <div class="tray">
+                    <span class="material-symbols-rounded">wifi</span>
+                    <span class="material-symbols-rounded">battery_full</span>
+                    <span class="material-symbols-rounded">volume_up</span>
+                </div>
+                <div class="menu-trigger" id="menu-trigger">
+                    <span class="material-symbols-rounded">apps</span>
+                </div>
+            </nav>
+
+            <!-- Dashboard -->
+            <div id="dashboard">
+                <!-- Clock Panel -->
+                <div class="dashboard-panel clock-panel">
+                    <div class="gear-container">
+                        <div class="gear gear-large"></div>
+                        <div class="gear gear-small"></div>
+                    </div>
+                    <div class="clock-display" id="clock-time">00:00</div>
+                    <div class="date-display" id="clock-date">Monday, January 1st</div>
+                </div>
+
+                <!-- Media Panel -->
+                <div class="dashboard-panel media-panel">
+                    <div class="media-info">
+                        <div class="album-art"></div>
+                        <div class="track-details">
+                            <div class="track-name">Nocturne in E Flat Major</div>
+                            <div class="artist-name">Chopin</div>
+                        </div>
+                    </div>
+                    <div class="media-controls">
+                        <span class="material-symbols-rounded">skip_previous</span>
+                        <span class="material-symbols-rounded">play_circle</span>
+                        <span class="material-symbols-rounded">skip_next</span>
+                    </div>
+                </div>
+
+                <!-- Stats Panel -->
+                <div class="dashboard-panel stats-panel">
+                    <h3 class="panel-title">System Status</h3>
+                    <div class="stat-item">
+                        <span>CPU Usage</span>
+                        <div class="gauge"><div class="gauge-fill" id="cpu-gauge"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <span>RAM Usage</span>
+                        <div class="gauge"><div class="gauge-fill" id="ram-gauge"></div></div>
+                    </div>
+                </div>
+
+                <!-- Calendar Panel -->
+                <div class="dashboard-panel calendar-panel">
+                    <h3 class="panel-title">Calendar</h3>
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div id="notifications"></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

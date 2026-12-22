@@ -1,0 +1,211 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const wallParam = urlParams.get('wall') || '1';
+    const timeParam = urlParams.get('time');
+
+    const desktop = document.getElementById('desktop');
+    const wallpaperLayer = document.getElementById('wallpaper-layer');
+    const overlay = document.getElementById('overlay');
+
+    // 1. Set Wallpaper
+    const wallpaperPath = `assets/wall-${wallParam}.jpg`;
+    wallpaperLayer.style.backgroundImage = `url('${wallpaperPath}')`;
+
+    // 2. Extract Colors from Wallpaper
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.src = wallpaperPath;
+    img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        
+        // Sample colors: center and a few points
+        const centerX = img.width / 2;
+        const centerY = img.height / 2;
+        const pixelData = ctx.getImageData(centerX, centerY, 1, 1).data;
+        
+        // pixelData = [r, g, b, a]
+        const r = pixelData[0];
+        const g = pixelData[1];
+        const b = pixelData[2];
+
+        // Derive accent color (maybe boost saturation/brightness)
+        // We'll use the sampled color as a base.
+        const accentColor = `rgb(${r}, ${g}, ${b})`;
+        
+        // For a "dark-locked" look, we want the accent to be somewhat bright or saturated
+        // But we should also derive a darker version for surface-bg if needed, 
+        // or just use the sampled color with alpha.
+        
+        document.documentElement.style.setProperty('--accent-color', accentColor);
+        document.documentElement.style.setProperty('--accent-bg', `rgba(${r}, ${g}, ${b}, 0.2)`);
+        
+        // Let's try to find a lighter version for the accent text if it's too dark
+        // For simplicity, we'll just assume the accent is good and adjust other things.
+        // In a real app, we'd use a color library.
+        
+        // To ensure legibility, let's make sure surface-bg is dark.
+        // We'll use a very dark version of the sampled color.
+        document.documentElement.style.setProperty('--surface-bg', `rgba(${r*0.1}, ${g*0.1}, ${b*0.1}, 0.85)`);
+        document.documentElement.style.setProperty('--surface-text', '#e0e0e0');
+        document.documentElement.style.setProperty('--surface-shadow-light', 'rgba(255, 255, 255, 0.05)');
+        document.documentElement.style.setProperty('--surface-shadow-dark', 'rgba(0, 0, 0, 0.6)');
+        document.documentElement.style.setProperty('--overlay-bg', 'rgba(0, 0, 0, 0.4)');
+
+        // Initialize clock
+        initClock(timeParam);
+        initDashboard();
+        initNotifications();
+        initGauges();
+    };
+
+    function initClock(frozenTime) {
+        const hourHand = document.querySelector('.hour-hand');
+        const minuteHand = document.querySelector('.minute-hand');
+        const secondHand = document.querySelector('.second-hand');
+        const clockText = document.getElementById('top-clock');
+        const dateDisplay = document.getElementById('top-date');
+        const dateComplication = document.getElementById('date-complication');
+
+        function updateClock() {
+            let now = new Date();
+
+            if (frozenTime) {
+                const [hours, minutes] = frozenTime.split(':').map(Number);
+                now.setHours(hours, minutes, 0, 0);
+            }
+
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours();
+
+            const secDeg = (seconds / 60) * 360;
+            const minDeg = ((minutes + seconds / 60) / 60) * 360;
+            const hourDeg = ((hours % 12 + minutes / 60) / 12) * 360;
+
+            secondHand.style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+            minuteHand.style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+            hourHand.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+
+            clockText.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+            
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            dateDisplay.textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
+            dateComplication.textContent = now.getDate();
+
+            // Moon phase (fake)
+            const moonPhase = document.getElementById('moon-phase');
+            const phase = (now.getDate() % 28) / 28; // 0 to 1
+            // Simple moon phase visual
+            const illumination = Math.cos(phase * 2 * Math.PI); 
+            // This is a very crude way to simulate it for a preview
+            moonPhase.style.boxShadow = `inset ${illumination * 15}px 0 10px rgba(0,0,0,0.8)`;
+        }
+
+        if (frozenTime) {
+            updateClock();
+        } else {
+            setInterval(updateClock, 1000);
+            updateClock();
+        }
+    }
+
+    function initDashboard() {
+        const dashboard = document.getElementById('dashboard');
+        const sideBarFooter = document.querySelector('.side-bar-footer');
+
+        sideBarFooter.addEventListener('click', () => {
+            dashboard.classList.toggle('hidden');
+        });
+
+        // Populate calendar
+        const calendarGrid = document.querySelector('.calendar-grid');
+        const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+        days.forEach(d => {
+            const el = document.createElement('div');
+            el.textContent = d;
+            el.style.fontWeight = 'bold';
+            el.style.opacity = '0.5';
+            calendarGrid.appendChild(el);
+        });
+
+        for (let i = 1; i <= 31; i++) {
+            const el = document.createElement('div');
+            el.textContent = i;
+            if (i === 24) {
+                el.style.color = 'var(--accent-color)';
+                el.style.fontWeight = 'bold';
+            }
+            calendarGrid.appendChild(el);
+        }
+    }
+
+    function initNotifications() {
+        const container = document.getElementById('notifications-container');
+        
+        const addNotification = (title, text) => {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.innerHTML = `
+                <div style="font-weight:bold; margin-bottom:5px;">${title}</div>
+                <div style="font-size:0.9rem; opacity:0.8;">${text}</div>
+            `;
+            container.appendChild(notif);
+            setTimeout(() => {
+                notif.style.opacity = '0';
+                setTimeout(() => notif.remove(), 500);
+            }, 5000);
+        };
+
+        // Some fake notifications
+        setTimeout(() => addNotification('System', 'Update complete. Restart required.'), 2000);
+        setTimeout(() => addNotification('Chopin', 'Now playing: Nocturne'), 4000);
+    }
+
+    function initGauges() {
+        const cpuGauge = document.getElementById('cpu-gauge');
+        const ramGauge = document.getElementById('ram-gauge');
+        const cpuFill = cpuGauge.querySelector('.mini-gauge-fill') || createFill(cpuGauge);
+        const ramFill = ramGauge.querySelector('.mini-gauge-fill') || createFill(ramGauge);
+
+        function createFill(parent) {
+            const fill = document.createElement('div');
+            fill.className = 'mini-gauge-fill';
+            parent.appendChild(fill);
+            return fill;
+        }
+
+        setInterval(() => {
+            const cpu = Math.floor(Math.random() * 40) + 10;
+            const ram = Math.floor(Math.random() * 20) + 50;
+            cpuFill.style.width = `${cpu}%`;
+            ramFill.style.width = `${ram}%`;
+        }, 3000);
+    }
+});
+```
+Wait, I missed the `mini-gauge-fill` in the HTML for the top bar. I'll fix it in `script.js` or `index.html`. I'll do it in `script.js` if it doesn't exist.
+
+Wait, I used `document.documentElement.style.setProperty` in `script.js`. This is correct.
+
+I need to make sure the gears actually rotate. I'll add a little more animation in JS if I want it to be dynamic, but CSS `infinite` is fine.
+
+Let's check `index.html` again. I had:
+```html
+<div class="status-item"><span class="material-symbols-rounded">cpu</span><div class="mini-gauge" id="cpu-gauge"></div></div>
+```
+But the `mini-gauge-fill` was not there. I'll add it to `index.html`.
+
+Actually, I'll just update `index.html`.
+
+Also, I'll make sure the gears use `var(--accent-color)`.
+
+Let's refine `index.html` slightly to include the fills and fix the gear rotation.
+Actually, I'll just use `script.js` to create them if they are missing.
+
+One more thing: the `gear` CSS has `animation: rotate var(---rotation) linear infinite;`. It should be `var(--rotation)`.
+
+Let's update `index.html` and `style.css`.
+<channel|><|tool_call>call:edit{edits:[{newText:

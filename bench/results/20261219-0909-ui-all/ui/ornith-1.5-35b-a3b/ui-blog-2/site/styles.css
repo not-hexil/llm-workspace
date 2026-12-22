@@ -1,0 +1,519 @@
+/* ============================================================
+   FIELD NOTES FROM THE INTERIOR
+   A blog on finding oneself and mapping one's inner chaos.
+   Design idea: chaos becoming legible. Cartography, contour
+   lines, a field notebook, order emerging from noise.
+   ============================================================ */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("assets/fonts/Cinzel.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CormorantGaramond";
+  src: url("assets/fonts/CormorantGaramond.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CormorantGaramond";
+  src: url("assets/fonts/CormorantGaramond-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IMFellEnglish";
+  src: url("assets/fonts/IMFellEnglish.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IMFellEnglish";
+  src: url("assets/fonts/IMFellEnglish-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* parchment / ink / map ink palette */
+  --paper:      #f4ecda;
+  --paper-2:    #efe4cc;
+  --paper-deep: #e7d9bb;
+  --ink:        #2a231b;
+  --ink-soft:   #5a4f3f;
+  --ink-faint:  #8d7d63;
+  --line:       #c7b793;
+  --map-line:   #9a8560;
+  --terracotta: #b35f2c;
+  --ochre:      #c88a2e;
+  --sage:       #4a6b5a;
+  --night:      #1c1712;
+  --night-2:    #26201a;
+
+  --measure: 64ch;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "IMFellEnglish", "Noto Serif", Georgia, serif;
+  font-size: 19px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* faint paper grain + faint topographic field over the whole page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 22% 18%, rgba(154,133,96,0.10), transparent 40%),
+    radial-gradient(circle at 82% 72%, rgba(74,107,90,0.08), transparent 45%);
+}
+
+/* ---------- type ---------- */
+h1, h2, h3, .eyebrow {
+  font-family: "Cinzel", "Noto Serif", serif;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+a { color: var(--terracotta); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ============================================================
+   COMPASS + MAP MARGINS
+   ============================================================ */
+
+.compass {
+  width: 46px; height: 46px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.rule-map {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-faint);
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.rule-map::before, .rule-map::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+
+/* ============================================================
+   HERO — the interior, lit like a night map
+   ============================================================ */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% -10%, #2b2319 0%, var(--night) 55%, #151110 100%);
+  color: var(--paper);
+  padding: clamp(4rem, 12vh, 9rem) 0 clamp(4rem, 9vh, 6.5rem);
+  text-align: center;
+  z-index: 1;
+}
+.hero .contour {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.hero h1 {
+  font-size: clamp(2.3rem, 6vw, 4.6rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.04;
+  margin: 0 0 0.4em;
+  color: var(--paper);
+  text-shadow: 0 2px 30px rgba(0,0,0,0.5);
+}
+.hero h1 .thin {
+  font-family: "CormorantGaramond", serif;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  color: var(--ochre);
+  display: block;
+  font-size: 0.52em;
+  margin-top: 0.25em;
+  text-shadow: none;
+}
+.hero .lede {
+  font-family: "CormorantGaramond", serif;
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+  color: var(--paper-2);
+  max-width: 42rem;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+.hero .coords {
+  margin-top: 2.6rem;
+  color: #b8a887;
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.hero .coords span { color: var(--ochre); }
+
+/* scroll cue */
+.scrollcue {
+  position: absolute;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  color: #b8a887;
+  font-family: "Cinzel", serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.scrollcue::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 28px;
+  margin: 0.6rem auto 0;
+  background: linear-gradient(var(--ochre), transparent);
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.topnav {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem var(--gutter);
+}
+.brand {
+  font-family: "Cinzel", serif;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  color: var(--paper);
+}
+.brand:hover { text-decoration: none; opacity: 0.8; }
+.topnav a.back {
+  color: var(--paper-2);
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   INTRO STRIP
+   ============================================================ */
+.intro {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vw, 6rem) var(--gutter);
+  text-align: center;
+}
+.intro .eyebrow { margin-bottom: 1.2rem; }
+.intro p {
+  font-size: 1.18rem;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+.intro .signature {
+  font-family: "CormorantGaramond", serif;
+  font-style: italic;
+  margin-top: 1.6rem;
+  color: var(--ink-faint);
+}
+
+/* ============================================================
+   POST LIST — field entries
+   ============================================================ */
+.entries {
+  position: relative;
+  z-index: 1;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter) clamp(4rem, 9vw, 7rem);
+}
+.entries .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.entries .head h2 {
+  font-size: clamp(1.3rem, 3vw, 1.9rem);
+  margin: 0;
+}
+.entries .head .n {
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+
+.article-list { list-style: none; margin: 0; padding: 0; }
+.article-list li {
+  position: relative;
+  padding: 2.2rem 0 2.2rem;
+  border-bottom: 1px dashed var(--line);
+}
+.article-list li:first-child { border-top: 1px solid var(--line); }
+.article-list a {
+  display: block;
+  color: var(--ink);
+}
+.article-list a:hover { text-decoration: none; color: var(--terracotta); }
+
+.entry-meta {
+  display: flex;
+  gap: 1.1rem;
+  align-items: baseline;
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.7rem;
+}
+.entry-meta .dot { color: var(--ochre); }
+.entry-title {
+  font-family: "CormorantGaramond", serif;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3.6vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  margin: 0 0 0.6rem;
+  color: var(--ink);
+}
+.entry-excerpt {
+  max-width: 60ch;
+  color: var(--ink-soft);
+  font-size: 1.06rem;
+  line-height: 1.68;
+  margin: 0 0 0.9rem;
+}
+.readmore {
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.readmore::after { content: "→"; transition: transform 0.2s ease; }
+.readmore:hover::after { transform: translateX(4px); }
+.readmore:hover { text-decoration: none; }
+
+/* little "pencil" margin note next to first entry */
+.entry-note {
+  font-family: "CormorantGaramond", serif;
+  font-style: italic;
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+  margin-top: 0.6rem;
+  max-width: 55ch;
+}
+.entry-note::before { content: "⟶ "; color: var(--ochre); }
+
+/* ============================================================
+   POST PAGE
+   ============================================================ */
+.post {
+  position: relative;
+  z-index: 1;
+}
+.post-head {
+  padding: clamp(5rem, 13vh, 9rem) 0 clamp(2rem, 5vw, 3rem);
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(200,138,46,0.10), transparent 60%);
+}
+.post-head .eyebrow { margin-bottom: 1.2rem; }
+.post-title {
+  font-family: "CormorantGaramond", serif;
+  font-weight: 600;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+.post-meta {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.post-meta .dot { color: var(--ochre); }
+
+.post-body {
+  --measure: 62ch;
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 var(--gutter) clamp(4rem, 9vw, 6rem);
+}
+.post-body .lead {
+  font-family: "CormorantGaramond", serif;
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.6vw, 1.55rem);
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin: 1.4rem 0 3rem;
+}
+.post-body p { margin: 0 0 1.4em; }
+.post-body h3 {
+  font-size: 1.3rem;
+  margin: 2.6rem 0 1rem;
+}
+
+/* drop-cap first letter */
+.post-body .opener:first-of-type::first-letter {
+  font-family: "Cinzel", serif;
+  font-weight: 500;
+  float: left;
+  font-size: 4.4em;
+  line-height: 0.8;
+  padding: 0.04em 0.12em 0 0;
+  color: var(--terracotta);
+}
+
+.post-body blockquote {
+  margin: 2.4rem 0;
+  padding: 0.2rem 0 0.2rem 2rem;
+  border-left: 3px solid var(--ochre);
+  font-family: "CormorantGaramond", serif;
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 30ch;
+}
+.post-body blockquote::before { content: ""; }
+
+.post-body ol {
+  margin: 1.6rem 0 2rem;
+  padding-left: 1.4em;
+  counter-reset: map;
+}
+.post-body li {
+  margin: 0 0 0.9em;
+  padding-left: 0.4em;
+}
+.post-body li::marker {
+  font-family: "Cinzel", serif;
+  color: var(--ochre);
+  letter-spacing: 0.1em;
+}
+
+/* margin annotation — notebook feel */
+.margin-note {
+  position: relative;
+}
+.margin-note .tag {
+  display: inline-block;
+  font-family: "Cinzel", serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sage);
+  border: 1px solid var(--sage);
+  border-radius: 20px;
+  padding: 0.15rem 0.6rem;
+  margin: 1.6rem 0;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.foot {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
+  padding: 2.4rem var(--gutter);
+  text-align: center;
+  color: var(--ink-soft);
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.foot .compass { margin: 0 auto 0.9rem; }
+
+/* ============================================================
+   RESPONSIVE — 390px mobile
+   ============================================================ */
+@media (max-width: 600px) {
+  body { font-size: 18px; }
+  .topnav { padding: 1rem var(--gutter); }
+  .entry-meta { gap: 0.5rem; flex-wrap: wrap; }
+  .entries .head { flex-direction: column; gap: 0.4rem; }
+  .post-meta { flex-direction: column; gap: 0.35rem; }
+  .post-body blockquote { padding-left: 1.1rem; }
+  .article-list li { padding: 1.6rem 0; }
+}
+
+/* ensure no horizontal overflow anywhere */
+html, body { overflow-x: hidden; }

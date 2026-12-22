@@ -1,0 +1,605 @@
+{
+  "smoke:qwen4-35b-a3b": {
+    "peak_mib": 12776,
+    "moe_layers": 25,
+    "prompt_tokens": 20990,
+    "prompt_tok_s": 941.1625864421292,
+    "gen_tok_s": 68.28122185751806,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "smoke:gpt-oss-20b": {
+    "peak_mib": 12740,
+    "moe_layers": null,
+    "prompt_tokens": 20146,
+    "prompt_tok_s": 8689.42237726827,
+    "gen_tok_s": 172.37752034258335,
+    "error": null,
+    "template_flags": [
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "smoke:gemma-4-12b": {
+    "peak_mib": 9612,
+    "moe_layers": null,
+    "prompt_tokens": 25169,
+    "prompt_tok_s": 3565.4060559630916,
+    "gen_tok_s": 142.0422771502069,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "planner:qwen4-35b-a3b": {
+    "peak_mib": 14472,
+    "moe_layers": 23,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1065.1450589933943,
+    "gen_tok_s": 70.67558625955303,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "planner:qwen4-35b-a3b-gsq": {
+    "peak_mib": 14386,
+    "moe_layers": 17,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1447.1045198971035,
+    "gen_tok_s": 85.36340275999373,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "planner:swift-qwen4-35b-a3b": {
+    "peak_mib": 14618,
+    "moe_layers": 21,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1203.565867831493,
+    "gen_tok_s": 75.04038590847908,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "planner:inkling-2-mini": {
+    "peak_mib": 14430,
+    "moe_layers": null,
+    "prompt_tokens": 59090,
+    "prompt_tok_s": 1619.9819967883288,
+    "gen_tok_s": 70.69671332649747,
+    "error": null,
+    "template_flags": [
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "planner:gemma-4-26b-a4b": {
+    "peak_mib": 14326,
+    "moe_layers": 10,
+    "prompt_tokens": 54408,
+    "prompt_tok_s": 1871.4946238042296,
+    "gen_tok_s": 64.40658712030542,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "planner:ornith-1.5-35b-a3b": {
+    "peak_mib": 14052,
+    "moe_layers": 18,
+    "prompt_tokens": 43989,
+    "prompt_tok_s": 1190.3783849431868,
+    "gen_tok_s": 88.32208212006378,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "base256:qwen4-35b-a3b": {
+    "peak_mib": 13806,
+    "moe_layers": 29,
+    "prompt_tokens": 169386,
+    "prompt_tok_s": 776.0163778827847,
+    "gen_tok_s": 60.12278303155168,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "base256:qwen4-35b-a3b-gsq": {
+    "peak_mib": 13800,
+    "moe_layers": 25,
+    "prompt_tokens": 169386,
+    "prompt_tok_s": 979.8353805294065,
+    "gen_tok_s": 69.25974421885644,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "base256:swift-qwen4-35b-a3b": {
+    "peak_mib": 14558,
+    "moe_layers": 27,
+    "prompt_tokens": 169386,
+    "prompt_tok_s": 869.5430719176535,
+    "gen_tok_s": 63.02907824191553,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "mtp256:qwen4-35b-a3b": {
+    "peak_mib": 14074,
+    "moe_layers": 31,
+    "prompt_tokens": 169386,
+    "prompt_tok_s": 728.313780619795,
+    "gen_tok_s": 59.98675568008449,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "mtp256:qwen4-35b-a3b-gsq": {
+    "peak_mib": 14266,
+    "moe_layers": 27,
+    "prompt_tokens": 169386,
+    "prompt_tok_s": 819.9563390893992,
+    "gen_tok_s": 72.6392113326321,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "mtp256:swift-qwen4-35b-a3b": {
+    "peak_mib": 14096,
+    "moe_layers": 31,
+    "prompt_tokens": 169386,
+    "prompt_tok_s": 777.8693332076027,
+    "gen_tok_s": 62.81745692181601,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "coder:flint-v1.1": {
+    "peak_mib": 14704,
+    "moe_layers": 26,
+    "prompt_tokens": 42858,
+    "prompt_tok_s": 970.8773493621201,
+    "gen_tok_s": 73.09941520467837,
+    "error": null,
+    "template_flags": [],
+    "effort_levels": ""
+  },
+  "coder:inkling-2-mini": {
+    "peak_mib": 14410,
+    "moe_layers": null,
+    "prompt_tokens": 59090,
+    "prompt_tok_s": 1688.8272970737817,
+    "gen_tok_s": 73.30548879176393,
+    "error": null,
+    "template_flags": [
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "coder:inkling-2-mini-gsq": {
+    "peak_mib": 12556,
+    "moe_layers": null,
+    "prompt_tokens": 59090,
+    "prompt_tok_s": 1775.4239797494101,
+    "gen_tok_s": 100.06145506689148,
+    "error": null,
+    "template_flags": [
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "coder:ornith-1.5-35b-a3b": {
+    "peak_mib": 13784,
+    "moe_layers": 18,
+    "prompt_tokens": 43989,
+    "prompt_tok_s": 1198.6098643283933,
+    "gen_tok_s": 88.43536941264291,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "coder:swift-qwen4-35b-a3b": {
+    "peak_mib": 14350,
+    "moe_layers": 21,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1188.7258017253557,
+    "gen_tok_s": 75.1901956721234,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "coder:qwen4-35b-a3b": {
+    "peak_mib": 14197,
+    "moe_layers": 23,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1044.0228487803977,
+    "gen_tok_s": 70.64256364644676,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "analyst:qwen4-35b-a3b": {
+    "peak_mib": 14196,
+    "moe_layers": 23,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1082.5227062108213,
+    "gen_tok_s": 72.01232488105208,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "analyst:qwen3.8-27b-q3": {
+    "peak_mib": 14303,
+    "moe_layers": null,
+    "prompt_tokens": 44019,
+    "prompt_tok_s": 1422.0695148051557,
+    "gen_tok_s": 20.90132435399273,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "analyst:swift-qwen4-35b-a3b": {
+    "peak_mib": 14365,
+    "moe_layers": 21,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1209.5656042346864,
+    "gen_tok_s": 75.56006668324625,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "analyst:ternary-bonsai-2.5-27b": {
+    "peak_mib": 11559,
+    "moe_layers": null,
+    "prompt_tokens": 44019,
+    "prompt_tok_s": 1796.427493017056,
+    "gen_tok_s": 60.84214147091386,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "reviewer:gpt-oss-20b": {
+    "peak_mib": 12996,
+    "moe_layers": null,
+    "prompt_tokens": 42986,
+    "prompt_tok_s": 7679.805734109639,
+    "gen_tok_s": 144.91182628837453,
+    "error": null,
+    "template_flags": [
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "reviewer:gemma-4-26b-a4b-gpu": {
+    "peak_mib": 14272,
+    "moe_layers": null,
+    "prompt_tokens": 54408,
+    "prompt_tok_s": 4389.453114222109,
+    "gen_tok_s": 97.75818166703101,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "reviewer:muse-glimmer-30b": {
+    "peak_mib": 13317,
+    "moe_layers": null,
+    "prompt_tokens": 42100,
+    "prompt_tok_s": 1711.0239116607702,
+    "gen_tok_s": 49.367455185429215,
+    "error": null,
+    "template_flags": [
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "reviewer:inkling-2-mini": {
+    "peak_mib": 14422,
+    "moe_layers": null,
+    "prompt_tokens": 59090,
+    "prompt_tok_s": 1687.938625877416,
+    "gen_tok_s": 73.3468091250361,
+    "error": null,
+    "template_flags": [
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "reviewer:inkling-2-mini-gsq": {
+    "peak_mib": 12598,
+    "moe_layers": null,
+    "prompt_tokens": 59090,
+    "prompt_tok_s": 1776.7709909977036,
+    "gen_tok_s": 100.01283629316202,
+    "error": null,
+    "template_flags": [
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "reviewer:ternary-bonsai-2.5-27b": {
+    "peak_mib": 11560,
+    "moe_layers": null,
+    "prompt_tokens": 44019,
+    "prompt_tok_s": 1790.6514157084785,
+    "gen_tok_s": 60.60238773407672,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "ui:qwen4-35b-a3b": {
+    "peak_mib": 14196,
+    "moe_layers": 23,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1070.4060471483176,
+    "gen_tok_s": 72.04369819022827,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "ui:swift-qwen4-35b-a3b": {
+    "peak_mib": 14348,
+    "moe_layers": 21,
+    "prompt_tokens": 44003,
+    "prompt_tok_s": 1172.012575157174,
+    "gen_tok_s": 75.51329717812159,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": "xhigh, high, low and off"
+  },
+  "ui:gemma-4-26b-a4b": {
+    "peak_mib": 14028,
+    "moe_layers": 10,
+    "prompt_tokens": 54408,
+    "prompt_tok_s": 1920.2288350339977,
+    "gen_tok_s": 64.69155372811821,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "ui:muse-glimmer-30b": {
+    "peak_mib": 13300,
+    "moe_layers": null,
+    "prompt_tokens": 42100,
+    "prompt_tok_s": 1711.8477224841927,
+    "gen_tok_s": 49.31278556276955,
+    "error": null,
+    "template_flags": [
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "ui:inkling-2-mini": {
+    "peak_mib": 14412,
+    "moe_layers": null,
+    "prompt_tokens": 59090,
+    "prompt_tok_s": 1682.6608195460888,
+    "gen_tok_s": 72.5794330460445,
+    "error": null,
+    "template_flags": [
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "ui:ornith-1.5-35b-a3b": {
+    "peak_mib": 13784,
+    "moe_layers": 18,
+    "prompt_tokens": 43989,
+    "prompt_tok_s": 1191.3995303032818,
+    "gen_tok_s": 88.33529015708379,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "fast:gemma-4-12b": {
+    "peak_mib": 10756,
+    "moe_layers": null,
+    "prompt_tokens": 103561,
+    "prompt_tok_s": 2202.1591498403855,
+    "gen_tok_s": 88.97158653852891,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "fast:gemma-4-e2b": {
+    "peak_mib": 5532,
+    "moe_layers": null,
+    "prompt_tokens": 103557,
+    "prompt_tok_s": 15440.671274151722,
+    "gen_tok_s": 101.19207450923837,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "fast:lfm2.5-24b-a2b": {
+    "peak_mib": 13358,
+    "moe_layers": null,
+    "prompt_tokens": 93121,
+    "prompt_tok_s": 6850.521850112456,
+    "gen_tok_s": 168.89196233842225,
+    "error": null,
+    "template_flags": [
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "fast:nanbeige4.3-3b": {
+    "peak_mib": 14779,
+    "moe_layers": null,
+    "prompt_tokens": 106887,
+    "prompt_tok_s": 843.6919775286055,
+    "gen_tok_s": 5.7965026823886685,
+    "error": null,
+    "template_flags": [
+      "enable_thinking"
+    ],
+    "effort_levels": ""
+  },
+  "fast:ternary-bonsai-2.5-27b": {
+    "peak_mib": 14240,
+    "moe_layers": null,
+    "prompt_tokens": 86332,
+    "prompt_tok_s": 1469.2247683127232,
+    "gen_tok_s": 47.44292000339198,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning",
+      "reasoning_effort"
+    ],
+    "effort_levels": ""
+  },
+  "extraction:gemma-4-12b": {
+    "peak_mib": 9468,
+    "moe_layers": null,
+    "prompt_tokens": 25166,
+    "prompt_tok_s": 3706.8951549351373,
+    "gen_tok_s": 154.43677394955634,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "extraction:lfm2.5-24b-a2b": {
+    "peak_mib": 11922,
+    "moe_layers": null,
+    "prompt_tokens": 22691,
+    "prompt_tok_s": 8887.905304306274,
+    "gen_tok_s": 252.1377108675324,
+    "error": null,
+    "template_flags": [
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "extraction:gemma-4-e2b": {
+    "peak_mib": 4810,
+    "moe_layers": null,
+    "prompt_tokens": 25162,
+    "prompt_tok_s": 30637.877144085207,
+    "gen_tok_s": 180.90549610839514,
+    "error": null,
+    "template_flags": [
+      "enable_thinking",
+      "reasoning"
+    ],
+    "effort_levels": ""
+  },
+  "extraction:nanbeige4.3-3b": {
+    "peak_mib": 7858,
+    "moe_layers": null,
+    "prompt_tokens": 25924,
+    "prompt_tok_s": 3368.3136070956507,
+    "gen_tok_s": 52.70518710341421,
+    "error": null,
+    "template_flags": [
+      "enable_thinking"
+    ],
+    "effort_levels": ""
+  }
+}

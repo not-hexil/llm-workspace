@@ -1,0 +1,29 @@
+# Model weights and the llama.cpp clone (its own git repo; build output inside)
+/models/
+/src/llama.cpp/
+
+# Python / Node environments and caches
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+/bench/.pi-runtime/
+
+# Bench run artefacts that are large or regenerated
+/bench/results/**/shots/
+/bench/results/**/*.png
+/bench/results/**/*.ttf
+/bench/results/**/*.otf
+/bench/results/**/*.woff
+/bench/results/**/*.woff2
+/bench/state/*.log
+
+# Local and editor junk
+.log.
+*.log
+.DS_Store
+.claude/settings.local.json
+
+# Secrets never belong here (the llama-swap key lives in ~/.config/llama-swap/env)
+.env
+*.env

@@ -1,0 +1,17 @@
+{
+  "category": "smoke",
+  "harness": "pi",
+  "models": [
+    "gpt-oss-20b"
+  ],
+  "repeats": 1,
+  "tasks": [
+    "smoke-exact",
+    "smoke-rubric",
+    "smoke-check"
+  ],
+  "task_file": "tasks/smoke.yaml",
+  "ctx": 32768,
+  "max_tokens": 4096,
+  "effort": "low"
+}

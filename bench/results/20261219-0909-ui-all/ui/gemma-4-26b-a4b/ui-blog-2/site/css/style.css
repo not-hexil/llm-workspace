@@ -1,0 +1,230 @@
+@font-face {
+    font-family: 'Cinzel';
+    src: url('../assets/fonts/Cinzel.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Fraunces';
+    src: url('../assets/fonts/Fraunces.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'IMFellEnglish';
+    src: url('../assets/fonts/IMFellEnglish.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'IMFellEnglish';
+    src: url('../assets/fonts/IMFellEnglish-Italic.ttf') format('truetype');
+    font-weight: normal;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'CormorantGaramond';
+    src: url('../assets/fonts/CormorantGaramond.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'CormorantGaramond';
+    src: url('../assets/fonts/CormorantGaramond-Italic.ttf') format('truetype');
+    font-weight: normal;
+    font-style: italic;
+}
+
+:root {
+    --bg-color: #fdfcf8;
+    --text-color: #2c2c2c;
+    --accent-color: #4a5d4e;
+    --secondary-text: #555;
+    --border-color: #dcd7c9;
+    --font-heading: 'Cinzel', serif;
+    --font-subheading: 'Fraunces', serif;
+    --font-body: 'IMFellEnglish', serif;
+    --font-mono: monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    font-size: 1.1rem;
+    min-height: 100vh;
+    position: relative;
+}
+
+/* A subtle paper texture effect using a tiny noise pattern */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.03;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    z-index: 1;
+}
+
+/* A subtle contour line pattern in the background */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.07;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10,10 Q50,0 100,10 T200,10 T300,10 T400,10' stroke='%23000' fill='transparent'/%3E%3Cpath d='M0,50 Q40,40 80,50 T160,50 T240,50 T320,50 T400,50' stroke='%23000' fill='transparent'/%3E%3Cpath d='M20,100 Q70,90 120,100 T220,100 T320,100 T400,100' stroke='%23000' fill='transparent'/%3E%3Cpath d='M0,150 Q50,140 100,150 T200,150 T300,150 T400,150' stroke='%23000' fill='transparent'/%3E%3Cpath d='M30,200 Q80,190 130,200 T230,200 T330,200 T400,200' stroke='%23000' fill='transparent'/%3E%3Cpath d='M0,250 Q60,240 110,250 T210,250 T310,250 T400,250' stroke='%23000' fill='transparent'/%3E%3Cpath d='M40,300 Q90,290 140,300 T240,300 T340,300 T400,300' stroke='%23000' fill='transparent'/%3E%3Cpath d='M10,350 Q60,340 110,350 T210,350 T310,350 T400,350' stroke='%23000' fill='transparent'/%3E%3C/svg%3E");
+    background-size: 400px 400px;
+    z-index: 0;
+}
+
+a {
+    color: var(--accent-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    position: relative;
+    z-index: 2;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+h1 {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    margin: 0;
+    letter-spacing: 0.1rem;
+    color: var(--text-color);
+}
+
+.intro {
+    font-style: italic;
+    color: var(--secondary-text);
+    max-width: 600px;
+    margin: 1rem auto 0;
+    font-size: 1.2rem;
+}
+
+/* Index Page Styles */
+.post-list {
+    list-style: none;
+    padding: 0;
+}
+
+.post-item {
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 2rem;
+}
+
+.post-item:last-child {
+    border-bottom: none;
+}
+
+.post-meta {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--secondary-text);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+}
+
+.post-title {
+    font-family: var(--font-subheading);
+    font-size: 1.8rem;
+    margin: 0 0 0.5rem 0;
+    display: block;
+}
+
+.post-excerpt {
+    color: var(--secondary-text);
+    font-size: 1rem;
+}
+
+/* Post Page Styles */
+.post-content {
+    font-size: 1.2rem;
+    max-width: 65ch; /* Optimal line length for reading */
+    margin: 0 auto;
+}
+
+.post-content h2 {
+    font-family: var(--font-subheading);
+    font-size: 2rem;
+    margin-top: 2.5rem;
+}
+
+.post-content p {
+    margin-bottom: 1.5rem;
+}
+
+.post-content blockquote {
+    font-style: italic;
+    border-left: 3px solid var(--accent-color);
+    margin-left: 0;
+    padding-left: 1.5rem;
+    color: var(--accent-color);
+    font-size: 1.3rem;
+    background-color: rgba(74, 93, 78, 0.05);
+    padding: 1.5rem;
+}
+
+.post-footer {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.back-home {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 2rem;
+    }
+    .container {
+        padding: 2rem 1.5rem;
+    }
+    .post-title {
+        font-size: 1.5rem;
+    }
+    .post-content {
+        font-size: 1.1rem;
+    }
+}
+

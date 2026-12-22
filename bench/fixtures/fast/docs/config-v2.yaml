@@ -1,0 +1,22 @@
+# syncd v2 configuration
+version: 2                        # required; v2 refuses to start on a file without it
+listen:
+  address: "0.0.0.0"
+  port: 7070
+  tls:                            # omit the whole block to disable TLS (v1 had no way to disable it)
+    cert: /etc/syncd/cert.pem
+    key: /etc/syncd/key.pem
+storage:
+  path: /var/lib/syncd
+  max_size: 50GiB                 # now a string with unit (KiB, MiB, GiB, TiB)
+sync:
+  interval: 30s                   # duration string: 500ms, 30s, 5m
+  peers:
+    - address: 10.0.0.2:7070
+    - address: 10.0.0.3:7070
+      weight: 2                   # new: relative share of sync traffic (default 1)
+  compression: zstd               # was a bool; now none | gzip | zstd (true in v1 meant gzip)
+logging:
+  level: info
+  format: text                    # new: text | json
+# Tool: `syncd migrate-config old.yaml > new.yaml` converts v1 files; it maps compress: true to gzip.

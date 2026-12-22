@@ -1,0 +1,168 @@
+{
+  "base256": [
+    {
+      "model": "qwen4-35b-a3b",
+      "depth": 873,
+      "prompt_tok_s": 22.047138145094713,
+      "gen_tok_s": 55.23454537420429,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "depth": 13699,
+      "prompt_tok_s": 595.4928218611475,
+      "gen_tok_s": 63.39599675412497,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "depth": 156948,
+      "prompt_tok_s": 755.4335079869262,
+      "gen_tok_s": 60.70400939269567,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq",
+      "depth": 873,
+      "prompt_tok_s": 508.99011812885203,
+      "gen_tok_s": 76.3525403388436,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq",
+      "depth": 13699,
+      "prompt_tok_s": 999.8739478353875,
+      "gen_tok_s": 74.29777674829224,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq",
+      "depth": 156948,
+      "prompt_tok_s": 947.4812147918528,
+      "gen_tok_s": 69.74938907740979,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "swift-qwen4-35b-a3b",
+      "depth": 873,
+      "prompt_tok_s": 650.4799245353875,
+      "gen_tok_s": 68.88269034718496,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "swift-qwen4-35b-a3b",
+      "depth": 13699,
+      "prompt_tok_s": 887.3668018667294,
+      "gen_tok_s": 67.62655713462829,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    },
+    {
+      "model": "swift-qwen4-35b-a3b",
+      "depth": 156948,
+      "prompt_tok_s": 846.3979700908102,
+      "gen_tok_s": 63.89553806182031,
+      "draft_n": null,
+      "draft_accepted": null,
+      "error": null
+    }
+  ],
+  "mtp256": [
+    {
+      "model": "qwen4-35b-a3b",
+      "depth": 873,
+      "prompt_tok_s": 44.50684579525016,
+      "gen_tok_s": 61.08555499101324,
+      "draft_n": 302,
+      "draft_accepted": 153,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "depth": 13699,
+      "prompt_tok_s": 636.7787604740132,
+      "gen_tok_s": 59.14264045217448,
+      "draft_n": 328,
+      "draft_accepted": 145,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b",
+      "depth": 156948,
+      "prompt_tok_s": 694.8584260937795,
+      "gen_tok_s": 72.57652055637446,
+      "draft_n": 252,
+      "draft_accepted": 171,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq",
+      "depth": 873,
+      "prompt_tok_s": 579.3308297570327,
+      "gen_tok_s": 73.83896908058321,
+      "draft_n": 314,
+      "draft_accepted": 150,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq",
+      "depth": 13699,
+      "prompt_tok_s": 959.1049772099348,
+      "gen_tok_s": 82.67605866693123,
+      "draft_n": 276,
+      "draft_accepted": 162,
+      "error": null
+    },
+    {
+      "model": "qwen4-35b-a3b-gsq",
+      "depth": 156948,
+      "prompt_tok_s": 912.6633862036706,
+      "gen_tok_s": 76.5394560896142,
+      "draft_n": 279,
+      "draft_accepted": 161,
+      "error": null
+    },
+    {
+      "model": "swift-qwen4-35b-a3b",
+      "depth": 873,
+      "prompt_tok_s": 548.1413112067586,
+      "gen_tok_s": 60.88064933629348,
+      "draft_n": 332,
+      "draft_accepted": 144,
+      "error": null
+    },
+    {
+      "model": "swift-qwen4-35b-a3b",
+      "depth": 13699,
+      "prompt_tok_s": 782.0490035586687,
+      "gen_tok_s": 73.15605851222381,
+      "draft_n": 276,
+      "draft_accepted": 163,
+      "error": null
+    },
+    {
+      "model": "swift-qwen4-35b-a3b",
+      "depth": 156948,
+      "prompt_tok_s": 740.7713933106351,
+      "gen_tok_s": 56.62990756444538,
+      "draft_n": 331,
+      "draft_accepted": 143,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+/* Field Notes from the Interior — field-notebook / cartography theme */
+
+@font-face{
+  font-family:"Fraunces";
+  src:url("assets/fonts/Fraunces.ttf") format("truetype");
+  font-weight:100 900; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:"Cormorant Garamond";
+  src:url("assets/fonts/CormorantGaramond.ttf") format("truetype");
+  font-weight:300 700; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:"Cormorant Garamond";
+  src:url("assets/fonts/CormorantGaramond-Italic.ttf") format("truetype");
+  font-weight:300 700; font-style:italic; font-display:swap;
+}
+@font-face{
+  font-family:"IM Fell English";
+  src:url("assets/fonts/IMFellEnglish.ttf") format("truetype");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:"IM Fell English";
+  src:url("assets/fonts/IMFellEnglish-Italic.ttf") format("truetype");
+  font-weight:400; font-style:italic; font-display:swap;
+}
+@font-face{
+  font-family:"Cinzel";
+  src:url("assets/fonts/Cinzel.ttf") format("truetype");
+  font-weight:400 900; font-style:normal; font-display:swap;
+}
+
+:root{
+  --paper:#f5f0e2;
+  --paper-2:#efe8d5;
+  --card:#faf6ea;
+  --ink:#2d2a22;
+  --muted:#6b6452;
+  --moss:#41503c;
+  --terra:#9c4a2c;
+  --rule:#c9bda0;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:1.25rem;
+  line-height:1.7;
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{max-width:100%;height:auto}
+
+.wrap{max-width:64rem;margin:0 auto;padding:0 clamp(1.25rem,5vw,3rem)}
+
+/* ---------- shared ornaments ---------- */
+.overline{
+  font-family:"Cinzel",serif;
+  font-size:.8rem;
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  color:var(--terra);
+}
+.survey{
+  display:flex;align-items:center;gap:.9rem;
+  color:var(--rule);
+  margin:2.2rem 0;
+}
+.survey::before,.survey::after{
+  content:"";height:1px;background:var(--rule);flex:1;
+}
+.survey .mark{
+  width:.55rem;height:.55rem;border:1.5px solid var(--terra);
+  transform:rotate(45deg);flex:none;
+}
+
+a{color:var(--terra);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{color:var(--moss)}
+
+/* ---------- masthead ---------- */
+.masthead{
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:1rem;flex-wrap:wrap;
+  padding-top:1.6rem;
+}
+.masthead .brand{
+  font-family:"Cinzel",serif;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;font-size:.85rem;
+  color:var(--ink);text-decoration:none;
+}
+.masthead .est{
+  font-family:"IM Fell English",serif;font-style:italic;
+  color:var(--muted);font-size:1rem;
+}
+
+/* ---------- home hero ---------- */
+.hero{
+  position:relative;
+  margin-top:clamp(1.5rem,4vw,3rem);
+  border:1px solid var(--rule);
+  background:
+    linear-gradient(rgba(245,240,226,.82),rgba(245,240,226,.9)),
+    url("assets/contours.svg") center/cover no-repeat;
+  padding:clamp(2.5rem,7vw,5.5rem) clamp(1.5rem,6vw,4.5rem);
+}
+.hero h1{
+  font-family:"Fraunces",Georgia,serif;
+  font-weight:560;
+  font-size:clamp(2.5rem,6.5vw,4.6rem);
+  line-height:1.04;
+  letter-spacing:-.01em;
+  margin:.9rem 0 1.1rem;
+  max-width:14ch;
+}
+.hero .intro{
+  font-family:"IM Fell English",serif;font-style:italic;
+  font-size:clamp(1.15rem,2.4vw,1.45rem);
+  line-height:1.6;
+  color:var(--muted);
+  max-width:46ch;
+  margin:0;
+}
+.hero .pin{
+  position:absolute;right:clamp(1rem,4vw,3rem);top:clamp(1rem,4vw,2.5rem);
+  font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.28em;
+  color:var(--terra);text-transform:uppercase;
+  border:1px solid var(--terra);padding:.45rem .8rem;
+  transform:rotate(3deg);
+  background:rgba(245,240,226,.7);
+}
+
+/* ---------- note list ---------- */
+.notes{padding:clamp(2.5rem,6vw,4rem) 0 1rem}
+.notes h2{
+  font-family:"Cinzel",serif;font-weight:700;font-size:.95rem;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  margin:0 0 1.6rem;
+}
+.note{
+  display:grid;
+  grid-template-columns:5.2rem 1fr;
+  gap:clamp(1rem,3vw,2rem);
+  background:var(--card);
+  border:1px solid var(--rule);
+  padding:clamp(1.2rem,3vw,1.9rem) clamp(1.2rem,3.5vw,2.2rem);
+  margin-bottom:1.2rem;
+  position:relative;
+}
+.note::after{ /* faint contour texture on cards */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("assets/contours-faint.svg") center/cover no-repeat;
+  opacity:.5;
+}
+.note > *{position:relative}
+.stamp{
+  align-self:start;justify-self:center;
+  width:4.4rem;height:4.4rem;border-radius:50%;
+  border:1.5px solid var(--terra);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:"Cinzel",serif;color:var(--terra);
+  transform:rotate(-4deg);
+  background:rgba(245,240,226,.6);
+}
+.stamp .no{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase}
+.stamp .n{font-size:1.5rem;font-weight:700;line-height:1.1}
+.note h3{
+  font-family:"Fraunces",Georgia,serif;font-weight:560;
+  font-size:clamp(1.5rem,3.2vw,2rem);line-height:1.15;margin:0 0 .35rem;
+}
+.note h3 a{color:var(--ink);text-decoration:none}
+.note h3 a:hover{color:var(--terra);text-decoration:underline;text-underline-offset:.2em}
+.meta{
+  font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 .7rem;
+}
+.note .excerpt{margin:0;color:var(--ink);max-width:58ch}
+
+/* ---------- footer ---------- */
+.foot{
+  border-top:1px solid var(--rule);
+  margin-top:clamp(2rem,5vw,3.5rem);
+  padding:1.6rem 0 2.4rem;
+  font-family:"IM Fell English",serif;font-style:italic;
+  color:var(--muted);font-size:1.05rem;
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+.foot a{color:var(--muted)}
+
+/* ---------- post page ---------- */
+.back{
+  display:inline-block;margin:1.4rem 0 0;
+  font-family:"Cinzel",serif;font-size:.78rem;letter-spacing:.24em;
+  text-transform:uppercase;text-decoration:none;color:var(--muted);
+}
+.back:hover{color:var(--terra)}
+
+.post-head{padding:clamp(1.6rem,4vw,2.8rem) 0 0}
+.post-head h1{
+  font-family:"Fraunces",Georgia,serif;font-weight:560;
+  font-size:clamp(2.2rem,5.5vw,3.8rem);line-height:1.06;
+  margin:.7rem 0 .8rem;max-width:18ch;
+}
+.post-meta{
+  font-family:"Cinzel",serif;font-size:.75rem;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--muted);margin:0;
+}
+
+article{
+  max-width:38rem;
+  padding:clamp(.5rem,2vw,1.5rem) 0 1rem;
+}
+article p{margin:0 0 1.35em}
+article .lede::first-letter{
+  font-family:"Fraunces",Georgia,serif;
+  font-weight:600;
+  float:left;
+  font-size:3.9em;
+  line-height:.82;
+  padding:.06em .12em 0 0;
+  color:var(--terra);
+}
+article em{font-family:"IM Fell English",serif;font-style:italic}
+article blockquote{
+  margin:2em 0;
+  padding:.2em 0 .2em 1.4em;
+  border-left:2px solid var(--terra);
+  font-family:"IM Fell English",serif;font-style:italic;
+  font-size:1.35em;line-height:1.55;color:var(--moss);
+}
+article blockquote p{margin:0}
+article ol{margin:0 0 1.6em;padding-left:1.4em}
+article ol li{margin-bottom:.7em;padding-left:.3em}
+article ol li::marker{
+  font-family:"Cinzel",serif;font-weight:700;color:var(--terra);font-size:.9em;
+}
+article ol strong{font-weight:700}
+
+.endmark{
+  text-align:center;margin:2.6rem 0 0;
+  font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--muted);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:640px){
+  body{font-size:1.18rem}
+  .note{grid-template-columns:1fr;gap:.8rem}
+  .stamp{justify-self:start;width:3.6rem;height:3.6rem}
+  .hero .pin{position:static;display:inline-block;margin-bottom:1rem;transform:rotate(-2deg)}
+  .foot{flex-direction:column;gap:.3rem}
+}

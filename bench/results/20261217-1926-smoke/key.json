@@ -1,0 +1,30 @@
+{
+  "smoke-rubric": {
+    "A": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    }
+  },
+  "smoke-check": {
+    "A": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "gpt-oss-20b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "qwen4-35b-a3b",
+      "repeat": 0
+    }
+  }
+}

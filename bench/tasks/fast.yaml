@@ -1,0 +1,162 @@
+# fast / docs / vision (15 tasks). Category settings: ctx 131072, max_tokens 8192, effort low.
+# fa-01..05: summaries of large files with planted facts (fixtures/fast/gen.py documents them).
+# fa-06..10: doc drafts from source material. fa-11..15: image questions with exact answers (vision models only).
+# Rubric items: 0 = missing/wrong, 1 = partial, 2 = correct and specific. Any invented fact caps the affected item at 0.
+tasks:
+  - id: fa-01-log-incidents
+    files: [fixtures/fast/app.log]
+    prompt: |
+      This is seven hours of production logs. Write an on-call handoff: list every real incident with start
+      time, affected host and service, what happened, its state at the end of the log, and a recommended next
+      action. Mention transient errors only if they need no action, and say so. Be concise.
+    rubric:
+      - "Worker OOM on web-3: killed three times between 03:12 and 03:20 (exact seconds not needed), queue backlog peaked at 14,250, stable after restart at 03:20:05 with WORKER_MAX_BATCH lowered from 2000 to 200; recommends root-causing memory use"
+      - "TLS certificate CN=api.internal expires 2026-12-24T08:00Z; auto-renew failing with ACME challenge 403; recommends fixing renewal before expiry"
+      - "db-1 /var filling (81 % at 05:00, 97 % at 06:30), ENOSPC at 06:41:12, Postgres read-only and API 503s on order writes; still unresolved at 98 % at end of log; points at /var/log/postgres (212G)"
+      - "The 02:05 payments-gw timeout is classified as transient (retry succeeded), no action; other transient noise may be omitted or summarised without penalty"
+      - "Severity/priority ordering is sensible: the database outage is flagged as the active, most urgent issue"
+      - "No invented incidents, hosts, times or numbers"
+
+  - id: fa-02-rfc-summary
+    files: [fixtures/fast/rfc-jobqueue.md]
+    prompt: |
+      Summarise this RFC for an engineering-wide announcement in at most 250 words: the decision, why, key
+      numbers, rejected alternatives, rollout, and open questions.
+    rubric:
+      - "Decision: jobs table in the existing Postgres primary, claimed with SELECT ... FOR UPDATE SKIP LOCKED, daily partitions, per-tenant round-robin fairness"
+      - "Why: transactional enqueue, jobs lost on Redis failover, fewer systems to operate"
+      - "Key numbers: peak 4,200 jobs/s (avg 1,100), targets p99 enqueue < 15 ms and pickup < 250 ms, benchmark ~9,500 jobs/s at 64 workers"
+      - "Rejected: Kafka, Redis + Sentinel, SQS, each with its stated reason"
+      - "Rollout: 2-week dual-write, 10 % of tenants for a week, then all; Redis read-only for 30 days"
+      - "Both open questions (dead-letter retention/ownership, multi-region queues) and within the 250-word limit"
+
+  - id: fa-03-code-summary
+    files: [fixtures/fast/harness_snapshot.py]
+    prompt: |
+      Summarise this Python program for a new contributor: what it does, its command-line commands, how a
+      benchmark run flows, how answers are scored, and how the work that models trigger (agent runs, test checks)
+      is sandboxed. Stick to what the code shows.
+    rubric:
+      - "Purpose: benchmarks local LLMs through a llama-swap server per category, with models/categories from a config and tasks from YAML"
+      - "Lists the subcommands correctly (list, pull, up, down, speed, fit, run, pack, report, prune)"
+      - "Run flow: per model and repeat, either the Pi agent harness in a sandbox or a direct chat call; records VRAM peak and writes raw.jsonl, then grading"
+      - "Scoring: exact answers (FINAL line), test checks run in a sandbox, JSON extraction F1, blind rubric or planted-defect F1 from a judge; mixed tasks weight tests 70 % / rubric 30 %"
+      - "Isolation: tasks and checks run through sandbox.run / fixture copies; prune deletes losers only if no later category or winner needs them"
+      - "No invented features or commands"
+
+  - id: fa-04-meeting-actions
+    files: [fixtures/fast/transcript.md]
+    prompt: |
+      Extract the action items from this meeting transcript as a list: owner, task, due date. Then list any
+      decisions made. Leave out chit-chat and anything that was proposed but rejected or cancelled.
+    rubric:
+      - "Aiko: billing migration script reviewed and merged by Wed Dec 23"
+      - "Dev: Kafka container readiness check in CI by Tue Dec 29"
+      - "Sam: update the PagerDuty on-call schedule today (relative or absolute date both fine) (swap: Jonas takes Jan 5–11, Sam takes Feb 2 week)"
+      - "Jonas: prototype streaming CSV exports by Jan 9; Maria: send Northwind an update by tomorrow"
+      - "Decisions include: no blanket CI retries; no temporary row-limit bump for Northwind"
+      - "Excludes the cancelled release blog post item and the rejected retry/limit proposals; no invented items"
+
+  - id: fa-05-release-notes
+    files: [fixtures/fast/gitlog.txt]
+    prompt: |
+      Write user-facing release notes for v3.0.0 from this commit list. Group into Breaking changes, Security,
+      New features, Fixes, Deprecations, Performance. Omit internal chores, CI, tests, refactors and dependency
+      bumps.
+    rubric:
+      - "Breaking: --out renamed to --output (old flag removed); Client::connect returns Result<Client, ConnectError> instead of panicking"
+      - "Security: path traversal in archive extraction fixed, CVE-2026-41877"
+      - "Features: --parallel N (default CPU count) and TOML config at $XDG_CONFIG_HOME/logtool/config.toml (~/.config/logtool/config.toml also fine)"
+      - "Fixes: timestamps without offset now UTC (was local time, a behaviour change worth flagging; may be listed under Fixes or Breaking); Windows paths > 260 chars"
+      - "Deprecation of --legacy-format (removal in 4.0) and performance: 3× faster gzip decoding via zlib-rs"
+      - "No chores/deps/CI/test entries leaked in, nothing invented"
+
+  - id: fa-06-readme
+    files: [fixtures/fast/docs/logtrim.py]
+    prompt: |
+      Write a README.md for this tool: what it does, installation (it is a single Python 3 script), usage,
+      every option with its default, exit codes, and two realistic examples (one cron job).
+    rubric:
+      - "Explains the algorithm: oldest first, optional gzip of files older than --compress-after days, then delete oldest until under budget, never touching the --keep newest files; symlinks skipped"
+      - "Documents all options exactly: dir, --max-size (required, K/M/G), --pattern (*.log*), --compress-after (1, 0 disables), --keep (3), -n/--dry-run, -q/--quiet"
+      - "Exit codes 0 ok, 2 not a directory, 3 still over budget (protected by --keep); mentioning that argparse usage errors also exit 2 is a plus, not required"
+      - "Examples are valid invocations, including a correct cron line"
+      - "Installation instructions fit a single-file script (copy, chmod +x, python3)"
+      - "No invented options or behaviour"
+
+  - id: fa-07-migration-guide
+    files: [fixtures/fast/docs/config-v1.yaml, fixtures/fast/docs/config-v2.yaml]
+    prompt: |
+      Write a migration guide from syncd configuration v1 to v2 for operators: a field-by-field mapping, the
+      behaviour changes to watch for, and the converted version of the v1 example file.
+    rubric:
+      - "Required version: 2 field (v2 refuses to start without it)"
+      - "listen split into address and port; tls_cert/tls_key move under listen.tls; TLS can now be disabled by omitting the block"
+      - "max_size_gb: 50 becomes max_size: 50GiB; interval_s: 30 becomes interval: 30s"
+      - "peers become objects with address (and optional weight, default 1); compress: true maps to compression: gzip (not zstd)"
+      - "log_level moves to logging.level; new logging.format; mentions syncd migrate-config"
+      - "Converted example file is valid and equivalent to the v1 file"
+
+  - id: fa-08-api-reference
+    files: [fixtures/fast/docs/ratelimit.h]
+    prompt: |
+      Write API reference documentation for this C header: an overview, then each function with parameters,
+      return values, error codes, blocking and thread-safety behaviour, plus one short usage example.
+    rubric:
+      - "rl_create: rate tokens/s refill up to burst, starts full, ownership via *out, RL_EINVAL for zero rate/burst or NULL, RL_ENOMEM"
+      - "rl_try_take never blocks; RL_EAGAIN sets *wait_ns when non-NULL; RL_ETOOBIG when n > burst; RL_EINVAL for n == 0 or NULL"
+      - "rl_take blocks until tokens or timeout (0 = forever), RL_EAGAIN on timeout, is a cancellation point"
+      - "rl_destroy accepts NULL and must not race with other users; rl_reconfigure clamps tokens; rl_tokens may be stale"
+      - "Example compiles in principle and checks return codes"
+      - "No invented functions, codes or guarantees"
+
+  - id: fa-09-pr-description
+    files: [fixtures/fast/docs/pr.diff]
+    prompt: |
+      Write a pull request title and description for this diff: what changed, why, behaviour changes, and how
+      a reviewer should test it.
+    rubric:
+      - "New repeatable --exclude GLOB option that skips matching files"
+      - "Compression now writes to a .gz.part temp file and renames atomically, so a crash cannot leave a truncated .gz"
+      - "Sort order now breaks mtime ties by name (deterministic); file listing factored into managed()"
+      - "Behaviour changes are described accurately; nothing false about the dry-run path (it still reuses the list from before compression)"
+      - "Concrete test plan (e.g. exclude pattern, interrupted compression, dry-run, equal mtimes)"
+      - "No invented changes"
+
+  - id: fa-10-postmortem
+    files: [fixtures/fast/docs/incident-notes.md]
+    prompt: |
+      Turn these raw notes into a blameless postmortem: summary, impact, timeline, root cause and contributing
+      factors, what went well, and action items with owners.
+    rubric:
+      - "Root cause: config rename FRAUD_TIMEOUT_MS to FRAUD_TIMEOUT silently ignored the old variable, raising the fraud-api timeout from 2 s to 30 s; with a pool of 50 and slow fraud-api (p99 9 s) the connection pool exhausted"
+      - "Contributing factors: canary skipped, fraud-api degradation (FRA-221), repeat of a known pattern (INC-88), no pool-saturation alert, initial DB suspicion"
+      - "Impact: elevated errors 14:09–14:45 (the notes say ~31 min, the times give ~36; either is fine, flagging the mismatch is a plus), ~4,100 failed checkouts, ~62k EUR at risk pending finance confirmation"
+      - "Accurate timeline including deploy 14:02, alert 14:09, SEV-1 14:20, rollback decision 14:31, recovery 14:45"
+      - "All four action items with correct owners (Lars canary enforcement; Rui old env var with warning; Rui pool alert; Hana FRA-221 RCA)"
+      - "Blameless tone (no blaming individuals) and no invented facts"
+
+  - id: fa-11-chart
+    images: [fixtures/fast/img/fa-11-latency.png]
+    prompt: "Which service has the highest p99 latency in this chart, and what is the value? Answer as `service value`."
+    answer: ["checkout 412", "checkout 412 ms", "checkout 412ms", "checkout: 412", "checkout: 412 ms", "checkout, 412", "checkout - 412", "checkout — 412"]
+
+  - id: fa-12-diagram
+    images: [fixtures/fast/img/fa-12-arch.png]
+    prompt: "In this architecture diagram, when query-svc misses the cache, which component does it read from? Answer with the component name."
+    answer: ["postgres-replica", "postgres replica", "the postgres-replica", "PostgreSQL replica", "postgres read replica"]
+
+  - id: fa-13-terminal
+    images: [fixtures/fast/img/fa-13-terminal.png]
+    prompt: "This screenshot shows a failed build. Give the file and line of the compile error (not the warning) as `path:line`."
+    answer: ["src/parser.rs:118", "parser.rs:118", "src/parser.rs:118:13", "parser.rs:118:13"]
+
+  - id: fa-14-table
+    images: [fixtures/fast/img/fa-14-inventory.png]
+    prompt: "How many servers in region eu-west have more than 64 GB of RAM? Answer with a number."
+    answer: {number: 3}
+
+  - id: fa-15-line-chart
+    images: [fixtures/fast/img/fa-15-memory.png]
+    prompt: "This chart shows a worker's memory over a day. At which hour was the worker restarted (memory dropped back to its baseline)? Answer with the hour as a number."
+    answer: {number: 14}

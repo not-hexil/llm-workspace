@@ -1,0 +1,1 @@
+{"t": 1797643450.0771182, "stream": true, "n_msgs": 2, "status": 200, "wall_s": 447.44197889001225, "client_gone": true, "prompt_tokens": 1653, "completion_tokens": 32768, "prompt_tok_s": 2013.558698119574, "gen_tok_s": 73.38256699578436, "finish": "length"}

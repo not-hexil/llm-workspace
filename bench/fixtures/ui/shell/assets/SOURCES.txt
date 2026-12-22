@@ -1,0 +1,4 @@
+wall-1.jpg <- ~/Pictures/Wallpapers/Wallpaper030.png
+wall-2.jpg <- Wallpaper022.png
+wall-3.jpg <- Wallpaper024.jpg
+(user wallpapers, local benchmark use only; cropped to 1920x1080)

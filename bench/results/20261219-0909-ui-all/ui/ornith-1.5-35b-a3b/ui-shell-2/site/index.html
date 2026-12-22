@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1">
+<title>HOROLOGIUM</title>
+<style>
+/* ============================================================
+   HOROLOGIUM — dark-locked, wallpaper-reactive horological shell
+   ============================================================ */
+
+/* Dark-locked base palette (overridden at runtime from wallpaper pixels) */
+:root{
+  --H: 279;
+  --accent:        hsl(var(--H) 72% 63%);
+  --accent-2:      hsl(calc(var(--H) + 28) 68% 61%);
+  --accent-3:      hsl(calc(var(--H) - 30 + 360) 60% 58%);
+  --accent-glow:   hsla(var(--H) 82% 60% .85);
+  --accent-dim:    hsl(var(--H) 34% 24%);
+  --accent-track:  hsl(var(--H) 30% 30%);
+
+  --bg:            hsl(var(--H) 10% 5%);
+  --surface:       hsl(var(--H) 13% 10%);
+  --surface-2:     hsl(var(--H) 13% 14%);
+  --surface-3:     hsl(var(--H) 14% 18%);
+  --line:          hsl(var(--H) 12% 21%);
+
+  --inset-dark:    hsl(var(--H) 18% 6%);
+  --inset-light:   hsl(var(--H) 16% 22%);
+  --shadow-soft:   hsla(var(--H) 30% 3% .62);
+
+  --text:          hsl(var(--H) 16% 93%);
+  --text-dim:      hsl(var(--H) 9% 64%);
+  --text-dimmer:   hsl(var(--H) 7% 45%);
+  --brass-1:       hsl(41 70% 62%);
+  --brass-2:       hsl(38 58% 42%);
+  --brass-3:       hsl(30 45% 26%);
+  --brass-hi:      hsl(45 85% 78%);
+  --ink:           hsl(20 30% 12%);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html,body{
+  width:1920px; height:1080px; overflow:hidden;
+  font-family:'Cinzel', 'Noto Sans', sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- fonts ---------- */
+@font-face{ font-family:'Cinzel';              src:url('assets/fonts/Cinzel.ttf'); }
+@font-face{ font-family:'CormorantGaramond';   src:url('assets/fonts/CormorantGaramond.ttf'); }
+@font-face{ font-family:'CormorantGaramond-It';src:url('assets/fonts/CormorantGaramond-Italic.ttf'); }
+@font-face{ font-family:'Fraunces';            src:url('assets/fonts/Fraunces.ttf'); }
+@font-face{ font-family:'IMFellEnglish';       src:url('assets/fonts/IMFellEnglish.ttf'); }
+@font-face{ font-family:'IMFellEnglish-It';    src:url('assets/fonts/IMFellEnglish-Italic.ttf'); }
+@font-face{ font-family:'UnifrakturMaguntia';  src:url('assets/fonts/UnifrakturMaguntia.ttf'); }
+
+/* ---------- desktop scaffolding ---------- */
+#desktop{ position:relative; width:1920px; height:1080px; overflow:hidden; }
+
+#walls{ position:absolute; inset:0; }
+#walls img{ width:1920px; height:1080px; object-fit:cover; display:block; }
+
+/* dark-lock scrims: always keep the shell dark & legible on any wallpaper */
+#scrim{ position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(1200px 900px at 30% 46%, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 100%),
+    radial-gradient(1400px 1000px at 78% 55%, rgba(0,0,0,.42) 30%, rgba(0,0,0,0) 70%),
+    linear-gradient(180deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.12) 34%, rgba(0,0,0,.06) 60%, rgba(0,0,0,.72) 100%);
+  mix-blend-mode:multiply; }
+#tint{ position:absolute; inset:0; pointer-events:none; opacity:.10;
+  background:radial-gradient(700px 600px at 30% 46%, var(--accent-glow), transparent 70%);
+  mix-blend-mode:screen; }
+
+/* ============================================================
+   WORKSPACE DOCK  (left, slim vertical bar)
+   ============================================================ */
+.dock{ position:absolute; left:26px; top:330px; width:68px;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  padding:18px 0 16px; border-radius:34px;
+  background:linear-gradient(150deg, var(--surface-2), var(--surface));
+  box-shadow:
+    inset 3px 3px 6px var(--inset-dark),
+    inset -3px -3px 6px var(--inset-light),
+    0 10px 30px var(--shadow-soft);
+  z-index:30; }
+.dock .brand{ margin-bottom:6px; }
+.dock .brand .glyph{ font-family:'UnifrakturMaguntia'; font-size:26px; color:var(--accent);
+  text-shadow:0 0 12px var(--accent-glow); line-height:1; }
+.ws{ width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+  font-family:'IMFellEnglish'; font-size:14px; color:var(--text-dim);
+  background:linear-gradient(150deg,var(--surface-3),var(--surface));
+  box-shadow:
+    inset 2px 2px 4px var(--inset-dark),
+    inset -2px -2px 4px var(--inset-light);
+  transition:.25s; cursor:pointer; user-select:none; }
+.ws:hover{ color:var(--text); }
+.ws.active{ color:var(--text);
+  box-shadow:
+    inset 2px 2px 4px var(--inset-dark),
+    inset -2px -2px 4px var(--inset-light),
+    0 0 0 2px var(--accent),
+    0 0 18px var(--accent-glow);
+  background:linear-gradient(150deg,var(--surface-3),var(--surface-2)); }
+.ws .dot{ width:8px; height:8px; border-radius:50%; background:var(--text-dimmer); }
+.ws.active .dot{ background:var(--accent); box-shadow:0 0 10px var(--accent-glow); }
+.dock .sep{ width:34px; height:1px; background:var(--line); margin:2px 0; }
+.dock .cog{ margin-top:4px; }
+.dock .cog svg{ width:30px; height:30px; fill:var(--text-dim); transition:.3s; }
+.dock .cog:hover .g2{ transform-box:fill-box; transform-origin:center; transform:rotate(180deg); }
+
+/* ============================================================
+   THE HOROLOGIUM — grand clock (centerpiece)
+   ============================================================ */
+.chrono{ position:absolute; left:540px; top:540px; width:520px; height:520px;
+  transform:translate(-50%,-50%); z-index:10; }
+
+/* decorative gothic arch behind the clock */
+.arch{ position:absolute; left:-70px; top:-110px; width:660px; height:740px; z-index:-1; }
+.arch svg{ width:100%; height:100%; }
+
+.clock-face{ position:absolute; inset:0; border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 38%, hsl(var(--H) 16% 20%), hsl(var(--H) 18% 10%) 70%);
+  box-shadow:
+    inset 6px 6px 14px hsla(var(--H) 22% 4% .8),
+    inset -6px -6px 14px hsla(var(--H) 16% 26% .5),
+    inset 0 0 60px hsla(var(--H) 30% 3% .9),
+    0 22px 60px var(--shadow-soft);
+  border:2px solid hsl(var(--H) 14% 18%);
+  overflow:hidden; }
+
+/* brass bezel with rivets */
+.bezel{ position:absolute; inset:-18px; border-radius:50%;
+  background:conic-gradient(from 210deg, var(--brass-3), var(--brass-1), var(--brass-2), var(--brass-hi), var(--brass-3), var(--brass-1), var(--brass-3));
+  box-shadow:
+    inset 4px 4px 10px hsla(45 80% 60% .45),
+    inset -4px -6px 12px hsla(20 50% 12% .9),
+    0 26px 70px var(--shadow-soft); }
+.bezel::after{ content:''; position:absolute; inset:10px; border-radius:50%;
+  box-shadow:inset 2px 2px 5px hsla(45 80% 60% .5), inset -2px -3px 6px hsla(20 50% 12% .8); }
+.rivets{ position:absolute; inset:2px; border-radius:50%; }
+.rivet{ position:absolute; width:7px; height:7px; border-radius:50%; top:50%; left:50%;
+  background:radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass-2) 55%, var(--brass-3));
+  box-shadow:0 1px 2px hsla(20 60% 8% .9); transform-origin:center; }
+
+.roman{ position:absolute; font-family:'Cinzel'; font-weight:600; font-size:30px;
+  color:var(--text); text-shadow:0 1px 2px rgba(0,0,0,.8); transform:translate(-50%,-50%);
+  letter-spacing:1px; }
+.roman.min{ font-size:22px; color:var(--text-dim); }
+
+.tick{ position:absolute; left:50px; top:50px; transform-origin:50px 260px; }
+.tick .m{ position:absolute; left:47px; top:6px; width:3px; height:14px; border-radius:2px;
+  background:linear-gradient(var(--brass-hi), var(--brass-2)); transform:translateX(2px); }
+.tick.min .m{ height:9px; width:2px; background:var(--text-dimmer); transform:translateX(2px); }
+
+/* hands */
+.hand{ position:absolute; left:50%; bottom:50%; transform-origin:50% 100%;
+  border-radius:6px; z-index:6; }
+.h-hour{ width:12px; height:150px; margin-left:-6px;
+  background:linear-gradient(var(--brass-hi), var(--brass-2) 70%, var(--brass-3));
+  box-shadow:0 3px 8px hsla(20 60% 6% .8); border-radius:4px 4px 2px 2px; }
+.h-min{ width:8px; height:220px; margin-left:-4px;
+  background:linear-gradient(var(--brass-hi), var(--brass-2));
+  box-shadow:0 3px 8px hsla(20 60% 6% .7); }
+.h-sec{ width:3px; height:245px; margin-left:-1.5px;
+  background:var(--accent); box-shadow:0 0 12px var(--accent-glow); }
+.h-sec::after{ content:''; position:absolute; left:1.5px; top:100%; width:3px; height:34px;
+  background:var(--accent); opacity:.8; }
+.h-center{ position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px;
+  border-radius:50%; z-index:8;
+  background:radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass-2) 55%, var(--brass-3));
+  box-shadow:inset 1px 1px 3px hsla(45 85% 80% .7), inset -1px -2px 3px hsla(20 60% 10% .9), 0 2px 6px rgba(0,0,0,.6); }
+
+/* complication sub-dials */
+.comp{ position:absolute; border-radius:50%;
+  background:radial-gradient(circle at 50% 42%, hsl(var(--H) 15% 18%), hsl(var(--H) 17% 9%) 78%);
+  box-shadow:inset 2px 2px 5px hsla(var(--H) 24% 3% .9), inset -2px -2px 5px hsla(var(--H) 16% 26% .4), 0 4px 12px var(--shadow-soft); }
+.comp .c-title{ position:absolute; left:50%; top:26px; font-family:'IMFellEnglish'; font-size:12px;
+  color:var(--text-dim); transform:translateX(-50%); letter-spacing:2px; text-transform:uppercase; }
+.comp .c-sub{ position:absolute; left:50%; font-family:'CormorantGaramond'; color:var(--text); }
+.mini-hand{ position:absolute; left:50%; bottom:50%; transform-origin:50% 100%; border-radius:3px; }
+
+.moon-disk{ position:absolute; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%, #dfe6ea, #7d8791 70%); }
+
+/* world-time 24h ring ticks */
+.wt-tick{ position:absolute; width:2px; height:6px; background:var(--brass-hi); transform-origin:0 0; }
+
+/* decorative gears */
+.gear{ position:absolute; z-index:2; opacity:.9; filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+.gear .g1{ transform-box:fill-box; transform-origin:center; animation:spin 60s linear infinite; }
+.gear .g2{ transform-box:fill-box; transform-origin:center; animation:spin 42s linear infinite reverse; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* ============================================================
+   DASHBOARD (right column)
+   ============================================================ */
+.dash{ position:absolute; right:34px; top:540px; width:624px; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:20px; z-index:20; }
+
+.card{ border-radius:26px; padding:22px 24px;
+  background:linear-gradient(150deg, var(--surface-2), var(--surface));
+  box-shadow:
+    inset 4px 4px 8px var(--inset-dark),
+    inset -4px -4px 8px var(--inset-light),
+    0 16px 40px var(--shadow-soft);
+  position:relative; overflow:hidden; }
+.card .arch-tag{ position:absolute; top:0; left:0; right:0; height:56px; pointer-events:none; }
+.card .arch-tag svg{ width:100%; height:100%; display:block; }
+.card .kicker{ font-family:'IMFellEnglish'; font-size:12px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--accent); margin-top:6px; }
+.card h3{ font-family:'Fraunces'; font-size:18px; font-weight:500; color:var(--text); margin:2px 0 14px; letter-spacing:.5px; }
+.card .sub{ font-family:'CormorantGaramond'; font-size:14px; color:var(--text-dim); }
+
+/* media */
+.media{ display:flex; gap:18px; align-items:center; }
+.cover{ width:88px; height:88px; border-radius:16px; flex:none; position:relative; overflow:hidden;
+  background:conic-gradient(from 200deg, var(--accent-dim), var(--accent), var(--accent-dim), var(--accent), var(--accent-dim));
+  box-shadow:inset 2px 2px 5px hsla(var(--H) 20% 6% .9), inset -2px -2px 5px hsla(var(--H) 20% 30% .4), 0 8px 20px var(--shadow-soft); }
+.cover::after{ content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 50% 50%, rgba(0,0,0,.6) 18%, transparent 20%),
+  radial-gradient(circle at 50% 50%, rgba(0,0,0,.25) 44%, transparent 46%); }
+.cover .hub{ position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass-3)); }
+.meta{ flex:1; min-width:0; }
+.meta .track{ font-family:'Fraunces'; font-size:22px; font-weight:500; color:var(--text);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.meta .artist{ font-family:'CormorantGaramond'; font-size:16px; color:var(--text-dim); margin-top:2px; }
+.prog{ margin-top:14px; height:6px; border-radius:3px; position:relative;
+  background:var(--accent-track);
+  box-shadow:inset 1px 1px 2px hsla(var(--H) 20% 4% .9); }
+.prog .fill{ position:absolute; left:0; top:0; bottom:0; width:46%; border-radius:3px;
+  background:linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow:0 0 10px var(--accent-glow); }
+.prog .knob{ position:absolute; left:46%; top:50%; width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass-2));
+  box-shadow:0 2px 5px rgba(0,0,0,.6); }
+.times{ display:flex; justify-content:space-between; font-family:'IMFellEnglish'; font-size:12px; color:var(--text-dim); margin-top:6px; }
+.ctrls{ display:flex; gap:14px; align-items:center; }
+.ctrls button{ border:none; background:none; cursor:pointer; padding:6px; color:var(--text-dim); transition:.2s; }
+.ctrls button svg{ width:24px; height:24px; fill:currentColor; }
+.ctrls button:hover{ color:var(--text); text-shadow:0 0 10px var(--accent-glow); }
+.ctrls .play{ width:46px; height:46px; border-radius:50%; color:var(--bg);
+  background:linear-gradient(150deg, var(--accent), var(--accent-2));
+  box-shadow:0 6px 16px var(--accent-glow), inset 1px 1px 3px hsla(0 0% 100% .5), inset -2px -2px 4px hsla(var(--H) 40% 20% .6);
+  display:grid; place-items:center; }
+.ctrls .play svg{ width:22px; height:22px; fill:var(--bg); }
+
+/* calendar */
+.cal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.cal-head .mo{ font-family:'Fraunces'; font-size:18px; color:var(--text); }
+.cal-head .nav{ font-family:'IMFellEnglish'; font-size:14px; color:var(--text-dim); cursor:pointer; }
+.cal-head .nav:hover{ color:var(--accent); }
+.cal{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal .dw{ font-family:'IMFellEnglish'; font-size:11px; color:var(--text-dimmer); text-align:center; letter-spacing:1px; }
+.cal .d{ font-family:'CormorantGaramond'; font-size:15px; text-align:center; padding:6px 0; border-radius:9px; color:var(--text-dim); }
+.cal .d.m{ color:var(--text-dimmer); }
+.cal .d.today{ color:var(--text);
+  background:linear-gradient(150deg,var(--surface-3),var(--surface));
+  box-shadow:inset 2px 2px 4px var(--inset-dark), inset -2px -2px 4px var(--inset-light), 0 0 0 2px var(--accent), 0 0 14px var(--accent-glow); }
+.cal .d.empty{ visibility:hidden; }
+.events{ margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+.ev{ display:flex; gap:10px; align-items:center; font-family:'CormorantGaramond'; font-size:14px; }
+.ev .chip{ width:4px; height:20px; border-radius:2px; background:var(--accent); flex:none; }
+.ev .ev-title{ color:var(--text); }
+.ev .ev-time{ color:var(--text-dim); margin-left:auto; }
+
+/* stats grid */
+.stats{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.stat{ position:relative; }
+.stat .lbl{ font-family:'IMFellEnglish'; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); margin-top:8px; }
+.stat .val{ font-family:'Fraunces'; font-size:22px; color:var(--text); }
+.stat .val small{ font-size:13px; color:var(--text-dim); }
+.arc{ width:84px; height:84px; }
+.gauge-bg{ fill:none; stroke:var(--accent-track); stroke-width:8; stroke-linecap:round; }
+.gauge-fg{ fill:none; stroke-width:8; stroke-linecap:round; transition:stroke-dashoffset 1s ease; }
+.temp .gauge-fg{ stroke:var(--accent-2); }
+
+/* notifications */
+.notifs{ display:flex; flex-direction:column; gap:12px; }
+.notif{ display:flex; gap:12px; align-items:flex-start; }
+.notif .n-ico{ width:32px; height:32px; border-radius:10px; flex:none; display:grid; place-items:center;
+  background:linear-gradient(150deg,var(--surface-3),var(--surface));
+  box-shadow:inset 2px 2px 4px var(--inset-dark), inset -2px -2px 4px var(--inset-light); }
+.notif .n-ico svg{ width:17px; height:17px; fill:var(--accent); }
+.notif .n-body{ flex:1; min-width:0; }
+.notif .n-title{ font-family:'Fraunces'; font-size:14px; color:var(--text); }
+.notif .n-line{ font-family:'CormorantGaramond'; font-size:12px; color:var(--text-dim); line-height:1.35; }
+.notif .n-time{ font-family:'IMFellEnglish'; font-size:11px; color:var(--text-dimmer); flex:none; margin-left:8px; }
+
+/* ============================================================
+   TOP TRAY
+   ============================================================ */
+.tray{ position:absolute; left:50%; top:28px; transform:translateX(-50%);
+  display:flex; align-items:center; gap:22px; padding:10px 26px; z-index:25;
+  border-radius:22px;
+  background:linear-gradient(150deg, var(--surface-2), var(--surface));
+  box-shadow:
+    inset 3px 3px 6px var(--inset-dark),
+    inset -3px -3px 6px var(--inset-light),
+    0 10px 28px var(--shadow-soft); }
+.tray .t-lbl{ font-family:'Cinzel'; font-size:12px; letter-spacing:4px; color:var(--text-dim); text-transform:uppercase; }
+.tray .t-ws{ font-family:'Fraunces'; font-size:15px; color:var(--text); letter-spacing:1px; }
+.tray .sep{ width:1px; height:22px; background:var(--line); }
+.tray .ico{ display:flex; gap:12px; align-items:center; }
+.tray .ico svg{ width:19px; height:19px; fill:var(--text-dim); }
+.tray .ico .vol{ color:var(--accent); }
+.tray .temp{ font-family:'Fraunces'; font-size:15px; color:var(--text); display:flex; align-items:center; gap:6px; }
+.tray .temp svg{ width:16px; height:16px; fill:var(--accent-2); }
+
+/* footer credit */
+.credit{ position:absolute; left:50%; bottom:20px; transform:translateX(-50%);
+  font-family:'IMFellEnglish-It'; font-size:12px; letter-spacing:3px; color:var(--text-dimmer);
+  text-transform:uppercase; z-index:15; }
+
+/* arch tag svg fill */
+.arch-path{ fill:rgba(0,0,0,.35); }
+.arch-orn{ fill:none; stroke:var(--line); stroke-width:1.5; }
+.arch-orn b{ fill:var(--brass-2); }
+
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div id="walls"><img id="wallimg" alt=""></div>
+  <div id="scrim"></div>
+  <div id="tint"></div>
+
+  <!-- TOP TRAY -->
+  <div class="tray">
+    <span class="t-lbl">Horologium</span>
+    <span class="t-ws" id="trayWs">03 · Gallery</span>
+    <span class="sep"></span>
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><path d="M12 4C7 4 2.7 6 0 9l2 2c2.4-2.4 5.8-4 10-4s7.6 1.6 10 4l2-2c-2.7-3-7-5-12-5zm0 6c-3.3 0-6.2 1.3-8.3 3.4L5.7 16C7.4 14.4 9.6 13.4 12 13.4s4.6 1 6.3 2.6L20.3 13.4C18.2 11.3 15.3 10 12 10zm0 6l-3.2 3.2L12 21l3.2-3.2L12 16z"/></svg>
+      <span class="vol">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 6.7v2.1c4-1 7-4.6 7-8.8s-3-7.8-7-8.8z"/></svg>
+      </span>
+      <svg viewBox="0 0 24 24"><path d="M15.7 5H14V3h-4v2H8.3C7.6 5 7 5.6 7 6.3v12.4C7 19.4 7.6 20 8.3 20h7.4c.7 0 1.3-.6 1.3-1.3V6.3C17 5.6 16.4 5 15.7 5z"/><path d="M17 2H7v2h10z" opacity=".6"/><path d="M6 20h12v2H6z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M20 8h-3V6c0-1.1-.9-2-2-2H9C7.9 4 7 4.9 7 6v2H4c-1.1 0-2 .9-2 2v9c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9c0-1.1-.9-2-2-2zM9 6h6v2H9z"/><path d="M12 17.3l-3.5-4 1.4-1.2L12 14.6l2.1-2.5L15.5 13z"/></svg>
+    </span>
+    <span class="sep"></span>
+    <span class="temp"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 00-3 3v7.1a4.5 4.5 0 106 0V5a3 3 0 00-3-3zm0 15a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg><span id="tempVal">41°</span></span>
+  </div>
+
+  <!-- WORKSPACE DOCK -->
+  <div class="dock">
+    <div class="brand"><span class="glyph">H</span></div>
+    <div class="ws" data-ws="1"><span class="dot"></span></div>
+    <div class="ws" data-ws="2"><span class="dot"></span></div>
+    <div class="ws active" data-ws="3"><span class="dot"></span></div>
+    <div class="ws" data-ws="4"><span class="dot"></span></div>
+    <div class="sep"></div>
+    <div class="ws" data-ws="5"><span class="dot"></span></div>
+    <div class="ws" data-ws="6"><span class="dot"></span></div>
+    <div class="cog"><svg viewBox="0 0 24 24"><path class="g1" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0 6a2 2 0 110-4 2 2 0 010 4z"/><path class="g2" d="M19.4 13a7.8 7.8 0 000-2l2-1.6-2-3.5-2.4 1a7.7 7.7 0 00-1.7-1L14.9 2H9.1l-.4 2.9a7.7 7.7 0 00-1.7 1l-2.4-1-2 3.5L2.6 11a7.8 7.8 0 000 2l-2 1.6 2 3.5 2.4-1c.5.4 1.1.7 1.7 1l.4 2.9h5.8l.4-2.9c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.5-2-1.6z"/></svg></div>
+  </div>
+
+  <!-- THE HOROLOGIUM -->
+  <div class="chrono" id="chrono">
+    <div class="arch">
+      <svg viewBox="0 0 660 740" preserveAspectRatio="none">
+        <path class="arch-path" d="M60,740 L60,300 Q60,60 330,40 Q600,60 600,300 L600,740 Z"/>
+        <path class="arch-orn" d="M95,740 L95,305 Q95,92 330,74 Q565,92 565,305 L565,740"/>
+        <path class="arch-orn b" d="M128,740 L128,308 Q128,122 330,106 Q532,122 532,308 L532,740" opacity=".55"/>
+        <circle cx="330" cy="150" r="14" fill="var(--brass-2)"/>
+        <circle cx="330" cy="150" r="6" fill="var(--brass-hi)"/>
+      </svg>
+    </div>
+
+    <div class="bezel"><div class="rivets" id="rivets"></div></div>
+    <div class="clock-face" id="face">
+      <div id="romans"></div>
+      <div id="ticks"></div>
+      <div id="gears"></div>
+      <!-- complications -->
+      <div class="comp" style="left:calc(50% - 72px); top:calc(50% - 132px); width:100px; height:100px;">
+        <div class="c-title">Luna</div>
+        <div id="moon" style="position:absolute;left:50%;top:56%;width:44px;height:44px;margin:-22px 0 0 -22px;"></div>
+        <div class="c-sub" id="moonAge" style="left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;color:var(--text-dim);"></div>
+      </div>
+      <div class="comp" style="left:calc(50% + 32px); top:calc(50% - 6px); width:120px; height:120px;">
+        <div class="c-title">Tempus</div>
+        <div id="wt" style="position:absolute;inset:8px;"></div>
+        <div class="c-sub" style="left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;color:var(--text-dim);">TOKYO +9</div>
+      </div>
+      <div class="comp" style="left:calc(50% - 60px); top:calc(50% + 72px); width:120px; height:120px;">
+        <div class="c-title">Dies</div>
+        <div class="c-sub" id="dateDay" style="left:50%;top:40%;font-size:34px;color:var(--text);"></div>
+        <div class="c-sub" id="dateWk" style="left:50%;bottom:20px;transform:translateX(-50%);font-size:12px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;"></div>
+      </div>
+
+      <div class="hand h-hour" id="handHour"></div>
+      <div class="hand h-min" id="handMin"></div>
+      <div class="hand h-sec" id="handSec"></div>
+      <div class="h-center"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="dash">
+    <!-- media -->
+    <div class="card">
+      <div class="arch-tag"><svg viewBox="0 0 624 56" preserveAspectRatio="none"><path class="arch-path" d="M0,56 L0,26 Q0,4 312,2 Q624,4 624,26 L624,56 Z"/><path class="arch-orn" d="M28,56 L28,27 Q28,12 312,10 Q596,12 596,27 L596,56"/></svg></div>
+      <div class="kicker">Now Playing</div>
+      <h3>Nightwatch Atrium</h3>
+      <div class="media">
+        <div class="cover"><div class="hub"></div></div>
+        <div class="meta">
+          <div class="track">Nocturne in Neon</div>
+          <div class="artist">The Astromancer · Gearwork Requiem</div>
+          <div class="prog"><div class="fill"></div><div class="knob"></div></div>
+          <div class="times"><span>2:47</span><span>5:12</span></div>
+        </div>
+      </div>
+      <div class="ctrls" style="margin-top:16px;">
+        <button><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+        <button class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6z"/></svg></button>
+      </div>
+    </div>
+
+    <!-- calendar -->
+    <div class="card">
+      <div class="arch-tag"><svg viewBox="0 0 624 56" preserveAspectRatio="none"><path class="arch-path" d="M0,56 L0,26 Q0,4 312,2 Q624,4 624,26 L624,56 Z"/><path class="arch-orn" d="M28,56 L28,27 Q28,12 312,10 Q596,12 596,27 L596,56"/></svg></div>
+      <div class="cal-head">
+        <span class="mo" id="calMo">November</span>
+        <span class="nav">◂ Oct ▸</span>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="events">
+        <div class="ev"><span class="chip"></span><span class="ev-title">Vespers at the Clocktower</span><span class="ev-time">18:30</span></div>
+        <div class="ev"><span class="chip" style="background:var(--accent-2)"></span><span class="ev-title">Aetherworks Sync</span><span class="ev-time">20:00</span></div>
+      </div>
+    </div>
+
+    <!-- stats + notifications -->
+    <div class="card" style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;">
+      <div>
+        <div class="kicker">System</div>
+        <h3>Galvanometer</h3>
+        <div class="stats">
+          <div class="stat" style="text-align:center;">
+            <div class="arc" id="arcCpu"></div>
+            <div class="lbl">CPU</div>
+            <div class="val"><span id="cpuVal">38</small>%</div>
+          </div>
+          <div class="stat temp" style="text-align:center;">
+            <div class="arc" id="arcTemp"></div>
+            <div class="lbl">Temp</div>
+            <div class="val"><span id="tempNum">41</small>°</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="kicker">Notifications</div>
+        <h3 style="margin-bottom:12px;">Ticker</h3>
+        <div class="notifs">
+          <div class="notif">
+            <div class="n-ico"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5zm0 7.5L4.3 6 12 2.5 19.7 6zM4 10v8h16v-8h-2v6H6v-6z"/></svg></div>
+            <div class="n-body"><div class="n-title">Aetherlink paired</div><div class="n-line">Meridian watch connected</div></div>
+            <span class="n-time">4m</span>
+          </div>
+          <div class="notif">
+            <div class="n-ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg></div>
+            <div class="n-body"><div class="n-title">Calibration due</div><div class="n-line">Grand escapement needs service</div></div>
+            <span class="n-time">22m</span>
+          </div>
+          <div class="notif">
+            <div class="n-ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 4a2 2 0 110 4 2 2 0 010-4z"/></svg></div>
+            <div class="n-body"><div class="n-title">Moon: Waxing crescent</div><div class="n-line">38% illuminated</div></div>
+            <span class="n-time">1h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="credit">Horologium · Wayland Shell — Horological Clay-Gothic</div>
+</div>
+
+<script>
+/* ============================================================
+   URL params
+   ============================================================ */
+const P = new URLSearchParams(location.search);
+const wall = parseInt(P.get('wall') || '1', 10);
+const frozen = P.get('time'); // "HH:MM"
+if (frozen && !/^([01]\d|2[0-3]):([0-5]\d)$/.test(frozen)) location.search = '?wall=' + wall;
+
+/* ---------- wallpaper ---------- */
+const wallImg = document.getElementById('wallimg');
+wallImg.src = 'assets/wall-' + wall + '.jpg';
+
+/* ============================================================
+   Wallpaper-reactive palette (sample pixels -> accent)
+   ============================================================ */
+function sampleAccent(){
+  const c = document.createElement('canvas'); c.width=96; c.height=54;
+  const x = c.getContext('2d');
+  try{
+    x.drawImage(wallImg, 0, 0, 96, 54);
+  }catch(e){ return 20; }
+  const d = x.getImageData(0,0,96,54).data;
+  const buckets = {};
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2];
+    const L = (0.299*r+0.587*g+0.114*b);
+    if(L<70) continue; // only "lit" pixels -> neon / bright hues
+    const {h,s} = rgbToHsl(r,g,b);
+    if(s<0.13) continue;
+    const key = Math.round(h*6); // 6 hue wedges
+    buckets[key] = buckets[key] || {h:0,s:0,n:0};
+    buckets[key].h += h; buckets[key].s += s; buckets[key].n++;
+  }
+  let best=null;
+  for(const k in buckets){
+    const b=buckets[k]; b.h/=b.n; b.s/=b.n;
+    const score = b.s * b.n; // prominence
+    if(!best || score>best.score) best={h:b.h, s:b.s, score};
+  }
+  if(best && best.s>0.12) return Math.round(best.h*360);
+  return 20; // warm fallback (brass)
+}
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let h,s,l=(max+min)/2;
+  if(max===min){ h=0;s=0; }
+  else{ const d=max-min; s=l>.5?d/(2-max-min):d/(max+min);
+    switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;break;}
+    h/=6; }
+  return {h,s};
+}
+
+function buildPalette(H){
+  const r = document.documentElement.style;
+  const v=(n)=>n%360;
+  const set=(name,val)=>r.setProperty(name,val);
+  set('--H', H);
+  set('--accent',        `hsl(${H} 72% 63%)`);
+  set('--accent-2',      `hsl(${v(H+28)} 68% 61%)`);
+  set('--accent-3',      `hsl(${v(H-30)} 60% 58%)`);
+  set('--accent-glow',   `hsla(${H} 82% 60% .85)`);
+  set('--accent-dim',    `hsl(${H} 34% 24%)`);
+  set('--accent-track',  `hsl(${H} 30% 30%)`);
+  set('--accent-2-fg',   `hsl(${v(H+28)} 65% 58%)`);
+  set('--bg',            `hsl(${H} 10% 5%)`);
+  set('--surface',       `hsl(${H} 13% 10%)`);
+  set('--surface-2',     `hsl(${H} 13% 14%)`);
+  set('--surface-3',     `hsl(${H} 14% 18%)`);
+  set('--line',          `hsl(${H} 12% 21%)`);
+  set('--inset-dark',    `hsl(${H} 18% 6%)`);
+  set('--inset-light',   `hsl(${H} 16% 22%)`);
+  set('--shadow-soft',   `hsla(${H} 30% 3% .62)`);
+  set('--text',          `hsl(${H} 16% 93%)`);
+  set('--text-dim',      `hsl(${H} 9% 64%)`);
+  set('--text-dimmer',   `hsl(${H} 7% 45%)`);
+  set('--tint',          `hsl(${H} 80% 55%)`);
+}
+
+/* ============================================================
+   Clock construction
+   ============================================================ */
+const ROMANS=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+
+function buildRoman(){
+  const c=document.getElementById('romans');
+  ROMANS.forEach((r,i)=>{
+    const a=(i/12)*2*Math.PI - Math.PI/2;
+    const rad=196;
+    const x=260+Math.cos(a)*rad, y=260+Math.sin(a)*rad;
+    const el=document.createElement('div'); el.className='roman';
+    el.textContent=r; el.style.left=x+'px'; el.style.top=y+'px';
+    c.appendChild(el);
+  });
+}
+function buildTicks(){
+  const c=document.getElementById('ticks');
+  for(let i=0;i<60;i++){
+    const t=document.createElement('div');
+    t.className='tick'+(i%5? ' min':'');
+    t.style.transform='rotate('+ (i*6) +'deg)';
+    t.innerHTML='<div class="m"></div>';
+    c.appendChild(t);
+  }
+}
+function buildRivets(){
+  const c=document.getElementById('rivets');
+  const R=292, cx=276, cy=276; // bezel ring within chrono box
+  for(let i=0;i<24;i++){
+    const a=(i/24)*2*Math.PI;
+    const r=document.createElement('div'); r.className='rivet';
+    r.style.left=(cx+Math.cos(a)*R)+'px';
+    r.style.top=(cy+Math.sin(a)*R)+'px';
+    c.appendChild(r);
+  }
+}
+function buildGears(){
+  const c=document.getElementById('gears');
+  function gearSVG(teeth,outR,inR,hole){
+    const pts=[]; const step=Math.PI/teeth;
+    for(let i=0;i<teeth;i++){
+      const dir=i%2===0?outR:inR;
+      const a=i*step*2;
+      pts.push((dir*Math.cos(a)).toFixed(2)+','+(dir*Math.sin(a)).toFixed(2));
+    }
+    return `<svg viewBox="-100 -100 200 200" width="${outR*2}" height="${outR*2}">
+      <g class="g1">
+        <path d="M${pts.join(' L')} Z" fill="url(#bg1)" stroke="var(--brass-3)" stroke-width="2"/>
+        <circle r="${hole}" fill="hsl(var(--H) 16% 9%)"/>
+      </g>
+      <defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="var(--brass-hi)"/><stop offset=".5" stop-color="var(--brass-2)"/>
+        <stop offset="1" stop-color="var(--brass-3)"/>
+      </linearGradient></defs>
+    </svg>`;
+  }
+  const g1=document.createElement('div'); g1.className='gear';
+  g1.style.cssText='left:-40px;top:60px;';
+  g1.innerHTML=gearSVG(14,88,52,26);
+  const g2=document.createElement('div'); g2.className='gear';
+  g2.style.cssText='left:300px;top:300px;';
+  g2.innerHTML=gearSVG(11,70,42,22);
+  const g3=document.createElement('div'); g3.className='gear';
+  g3.style.cssText='left:150px;bottom:-30px;';
+  g3.innerHTML=gearSVG(9,56,34,18);
+  c.append(g1,g2,g3);
+}
+
+/* moon via path */
+function moonHTML(f, waxing){
+  const r=22, cx=22, cy=22;
+  const b=Math.abs(1-2*f)*r;
+  const top=`${cx},${cy-r}`, bot=`${cx},${cy+r}`;
+  const oS=waxing?1:0, tS=f<.5?(waxing?0:1):1;
+  const d=`M ${top} A ${r} ${r} 0 0 ${oS} ${bot} A ${b} ${r} 0 0 ${tS} ${top} Z`;
+  return `<svg viewBox="-4 -4 52 52" width="44" height="44">
+    <circle cx="22" cy="22" r="22" fill="url(#moonD)"/>
+    <path d="${d}" fill="var(--accent)"/>
+    <defs><radialGradient id="moonD" cx="40%" cy="35%">
+      <stop offset="0" stop-color="#eef2f5"/><stop offset="1" stop-color="#8b959f"/>
+    </radialGradient></defs></svg>`;
+}
+function updateMoon(ageDays){
+  const f=(1-Math.cos(2*Math.PI*ageDays/29.53))/2;
+  const waxing = ageDays<14.77;
+  document.getElementById('moon').innerHTML=moonHTML(f,waxing);
+  const illum=Math.round(f*100);
+  const age=document.getElementById('moonAge');
+  age.textContent=ageDays.toFixed(0)+'d · '+illum+'%';
+}
+
+/* world time 24h ring */
+function buildWorldTime(){
+  const c=document.getElementById('wt');
+  for(let i=0;i<24;i++){
+    const t=document.createElement('div'); t.className='wt-tick';
+    const a=i/24*360;
+    t.style.cssText=`position:absolute;left:50%;top:50%;width:2px;height:${i%3===0?7:4}px;
+      background:${i%3===0?'var(--brass-hi)':'var(--text-dimmer)'};
+      transform-origin:0 0;transform:rotate(${a}deg) translateY(-34px);`;
+    c.appendChild(t);
+  }
+}
+
+/* ============================================================
+   Clock update
+   ============================================================ */
+function moonAgeFrom(d){
+  // approximate lunar age (days since new moon) from a UTC date
+  const e=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())/(864e5);
+  const k1=2451550.0,k2=2451561.1; // known new moons
+  let age=(e-k1)%29.53058868; if(age<0)age+=29.53058868;
+  return age;
+}
+
+function angleOf(t, div){ // t: {h,m,s}
+  return {
+    h: (t.h%12)*30 + t.m*0.5,
+    m: t.m*6 + t.s*0.1,
+    s: t.s*6
+  };
+}
+
+function renderClock(t){
+  const a=angleOf(t);
+  document.getElementById('handHour').style.transform='rotate('+a.h+'deg)';
+  document.getElementById('handMin').style.transform='rotate('+a.m+'deg)';
+  document.getElementById('handSec').style.transform='rotate('+a.s+'deg)';
+  // date complication
+  const now = frozen ? new Date(frozen.replace(':','T')+'Z') : new Date();
+  document.getElementById('dateDay').textContent = now.getDate();
+  document.getElementById('dateWk').textContent = now.toLocaleString('en',{weekday:'long'}).slice(0,3);
+  // moon age uses UTC to stay stable
+  updateMoon(moonAgeFrom(now));
+  // world time: Tokyo +9 (24h)
+  const tz='Asia/Tokyo';
+  const j = now.getTime() + (now.getTimezoneOffset()*60000);
+  const tok = new Date(j + 9*3600e3);
+  document.getElementById('wt').dataset.h = tok.getHours();
+}
+
+/* world-time mini hand */
+function worldHand(){
+  const wt=document.getElementById('wt');
+  let h=wt.querySelector('.mini-hand');
+  if(!h){
+    h=document.createElement('div'); h.className='mini-hand';
+    h.style.cssText='width:2px;height:26px;margin-left:-1px;background:linear-gradient(var(--brass-hi),var(--brass-2));';
+    wt.appendChild(h);
+  }
+  h.style.transform='rotate('+(wt.dataset.h*15)+'deg)';
+}
+
+/* ============================================================
+   Calendar
+   ============================================================ */
+function buildCalendar(y,m, today){
+  const cal=document.getElementById('cal'); cal.innerHTML='';
+  const days=['S','M','T','W','T','F','S'];
+  days.forEach(d=>{const e=document.createElement('div');e.className='dw';e.textContent=d;cal.appendChild(e);});
+  const first=new Date(y,m,1).getDay();
+  const dim=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){const e=document.createElement('div');e.className='d empty';cal.appendChild(e);}
+  for(let d=1;d<=dim;d++){
+    const e=document.createElement('div');
+    e.className='d'+(d===today?' today':'');
+    e.textContent=d; cal.appendChild(e);
+  }
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMo').textContent=months[m]+' '+y;
+}
+
+/* ============================================================
+   Arc gauges
+   ============================================================ */
+function arcGauge(elId, pct, color){
+  const el=document.getElementById(elId);
+  const r=34, C=2*Math.PI*r;
+  const dash=C*(pct/100);
+  el.innerHTML=`<svg viewBox="0 0 84 84" width="84" height="84">
+    <circle class="gauge-bg" cx="42" cy="42" r="${r}"/>
+    <circle class="gauge-fg" cx="42" cy="42" r="${r}"
+      stroke="${color}" stroke-dasharray="${C} ${C}" stroke-dashoffset="${C-dash}"
+      transform="rotate(-90 42 42)"/></svg>`;
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+const H = sampleAccent();
+buildPalette(H);
+buildRoman(); buildTicks(); buildRivets(); buildGears(); buildWorldTime();
+
+let base;
+if(frozen){
+  const [h,m]=frozen.split(':').map(Number);
+  base={h,m,s:0};
+}else{
+  const now=new Date();
+  base={h:now.getHours(),m:now.getMinutes(),s:now.getSeconds()};
+}
+renderClock(base);
+worldHand();
+
+// calendar: use the (frozen or now) date, rendered a little ahead of nothing
+(function cal(){
+  const now = frozen ? new Date(frozen.replace(':','T')+'Z') : new Date();
+  buildCalendar(now.getFullYear(), now.getMonth(), now.getDate());
+})();
+
+arcGauge('arcCpu', 38, 'var(--accent)');
+arcGauge('arcTemp', 41, 'var(--accent-2)');
+
+if(!frozen){
+  setInterval(()=>{
+    const n=new Date();
+    base={h:n.getHours(),m:n.getMinutes(),s:n.getSeconds()};
+    renderClock(base); worldHand();
+  },1000);
+  setInterval(()=>{ document.getElementById('tempVal').textContent=document.getElementById('tempNum').textContent; }, 60000);
+}
+</script>
+</body>
+</html>

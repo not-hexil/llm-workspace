@@ -1,0 +1,2 @@
+{"t": 1797572525.9216893, "stream": true, "n_msgs": 2, "status": 200, "wall_s": 1.349150882990216, "client_gone": false, "prompt_tokens": 1589, "completion_tokens": 113, "prompt_tok_s": 436.70783230419244, "gen_tok_s": 106.72073850751046, "finish": "tool_calls"}
+{"t": 1797572527.2792683, "stream": true, "n_msgs": 4, "status": 200, "wall_s": 34.04213631400489, "client_gone": true, "prompt_tokens": 1719, "completion_tokens": 3596, "prompt_tok_s": 218.18710756624404, "gen_tok_s": 105.88540224671446, "finish": "stop"}

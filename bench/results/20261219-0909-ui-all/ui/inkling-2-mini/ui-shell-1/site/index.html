@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horologium</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="wallpaper"><img id="wallImg" alt="" src="assets/wall-1.jpg" width="1920" height="1080"></div>
+<div class="scrim"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar clay">
+  <div class="tb-brand">
+    <svg class="brand-gear" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="18.5" fill="none" stroke="var(--brass)" stroke-width="5.5"
+              stroke-dasharray="5.5 4.4" opacity="0.95"/>
+      <circle cx="24" cy="24" r="12.5" fill="none" stroke="var(--brass)" stroke-width="2" opacity="0.55"/>
+      <circle cx="24" cy="24" r="4.2" fill="var(--brass)" opacity="0.9"/>
+    </svg>
+    <span class="brand-title">Horologium</span>
+  </div>
+
+  <div class="tb-date" id="tbDate">FRIDAY · DEC 19 · MMXXV</div>
+
+  <div class="tb-right">
+    <div class="wx-chip">
+      <span class="ic" aria-hidden="true">wb_sunny</span>
+      <span class="wx-temp">18°</span>
+      <span class="wx-cond">Clear</span>
+    </div>
+    <span class="tb-divider"></span>
+    <div class="tray">
+      <span class="ic tray-ic" title="Bluetooth">bluetooth_connected</span>
+      <span class="ic tray-ic" title="Network">wifi</span>
+      <span class="ic tray-ic" title="Volume">volume_up</span>
+      <span class="tray-batt" title="Battery">
+        <span class="ic">battery_5_bar</span><span class="mono">78%</span>
+      </span>
+    </div>
+    <span class="tb-divider"></span>
+    <button class="clock-pill" id="clockBtn" aria-label="Clock">
+      <span class="mono" id="topClock">21:47</span>
+      <span class="top-sec" id="topSec"></span>
+    </button>
+    <button class="dash-btn" id="dashBtn" aria-label="Dashboard">
+      <span class="ic">dashboard</span><span class="dash-btn-label">Dashboard</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ WORKSPACE BAR ============ -->
+<nav class="leftbar clay" aria-label="Workspaces">
+  <button class="ws" data-ws="1">I</button>
+  <button class="ws" data-ws="2">II</button>
+  <button class="ws is-active" data-ws="3">III</button>
+  <button class="ws" data-ws="4">IV</button>
+  <button class="ws" data-ws="5">V</button>
+  <span class="ws-sep"></span>
+  <button class="ws-gear" aria-label="Settings"><span class="ic">settings</span></button>
+  <span class="ws-sep"></span>
+  <span class="avatar">H<span class="avatar-dot"></span></span>
+</nav>
+
+<!-- ============ CLOCK CLUSTER ============ -->
+<main class="stage">
+  <div class="clockwrap clay">
+    <svg id="dial" viewBox="0 0 600 600" role="img" aria-label="Clock">
+      <defs>
+        <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f4dfa6"/>
+          <stop offset="0.35" stop-color="#cda05c"/>
+          <stop offset="0.68" stop-color="#7d5a2e"/>
+          <stop offset="1" stop-color="#e2c078"/>
+        </linearGradient>
+        <linearGradient id="handGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f2ecd9"/>
+          <stop offset="1" stop-color="#c7bda2"/>
+        </linearGradient>
+        <radialGradient id="faceGrad" cx="0.5" cy="0.44" r="0.72">
+          <stop offset="0" stop-color="#232129"/>
+          <stop offset="0.62" stop-color="#1a191f"/>
+          <stop offset="1" stop-color="#121117"/>
+        </radialGradient>
+        <radialGradient id="rivetGrad" cx="0.35" cy="0.3" r="0.95">
+          <stop offset="0" stop-color="#f6e3ae"/>
+          <stop offset="0.55" stop-color="#caa25e"/>
+          <stop offset="1" stop-color="#5e4420"/>
+        </radialGradient>
+        <radialGradient id="skyGrad" cx="0.5" cy="0.4" r="0.75">
+          <stop offset="0" stop-color="#26202f"/>
+          <stop offset="1" stop-color="#0d0c12"/>
+        </radialGradient>
+        <filter id="handShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.65"/>
+        </filter>
+        <clipPath id="moonClip"><circle cx="230" cy="402" r="38"/></clipPath>
+        <clipPath id="faceClip"><circle cx="300" cy="300" r="261"/></clipPath>
+      </defs>
+
+      <!-- ambient aura behind the dial -->
+      <circle cx="300" cy="300" r="292" fill="var(--a)" opacity="0.14"/>
+      <circle cx="300" cy="300" r="262" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="3"/>
+
+      <!-- brass bezel -->
+      <circle cx="300" cy="300" r="288" fill="none" stroke="url(#brassGrad)" stroke-width="17"/>
+      <circle cx="300" cy="300" r="283.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" opacity="0.5"/>
+      <circle cx="300" cy="300" r="278.5" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="1.5" opacity="0.7"/>
+
+      <!-- face -->
+      <circle cx="300" cy="300" r="262" fill="url(#faceGrad)"/>
+      <circle cx="300" cy="300" r="257" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+
+      <!-- engraved arc text -->
+      <path id="archPath" d="M 178 218 A 132 132 0 0 1 422 218" fill="none"/>
+      <text class="dial-arch" font-size="13.5" letter-spacing="4.5">
+        <textPath href="#archPath" startOffset="50%" text-anchor="middle">HOROLOGIUM · MMXXV</textPath>
+      </text>
+
+      <!-- gears (built by JS) -->
+      <g id="gears" clip-path="url(#faceClip)" opacity="0.92"></g>
+
+      <!-- ticks + numerals (built by JS) -->
+      <g id="ticks"></g>
+      <g id="numerals"></g>
+
+      <!-- moon sub-dial -->
+      <g id="moonDial">
+        <circle cx="230" cy="402" r="46" fill="#0e0d13" stroke="url(#brassGrad)" stroke-width="3.5"/>
+        <circle cx="230" cy="402" r="38" fill="url(#skyGrad)"/>
+        <g id="moonStars" clip-path="url(#moonClip)"></g>
+        <g id="moonPhase" clip-path="url(#moonClip)"></g>
+        <text x="230" y="446" class="sub-label" text-anchor="middle">LUNA</text>
+      </g>
+
+      <!-- date window -->
+      <g id="dateWindow">
+        <rect x="337" y="381" width="66" height="42" rx="7" fill="#0e0d12" stroke="url(#brassGrad)" stroke-width="3"/>
+        <rect x="342" y="386" width="56" height="32" rx="5" fill="#15131c" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <text id="dateNumber" x="370" y="407" class="date-num" text-anchor="middle">19</text>
+        <text x="370" y="432" class="sub-label" text-anchor="middle">DATE</text>
+      </g>
+
+      <!-- hands -->
+      <g id="hands" filter="url(#handShadow)">
+        <g id="hourHand" transform="rotate(300.5 300 300)">
+          <path d="M 300 154 L 307 267 L 303.5 330 L 296.5 330 L 293 267 Z" fill="url(#handGrad)" stroke="#0c0b10" stroke-width="1.4" stroke-linejoin="round"/>
+        </g>
+        <g id="minuteHand" transform="rotate(282 300 300)">
+          <path d="M 300 100 L 305.5 254 L 302.5 334 L 297.5 334 L 294.5 254 Z" fill="url(#handGrad)" stroke="#0c0b10" stroke-width="1.3" stroke-linejoin="round"/>
+        </g>
+        <g id="secondHand" transform="rotate(0 300 300)">
+          <path d="M 300 108 L 304 330 L 300 352 L 296 330 Z" fill="var(--a)" opacity="0.98"/>
+          <circle cx="300" cy="352" r="7.5" fill="var(--a)" opacity="0.9"/>
+          <circle cx="300" cy="300" r="4" fill="var(--a)"/>
+        </g>
+        <circle cx="300" cy="300" r="11.5" fill="url(#rivetGrad)" stroke="#191207" stroke-width="1.6"/>
+        <circle cx="300" cy="300" r="3.4" fill="#20180e"/>
+      </g>
+
+      <!-- cardinal rivets -->
+      <g id="rivets">
+        <circle cx="300" cy="12.5" r="5.5" fill="url(#rivetGrad)" stroke="#1a140c" stroke-width="1.2"/>
+        <circle cx="300" cy="587.5" r="5.5" fill="url(#rivetGrad)" stroke="#1a140c" stroke-width="1.2"/>
+        <circle cx="12.5" cy="300" r="5.5" fill="url(#rivetGrad)" stroke="#1a140c" stroke-width="1.2"/>
+        <circle cx="587.5" cy="300" r="5.5" fill="url(#rivetGrad)" stroke="#1a140c" stroke-width="1.2"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- complications plaques -->
+  <div class="plaques">
+    <div class="plaque clay">
+      <span class="pl-label">Date</span>
+      <span class="pl-value" id="plaqueDate">Friday, 19 December</span>
+      <span class="pl-sub" id="plaqueYear">MMXXV · Week 51</span>
+    </div>
+    <div class="plaque clay">
+      <span class="pl-label">Moon</span>
+      <span class="pl-value" id="plaqueMoon">Waning Gibbous</span>
+      <span class="pl-sub" id="plaqueMoonPct">Illumination 72%</span>
+    </div>
+    <div class="plaque clay">
+      <span class="pl-label">London</span>
+      <span class="pl-value" id="plaqueCity">22:47</span>
+      <span class="pl-sub" id="plaqueCitySub">UTC+1 · GMT meridian</span>
+    </div>
+  </div>
+
+  <!-- system gauges -->
+  <div class="gauges clay">
+    <div class="gauge" id="gaugeCpu" data-frac="0.34">
+      <svg viewBox="0 0 100 76" class="gauge-svg"></svg>
+      <div class="gauge-text"><span class="gauge-label">CPU</span><span class="gauge-value mono">34%</span></div>
+    </div>
+    <div class="gauge" id="gaugeRam" data-frac="0.61">
+      <svg viewBox="0 0 100 76" class="gauge-svg"></svg>
+      <div class="gauge-text"><span class="gauge-label">Memory</span><span class="gauge-value mono">61%</span></div>
+    </div>
+    <div class="gauge" id="gaugeTemp" data-frac="0.41">
+      <svg viewBox="0 0 100 76" class="gauge-svg"></svg>
+      <div class="gauge-text"><span class="gauge-label">Temperature</span><span class="gauge-value mono">52°C</span></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ RIGHT COLUMN ============ -->
+<aside class="right-col">
+  <section class="notif glass clay" aria-label="Notifications">
+    <header class="sec-head">
+      <span class="sec-title">Notifications</span>
+      <button class="sec-clear" aria-label="Clear all"><span class="ic">close</span></button>
+    </header>
+    <div class="notif-list">
+      <article class="notif-card clay">
+        <span class="notif-chip"><span class="ic">schedule</span></span>
+        <div class="notif-body">
+          <h3>Atelier of Horology</h3>
+          <p>Workshop review — 22:00 · Room IV</p>
+        </div>
+        <span class="notif-time mono">12m</span>
+      </article>
+      <article class="notif-card clay">
+        <span class="notif-chip is-brass"><span class="ic">autorenew</span></span>
+        <div class="notif-body">
+          <h3>Horologium Core 2.4.1</h3>
+          <p>Update ready — restart tonight 03:00</p>
+        </div>
+        <span class="notif-time mono">26m</span>
+      </article>
+      <article class="notif-card clay">
+        <span class="notif-chip"><span class="ic">wb_sunny</span></span>
+        <div class="notif-body">
+          <h3>Weather — Clear</h3>
+          <p>18° · mild and dry through Friday</p>
+        </div>
+        <span class="notif-time mono">1h</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="media clay" aria-label="Now playing">
+    <div class="media-head">
+      <span class="sec-title">Now Playing</span>
+      <span class="media-live"><span class="live-dot"></span>LIVE</span>
+    </div>
+    <div class="media-body">
+      <div class="art">
+        <svg viewBox="0 0 84 84" aria-hidden="true">
+          <defs>
+            <linearGradient id="artBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2b2138"/>
+              <stop offset="1" stop-color="#100e18"/>
+            </linearGradient>
+          </defs>
+          <rect width="84" height="84" fill="url(#artBg)"/>
+          <circle cx="58" cy="23" r="11" fill="var(--a)" opacity="0.85"/>
+          <circle cx="58" cy="23" r="15.5" fill="var(--a)" opacity="0.22"/>
+          <circle cx="60" cy="58" r="14" fill="none" stroke="var(--brass)" stroke-width="4.5" stroke-dasharray="4.5 3.6" opacity="0.85"/>
+          <circle cx="60" cy="58" r="7.5" fill="#17141f" stroke="var(--brass)" stroke-width="1.4"/>
+          <circle cx="16" cy="12" r="1.2" fill="#fff" opacity="0.9"/>
+          <circle cx="30" cy="30" r="0.9" fill="#fff" opacity="0.7"/>
+          <circle cx="14" cy="46" r="1" fill="#fff" opacity="0.6"/>
+          <circle cx="40" cy="8" r="0.9" fill="#fff" opacity="0.7"/>
+          <path d="M 0 84 L 0 62 L 12 62 L 12 48 L 17 41 L 22 48 L 22 62 L 40 62 L 40 30 L 47 24 L 54 30 L 54 62 L 84 62 L 84 84 Z" fill="#0c0a12" opacity="0.92"/>
+          <path d="M 34 84 L 34 62 L 40 62 L 40 48 L 43.5 44 L 47 48 L 47 62 L 54 62 L 54 84 Z" fill="#191423" opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="media-meta">
+        <h2 class="media-title">Aurelia of the Brasswork</h2>
+        <p class="media-artist">The Halcyon Choir</p>
+        <div class="media-progress">
+          <div class="track"><div class="fill" style="width:31%"></div><span class="knob" style="left:31%"></span></div>
+          <div class="media-times mono"><span>1:14</span><span>3:48</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="media-controls">
+      <button class="mc-btn" aria-label="Previous"><span class="ic">skip_previous</span></button>
+      <button class="mc-play" aria-label="Play"><span class="ic">pause</span></button>
+      <button class="mc-btn" aria-label="Next"><span class="ic">skip_next</span></button>
+      <span class="mc-divider"></span>
+      <span class="mc-vol"><span class="ic">volume_up</span><span class="mono">70%</span></span>
+    </div>
+  </section>
+</aside>
+
+<!-- ============ DASHBOARD DROP-DOWN ============ -->
+<div class="dash-backdrop" id="dashBackdrop"></div>
+<section class="dash clay" id="dash" aria-label="Dashboard" aria-hidden="true">
+  <header class="dash-head">
+    <div>
+      <span class="dash-kicker">Dashboard</span>
+      <h2 class="dash-title">Workspace III</h2>
+    </div>
+    <button class="dash-close" id="dashClose" aria-label="Close dashboard"><span class="ic">close</span></button>
+  </header>
+
+  <div class="dash-cols">
+    <section class="dash-sec">
+      <span class="sec-title">Calendar</span>
+      <div class="cal" id="cal"></div>
+    </section>
+    <section class="dash-sec">
+      <span class="sec-title">System</span>
+      <div class="sysstats">
+        <div class="stat"><span class="stat-label">CPU</span><span class="stat-bar"><i style="width:34%"></i></span><span class="stat-val mono">34%</span></div>
+        <div class="stat"><span class="stat-label">Memory</span><span class="stat-bar"><i style="width:61%"></i></span><span class="stat-val mono">61%</span></div>
+        <div class="stat"><span class="stat-label">Storage</span><span class="stat-bar"><i style="width:43%"></i></span><span class="stat-val mono">43%</span></div>
+        <div class="stat"><span class="stat-label">Battery</span><span class="stat-bar"><i style="width:78%"></i></span><span class="stat-val mono">78%</span></div>
+      </div>
+    </section>
+    <section class="dash-sec">
+      <span class="sec-title">World Times</span>
+      <div class="world" id="worldTimes"></div>
+    </section>
+  </div>
+
+  <footer class="dash-media">
+    <span class="dash-media-art"><span class="ic">queue_music</span></span>
+    <div class="dash-media-meta">
+      <span class="dash-media-title">Aurelia of the Brasswork</span>
+      <span class="dash-media-artist">The Halcyon Choir</span>
+    </div>
+    <span class="ic dash-media-ic">pause</span>
+  </footer>
+</section>
+
+<script src="script.js?v=1"></script>
+</body>
+</html>

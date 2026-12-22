@@ -1,0 +1,13 @@
+# syncd v1 configuration (deprecated in v2.0, removed in v3.0)
+server:
+  listen: "0.0.0.0:7070"          # address:port
+  tls_cert: /etc/syncd/cert.pem
+  tls_key: /etc/syncd/key.pem
+storage:
+  path: /var/lib/syncd
+  max_size_gb: 50
+sync:
+  interval_s: 30                  # seconds between sync rounds
+  peers: ["10.0.0.2:7070", "10.0.0.3:7070"]
+  compress: true
+log_level: info                   # debug | info | warn | error

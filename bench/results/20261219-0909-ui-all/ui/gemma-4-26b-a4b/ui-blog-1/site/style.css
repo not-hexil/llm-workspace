@@ -1,0 +1,230 @@
+@font-face {
+  font-family: 'Cinzel';
+  src: url('assets/fonts/Cinzel.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('assets/fonts/CormorantGaramond.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('assets/fonts/CormorantGaramond-Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('assets/fonts/IMFellEnglish.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('assets/fonts/IMFellEnglish-Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+}
+
+:root {
+  --bg-color: #fdfcf8;
+  --text-color: #2c2c2c;
+  --accent-color: #5b7c8d;
+  --secondary-color: #8c7d70;
+  --border-color: #e0ddd5;
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-heading: 'Cinzel', serif;
+  --font-accent: 'IM Fell English', serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.6;
+  /* Subtle paper texture */
+  background-image: 
+    radial-gradient(circle at 2px 2px, rgba(0,0,0,0.02) 1px, transparent 0);
+  background-size: 40px 40px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  font-weight: normal;
+  margin-top: 0;
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: var(--secondary-color);
+  text-decoration: underline;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Header / Intro */
+header {
+  text-align: center;
+  padding: 4rem 1rem 2rem 1rem;
+  position: relative;
+}
+
+header h1 {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  letter-spacing: 0.1rem;
+}
+
+header p {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: 1.3rem;
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--secondary-color);
+}
+
+/* Post List */
+.post-list {
+  margin-top: 4rem;
+}
+
+.post-item {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.post-item:last-child {
+  border-bottom: none;
+}
+
+.post-item h2 {
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.post-meta {
+  font-family: var(--font-accent);
+  font-size: 0.9rem;
+  color: var(--secondary-color);
+  margin-bottom: 1rem;
+}
+
+.post-excerpt {
+  font-size: 1.1rem;
+  color: var(--text-color);
+}
+
+/* Single Post Page */
+.post-container {
+  background-color: rgba(255, 255, 255, 0.5);
+  padding: 3rem;
+  border: 1px solid var(--border-color);
+  position: relative;
+}
+
+.post-header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.post-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.post-header .meta {
+  font-family: var(--font-accent);
+  font-size: 1.1rem;
+  color: var(--secondary-color);
+}
+
+.post-content {
+  font-size: 1.3rem;
+}
+
+.post-content blockquote {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: 1.5rem;
+  margin: 3rem 0;
+  padding: 0 2rem;
+  border-left: 2px solid var(--accent-color);
+  color: var(--secondary-color);
+}
+
+.post-content p {
+  margin-bottom: 1.5rem;
+}
+
+.post-content ol, .post-content ul {
+  margin-bottom: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+/* Navigation */
+.back-link {
+  display: inline-block;
+  margin-bottom: 2rem;
+  font-family: var(--font-accent);
+  font-size: 1rem;
+}
+
+/* Thematic Elements: Contour Lines */
+.contour-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .post-container {
+    padding: 1.5rem;
+  }
+
+  header h1 {
+    font-size: 2.2rem;
+  }
+  
+  .post-item h2 {
+    font-size: 1.5rem;
+  }
+
+  .post-content {
+    font-size: 1.15rem;
+  }
+
+  .post-header h1 {
+    font-size: 2rem;
+  }
+}

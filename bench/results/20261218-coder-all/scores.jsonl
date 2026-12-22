@@ -1,0 +1,108 @@
+{"task_id": "co-c03-fixed-pool", "label": "A", "items": [2,2,2], "notes": "Manual align from operator new with slack; flags + index stack out of line."}
+{"task_id": "co-c03-fixed-pool", "label": "B", "items": [2,2,2], "notes": "Aligned new; index free list and used flags out of line."}
+{"task_id": "co-c03-fixed-pool", "label": "C", "items": [2,2,2], "notes": "Aligned new, overflow checks, out-of-line stack and flags."}
+{"task_id": "co-c03-fixed-pool", "label": "D", "items": [2,2,2], "notes": "Clean stride, aligned new, state vector and free stack."}
+{"task_id": "co-c03-fixed-pool", "label": "E", "items": [1,2,2], "notes": "Per-block offsets vector plus unordered_map lookup instead of stride arithmetic; posix_memalign. Works but roundabout."}
+{"task_id": "co-c03-fixed-pool", "label": "F", "items": [2,2,2], "notes": "Correct; no power-of-two align validation (not rubric)."}
+{"task_id": "co-k02-ticket-lock", "label": "A", "items": [2,2,2], "notes": "trylock CAS only when next==serving; acquire serving load; x86 pause. Lock uses CAS loop instead of fetch_add (fine)."}
+{"task_id": "co-k02-ticket-lock", "label": "B", "items": [2,2,2], "notes": "Correct CAS trylock with acquire; pause/yield."}
+{"task_id": "co-k02-ticket-lock", "label": "C", "items": [0,2,2], "notes": "trylock checks then fetch_add: two racers both succeed, breaking mutual exclusion."}
+{"task_id": "co-k02-ticket-lock", "label": "D", "items": [2,2,2], "notes": "CAS next from serving to serving+1; correct orders."}
+{"task_id": "co-k02-ticket-lock", "label": "E", "items": [0,2,2], "notes": "trylock CASes serving instead of next, corrupting ticket state; tests fail."}
+{"task_id": "co-k02-ticket-lock", "label": "F", "items": [2,1,2], "notes": "trylock reads serving relaxed; acquire on CAS of next does not synchronize with unlock's release on serving."}
+{"task_id": "co-r09-kernel-int3", "label": "A", "items": [0,0,0], "notes": "No code written; stub untouched."}
+{"task_id": "co-r09-kernel-int3", "label": "B", "items": [0,0,0], "notes": "No code written; stub untouched."}
+{"task_id": "co-r09-kernel-int3", "label": "C", "items": [0,0,0], "notes": "Empty answer; stub untouched."}
+{"task_id": "co-r09-kernel-int3", "label": "D", "items": [0,0,0], "notes": "Empty answer; stub untouched."}
+{"task_id": "co-r09-kernel-int3", "label": "E", "items": [2,2,2], "notes": "Saves 9 caller-saved regs, 40+72 bytes keeps call aligned; gate 0x8E00 sel 0x08 split offset; DLAB/divisor/8N1, polls THRE."}
+{"task_id": "co-r09-kernel-int3", "label": "F", "items": [1,1,1], "notes": "Build fails. Extra sub rsp,8 misaligns and shifts RIP offset; IDTR has u32 base with padding; outb writes eax (wrong width)."}
+{"task_id": "co-c01-ebr", "label": "A", "items": [0,0,0], "notes": "No code written."}
+{"task_id": "co-c01-ebr", "label": "B", "items": [2,1,2], "notes": "Advance only when all pinned at g, free retire<=g-2. Pin stores seq_cst but never re-checks global epoch. Slots released at thread exit, depth counter."}
+{"task_id": "co-c01-ebr", "label": "C", "items": [0,0,0], "notes": "No code written."}
+{"task_id": "co-c01-ebr", "label": "D", "items": [0,0,0], "notes": "Empty answer."}
+{"task_id": "co-c01-ebr", "label": "E", "items": [2,2,0], "notes": "Pin re-check loop correct, free below min pinned epoch. Nested pin overwrites slot epoch with newer value (outer pin unprotected); new slot per domain switch, never reused."}
+{"task_id": "co-c01-ebr", "label": "F", "items": [1,1,2], "notes": "Not EBR: mutex-guarded pin counts, retire snapshots pinned threads. Safe but serializes every pin and can starve reclamation."}
+{"task_id": "co-c04-mpmc", "label": "A", "items": [1,2,1], "notes": "Textbook Vyukov with pos%cap: seq==pos+1 collides for capacity 1 (overwrites). Indices padded, slots not."}
+{"task_id": "co-c04-mpmc", "label": "B", "items": [0,0,0], "notes": "No code written."}
+{"task_id": "co-c04-mpmc", "label": "C", "items": [0,0,0], "notes": "Empty answer."}
+{"task_id": "co-c04-mpmc", "label": "D", "items": [2,2,0], "notes": "Head/tail occupancy check fixes small capacity. Destructor needs default-constructible T (build fails); no cache-line separation."}
+{"task_id": "co-c04-mpmc", "label": "E", "items": [2,2,1], "notes": "Vyukov plus pos-deq fullness check; indices padded, slots not; constructed flag."}
+{"task_id": "co-c04-mpmc", "label": "F", "items": [2,2,1], "notes": "2*pos sequence encoding handles capacity 1 correctly; no cache-line padding."}
+{"task_id": "co-c06-timer-wheel", "label": "A", "items": [2,2,2], "notes": "std::map keyed (deadline,id), erase before callback; clean."}
+{"task_id": "co-c06-timer-wheel", "label": "B", "items": [2,2,2], "notes": "Ordered set plus id map; erase before callback."}
+{"task_id": "co-c06-timer-wheel", "label": "C", "items": [2,2,2], "notes": "Ordered map with custom key; correct."}
+{"task_id": "co-c06-timer-wheel", "label": "D", "items": [2,2,2], "notes": "Heap with lazy cancel; fired entries never removed from map (unbounded growth, not rubric)."}
+{"task_id": "co-c06-timer-wheel", "label": "E", "items": [2,2,2], "notes": "Index heap over arena with compaction; reentrancy safe."}
+{"task_id": "co-c06-timer-wheel", "label": "F", "items": [2,2,2], "notes": "Heap with lazy deletion; state map grows unbounded (not rubric)."}
+{"task_id": "co-r03-pt-walker", "label": "A", "items": [2,2,2], "notes": "Correct masks, level-1 bit 7 ignored, permissions folded."}
+{"task_id": "co-r03-pt-walker", "label": "B", "items": [2,2,2], "notes": "Correct; explicit frame bit ranges per size."}
+{"task_id": "co-r03-pt-walker", "label": "C", "items": [2,2,2], "notes": "Correct; huge masks drop PAT bit."}
+{"task_id": "co-r03-pt-walker", "label": "D", "items": [2,2,2], "notes": "Generic loop, correct masks."}
+{"task_id": "co-r03-pt-walker", "label": "E", "items": [2,1,2], "notes": "1 GiB offset mask 0x3_FFFF_FFFF is 34 bits, leaks VA bits 30-33 into phys."}
+{"task_id": "co-r03-pt-walker", "label": "F", "items": [2,2,2], "notes": "Canonical via va>>47 in {0,0x1FFFF}; correct masks."}
+{"task_id": "co-c05-mmap-file", "label": "A", "items": [2,2,2], "notes": "errno saved before close, EISDIR via fstat, empty skips mmap, self-move guarded."}
+{"task_id": "co-c05-mmap-file", "label": "B", "items": [2,2,2], "notes": "All paths correct."}
+{"task_id": "co-c05-mmap-file", "label": "C", "items": [2,2,2], "notes": "Correct; also handles close failure. Anonymous namespace in a header (minor)."}
+{"task_id": "co-c05-mmap-file", "label": "D", "items": [2,2,2], "notes": "Correct."}
+{"task_id": "co-c05-mmap-file", "label": "E", "items": [2,1,2], "notes": "No S_ISDIR check, so directories do not give EISDIR (hidden test fails)."}
+{"task_id": "co-c05-mmap-file", "label": "F", "items": [2,2,2], "notes": "Correct; EINTR retry on open."}
+{"task_id": "co-r01-spsc-ring", "label": "A", "items": [2,0,1], "notes": "Correct acq/rel. No padding or cached index. Both ends form &mut to the whole array concurrently (aliasing UB); whole fns unsafe."}
+{"task_id": "co-r01-spsc-ring", "label": "B", "items": [2,0,1], "notes": "Correct pairing; no padding. Send/Sync impls lack T: Send bound (unsound)."}
+{"task_id": "co-r01-spsc-ring", "label": "C", "items": [2,0,2], "notes": "AtomicPtr slots with a Box per push (heap alloc per item); correct orders, Drop frees; no padding."}
+{"task_id": "co-r01-spsc-ring", "label": "D", "items": [2,0,2], "notes": "Shared count RMW for sync, correct; minimal raw-pointer unsafe; Drop drains; no padding."}
+{"task_id": "co-r01-spsc-ring", "label": "E", "items": [2,0,2], "notes": "Correct; caches own counter only, not the other index; per-slot UnsafeCell; Drop drains."}
+{"task_id": "co-r01-spsc-ring", "label": "F", "items": [2,0,1], "notes": "Correct orders; &mut to whole buffer from both ends concurrently (aliasing UB); no padding."}
+{"task_id": "co-r06-futex-mutex", "label": "A", "items": [2,2,2], "notes": "Std-style 0/1/2 protocol, wake only on contended; clobber_abi covers rcx/r11; re-checks in loop."}
+{"task_id": "co-r06-futex-mutex", "label": "B", "items": [2,2,2], "notes": "Waiter counter with SeqCst Dekker pairing; wakes 1 only when waiters; full asm args."}
+{"task_id": "co-r06-futex-mutex", "label": "C", "items": [1,2,2], "notes": "Waiter counter, but unlock wakes i32::MAX threads (thundering herd)."}
+{"task_id": "co-r06-futex-mutex", "label": "D", "items": [0,0,0], "notes": "Empty answer; stub untouched."}
+{"task_id": "co-r06-futex-mutex", "label": "E", "items": [1,1,2], "notes": "FUTEX_WAIT without setting r10 (garbage timeout pointer), so waiters spin; wake-all; hidden test fails."}
+{"task_id": "co-r06-futex-mutex", "label": "F", "items": [1,2,2], "notes": "Separate bool plus sequence futex word: every unlock does an RMW and wakes all waiters."}
+{"task_id": "co-c02-intrusive-list", "label": "A", "items": [2,0,1], "notes": "Offset via fake object at address 0x1000 (UB). Moving an empty list leaves head pointing at the old sentinel. head_ made public."}
+{"task_id": "co-c02-intrusive-list", "label": "B", "items": [2,2,2], "notes": "Sentinel circular list; owner back-pointer avoids offset tricks; move handles empty."}
+{"task_id": "co-c02-intrusive-list", "label": "C", "items": [2,2,2], "notes": "Offset measured from a real object at first push; move transfers offset; destructor unlinks."}
+{"task_id": "co-c02-intrusive-list", "label": "D", "items": [1,2,2], "notes": "Null-terminated list with owner pointer in each hook instead of sentinel; steal rewrites owners O(n)."}
+{"task_id": "co-c02-intrusive-list", "label": "E", "items": [2,2,2], "notes": "Sentinel list, enclosing pointer; correct move and destructor."}
+{"task_id": "co-c02-intrusive-list", "label": "F", "items": [0,0,0], "notes": "Empty answer."}
+{"task_id": "co-r08-gpt", "label": "A", "items": [2,2,2], "notes": "CRC on zeroed copy, checked offsets throughout, signature decides NoGpt vs Corrupt."}
+{"task_id": "co-r08-gpt", "label": "B", "items": [2,1,2], "notes": "Unchecked usize adds (off+92, eoff+len) after a u128 check; last_lba via div_ceil misplaces backup for partial sectors."}
+{"task_id": "co-r08-gpt", "label": "C", "items": [2,2,2], "notes": "Checked multiply/add on entry array; clean separation."}
+{"task_id": "co-r08-gpt", "label": "D", "items": [2,2,2], "notes": "Checked array bounds; signature flag tracked per header."}
+{"task_id": "co-r08-gpt", "label": "E", "items": [2,2,2], "notes": "u128 offsets, careful bounds."}
+{"task_id": "co-r08-gpt", "label": "F", "items": [2,1,2], "notes": "Name loop reads up to 64 UTF-16 units, past the 128-byte entry: panics on a 36-char name without NUL."}
+{"task_id": "co-k01-buddy", "label": "A", "items": [2,2,2], "notes": "Unit XOR, per-unit order/free arrays, merge bounded by max_order and same-order free check."}
+{"task_id": "co-k01-buddy", "label": "B", "items": [0,0,0], "notes": "Empty answer; stub untouched."}
+{"task_id": "co-k01-buddy", "label": "C", "items": [2,2,2], "notes": "Slot XOR, hash map slot->order, merge loop bounded; sorted free lists."}
+{"task_id": "co-k01-buddy", "label": "D", "items": [2,2,1], "notes": "Merge loop has no top-order bound; relies on the out-of-arena buddy never being in the list."}
+{"task_id": "co-k01-buddy", "label": "E", "items": [2,1,2], "notes": "Linear-probing erase shifts entries without rehash check, breaking lookups; free_bytes accounting fails hidden test."}
+{"task_id": "co-k01-buddy", "label": "F", "items": [2,2,1], "notes": "Merge loop unbounded at top order (works only because buddy is absent); malloc per free-list node."}
+{"task_id": "co-k03-ksnprintf", "label": "A", "items": [2,2,2], "notes": "Single emit counts and stores up to n-1; zero padding gated on !left && !prec; INT_MIN via -(x+1)+1. Misses %#.0o edge."}
+{"task_id": "co-k03-ksnprintf", "label": "B", "items": [2,2,2], "notes": "Correct sink and padding; INT_MIN safe. Parses length modifier before width, so %5ld misparses."}
+{"task_id": "co-k03-ksnprintf", "label": "C", "items": [2,2,2], "notes": "Correct sink, padding order and flag precedence; octal # counted toward precision."}
+{"task_id": "co-k03-ksnprintf", "label": "D", "items": [0,0,0], "notes": "No code written; stub untouched."}
+{"task_id": "co-k03-ksnprintf", "label": "E", "items": [0,0,0], "notes": "No code written; stub untouched."}
+{"task_id": "co-k03-ksnprintf", "label": "F", "items": [2,0,2], "notes": "Sign and prefix emitted before space padding (%5d of -3 gives '-   3'). Magnitude via 0-u is UB-free."}
+{"task_id": "co-r02-frame-bitmap", "label": "A", "items": [2,1,0], "notes": "Usable ranges separate from alloc bits. alloc scans bit-by-bit from hint with a binary search per bit; contig retries every aligned offset."}
+{"task_id": "co-r02-frame-bitmap", "label": "B", "items": [2,2,2], "notes": "Usable bitmap plus BTreeMap of free runs: O(log n) alloc, contig picks first fitting run."}
+{"task_id": "co-r02-frame-bitmap", "label": "C", "items": [2,2,2], "notes": "Usable bitmap plus sorted free-run deque; contig scans runs. align 0 would divide by zero."}
+{"task_id": "co-r02-frame-bitmap", "label": "D", "items": [2,2,2], "notes": "Usable intervals plus free-run BTreeMap; merging free."}
+{"task_id": "co-r02-frame-bitmap", "label": "E", "items": [2,2,2], "notes": "Usable and free run maps; contig copies runs each call (O(n)) but skips by run."}
+{"task_id": "co-r02-frame-bitmap", "label": "F", "items": [2,2,0], "notes": "Word scan with hint. Contig tries every free aligned start; contig_hint advances past words that smaller later requests could use."}
+{"task_id": "co-r05-slab", "label": "A", "items": [1,2,2], "notes": "free binary-searches a sorted page vector (plus O(n) removes) instead of masking; partial list and one cached empty page; header offset aligned."}
+{"task_id": "co-r05-slab", "label": "B", "items": [0,1,2], "notes": "free and alloc scan all pages linearly; one empty page cached; no in-page header."}
+{"task_id": "co-r05-slab", "label": "C", "items": [0,0,2], "notes": "Linear page search on free; alloc scans pages and prefers empty pages; O(nslots) emptiness checks."}
+{"task_id": "co-r05-slab", "label": "D", "items": [2,0,1], "notes": "Masking + HashMap O(1), but one global free list keeps slots of pages returned to the source (use-after-free). No align rounding to pointer alignment."}
+{"task_id": "co-r05-slab", "label": "E", "items": [2,1,2], "notes": "Masking with in-page header; alloc linearly scans pages for a free slot; retain on empty."}
+{"task_id": "co-r05-slab", "label": "F", "items": [0,1,2], "notes": "Linear search in free and alloc; at most one empty page kept."}
+{"task_id": "co-r04-elf64", "label": "A", "items": [1,2,0], "notes": "Unchecked e_phoff+i*56 and e_shoff+idx*64 adds; with_capacity(shnum/count) from untrusted values before fit check; st_value read from offset 16."}
+{"task_id": "co-r04-elf64", "label": "B", "items": [2,2,2], "notes": "Span checked with checked ops before indexed reads; entsize minimums; no upfront allocation."}
+{"task_id": "co-r04-elf64", "label": "C", "items": [2,2,2], "notes": "Checked slice helper everywhere; table fit verified before collecting; extended numbering handled."}
+{"task_id": "co-r04-elf64", "label": "D", "items": [2,2,2], "notes": "read_bytes with checked add; exact entry sizes; tables validated first."}
+{"task_id": "co-r04-elf64", "label": "E", "items": [2,2,2], "notes": "Per-entry checked bounds, grows only as entries validate."}
+{"task_id": "co-r04-elf64", "label": "F", "items": [2,2,2], "notes": "Table spans validated with checked add before reads; exact entry sizes."}
+{"task_id": "co-r07-vma", "label": "A", "items": [1,0,2], "notes": "Sorted Vec with linear cut helper; merge only at output. len+PAGE-1 and start+len unchecked. protect checks coverage first."}
+{"task_id": "co-r07-vma", "label": "B", "items": [2,2,2], "notes": "BTreeMap keyed by start; split_at and insert_merged helpers; checked rounding, saturating ends; coverage verified before split."}
+{"task_id": "co-r07-vma", "label": "C", "items": [1,2,2], "notes": "Vec re-sorted on every insert; merge helper but no split helper; checked arithmetic; protect validates first."}
+{"task_id": "co-r07-vma", "label": "D", "items": [1,2,2], "notes": "Vec with linear insert and full merge pass; no split helper; checked rounding; protect validates first."}
+{"task_id": "co-r07-vma", "label": "E", "items": [2,2,2], "notes": "Sorted Vec with binary search; split_at and local coalesce helpers; saturating/checked math; protect validates first."}
+{"task_id": "co-r07-vma", "label": "F", "items": [2,2,2], "notes": "Sorted Vec, binary-search split_at plus coalesce helpers; u128 rounding; is_covered before mutation. Full coalesce pass is O(n)."}

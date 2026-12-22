@@ -1,0 +1,35 @@
+{
+  "category": "planner",
+  "harness": "pi",
+  "models": [
+    "qwen4-35b-a3b",
+    "qwen4-35b-a3b-gsq"
+  ],
+  "repeats": 2,
+  "tasks": [
+    "pl-x1-schedule",
+    "pl-x2-cache",
+    "pl-x3-paging",
+    "pl-x4-buddy",
+    "pl-x5-litmus",
+    "pl-x6-rta",
+    "pl-x7-liars",
+    "pl-x8-bits",
+    "pl-p01-frame-allocator",
+    "pl-p02-async-runtime",
+    "pl-p03-journaling",
+    "pl-p04-riscv-port",
+    "pl-p05-smp-bringup",
+    "pl-p06-cap-ipc",
+    "pl-p07-cpp-to-rust",
+    "pl-p08-mpmc-queue",
+    "pl-p09-tcpip",
+    "pl-p10-latency",
+    "pl-p11-kv-store",
+    "pl-p12-wayland-shell"
+  ],
+  "task_file": "tasks/planner.yaml",
+  "ctx": 65536,
+  "max_tokens": 32768,
+  "effort": "high"
+}

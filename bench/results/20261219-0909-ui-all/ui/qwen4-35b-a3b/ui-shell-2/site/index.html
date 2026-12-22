@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horologium — desktop shell</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- wallpaper + scrim -->
+  <div id="wallpaper"></div>
+  <div id="scrim"></div>
+  <div id="accent-glow"></div>
+
+  <!-- ============ LEFT VERTICAL BAR ============ -->
+  <aside id="bar" class="clay" aria-label="bar">
+    <div class="bar-logo clay-inset" title="Horologium">
+      <span class="gothic">H</span>
+    </div>
+    <div class="bar-sep"></div>
+    <nav class="workspaces" aria-label="workspaces">
+      <span class="ws active"><i></i></span>
+      <span class="ws"><i></i></span>
+      <span class="ws"><i></i></span>
+      <span class="ws"><i></i></span>
+      <span class="ws"><i></i></span>
+    </nav>
+    <div class="bar-sep"></div>
+    <nav class="bar-apps" aria-label="apps">
+      <span class="app-btn clay" title="Mail"><span class="msr">mail</span></span>
+      <span class="app-btn clay" title="Files"><span class="msr">folder</span></span>
+      <span class="app-btn clay" title="Terminal"><span class="msr">terminal</span></span>
+      <span class="app-btn clay" title="Music"><span class="msr">music_note</span></span>
+      <span class="app-btn clay" title="Photos"><span class="msr">photo_camera</span></span>
+    </nav>
+    <div class="bar-spacer"></div>
+    <div class="bar-tray clay-inset" title="wifi · volume · battery">
+      <span class="msr tray-ic">wifi</span>
+      <span class="msr tray-ic">volume_up</span>
+      <span class="msr tray-ic">battery_full</span>
+    </div>
+    <div class="bar-batt">87%</div>
+  </aside>
+
+  <!-- ============ CENTRE PIECE: THE CLOCK ============ -->
+  <main id="centre">
+    <div id="clock-wrap">
+      <svg id="clock" viewBox="0 0 480 480" width="540" height="540" role="img" aria-label="Horologium clock">
+        <defs>
+          <radialGradient id="dialGrad" cx="38%" cy="32%" r="80%">
+            <stop offset="0%"  stop-color="#2b2731"/>
+            <stop offset="55%" stop-color="#1d1a22"/>
+            <stop offset="100%" stop-color="#121016"/>
+          </radialGradient>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"  stop-color="#3a3542"/>
+            <stop offset="45%" stop-color="#241f2b"/>
+            <stop offset="100%" stop-color="#151219"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"  stop-color="#e8c887"/>
+            <stop offset="45%" stop-color="#b98d45"/>
+            <stop offset="100%" stop-color="#7a5a26"/>
+          </linearGradient>
+          <linearGradient id="brassDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"  stop-color="#a98443"/>
+            <stop offset="100%" stop-color="#6b4d20"/>
+          </linearGradient>
+          <filter id="softDrop" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.55"/>
+          </filter>
+          <filter id="innerShade" x="-20%" y="-20%" width="140%" height="140%">
+            <feOffset dx="0" dy="3"/>
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
+          <clipPath id="moonClip"><circle cx="240" cy="141" r="26"/></clipPath>
+        </defs>
+
+        <!-- decorative gears peeking from behind -->
+        <g id="gears" opacity="0.9"></g>
+
+        <!-- astronomical rotating ring -->
+        <circle id="astro-ring" cx="240" cy="240" r="233" fill="none"
+                stroke="url(#brassDark)" stroke-width="1.5" stroke-dasharray="2 7" opacity="0.75"/>
+        <circle cx="240" cy="240" r="238" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1"/>
+
+        <!-- gothic finial -->
+        <g id="finial">
+          <circle cx="240" cy="-14" r="4" fill="url(#brass)" stroke="#3a2c10" stroke-width="1"/>
+          <path d="M222 20 C222 2 231 -7 240 -11 C249 -7 258 2 258 20 Z"
+                fill="url(#brassDark)" stroke="#3a2c10" stroke-width="1.4"/>
+          <path d="M231 18 C231 8 235 2 240 0 C245 2 249 8 249 18" fill="none"
+                stroke="#2c2010" stroke-width="1.2" opacity=".7"/>
+        </g>
+
+        <!-- case + dial -->
+        <circle cx="240" cy="240" r="226" fill="url(#ringGrad)" filter="url(#softDrop)"/>
+        <circle cx="240" cy="240" r="226" fill="none" stroke="#4a4356" stroke-opacity="0.5" stroke-width="1.5"/>
+        <circle cx="240" cy="240" r="206" fill="url(#dialGrad)"/>
+        <circle cx="240" cy="240" r="206" fill="none" stroke="#000" stroke-opacity="0.6" stroke-width="3"/>
+        <circle cx="240" cy="240" r="203" fill="none" stroke="#57506a" stroke-opacity="0.28" stroke-width="1"/>
+
+        <!-- rivets -->
+        <g id="rivets"></g>
+
+        <!-- ticks + numerals -->
+        <g id="ticks"></g>
+        <g id="numerals"></g>
+
+        <!-- month (blackletter) -->
+        <text id="month-text" x="240" y="207" text-anchor="middle" class="clock-month"></text>
+
+        <!-- complication: moon phase @ 12 -->
+        <g id="comp-moon">
+          <circle cx="240" cy="141" r="30" fill="#0d0b10" stroke="url(#brassDark)" stroke-width="2"/>
+          <circle cx="240" cy="141" r="26" fill="#151221"/>
+          <circle cx="240" cy="141" r="26" fill="#e9e4d2"/>
+          <circle id="moon-shadow" cx="240" cy="141" r="26" fill="#151221" clip-path="url(#moonClip)"/>
+          <circle cx="240" cy="141" r="30" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1"/>
+        </g>
+
+        <!-- complication: date @ 3 -->
+        <g id="comp-date">
+          <rect x="308" y="222" width="58" height="36" rx="9" fill="#0d0b10" stroke="url(#brassDark)" stroke-width="2"/>
+          <text id="date-text" x="337" y="247" text-anchor="middle" class="clock-date">13</text>
+        </g>
+
+        <!-- complication: world-time disc @ 6 -->
+        <g id="comp-world">
+          <circle cx="240" cy="339" r="36" fill="#0d0b10" stroke="url(#brassDark)" stroke-width="2"/>
+          <circle cx="240" cy="339" r="31" fill="#17131c"/>
+          <g id="world-cities"></g>
+          <line id="world-hand" x1="240" y1="339" x2="240" y2="313" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="240" cy="339" r="3.4" fill="url(#brass)"/>
+        </g>
+
+        <!-- complication: digital aperture @ 9 -->
+        <g id="comp-digital">
+          <rect x="112" y="224" width="66" height="32" rx="8" fill="#0d0b10" stroke="url(#brassDark)" stroke-width="2"/>
+          <text id="digital-text" x="145" y="246" text-anchor="middle" class="clock-digital">--:--</text>
+        </g>
+
+        <!-- hands -->
+        <g id="hand-hour">
+          <path d="M240 138 L248 208 L240 232 L232 208 Z" fill="url(#brass)" stroke="#3a2c10" stroke-width="1.4"/>
+          <path d="M240 232 L244 252 L240 262 L236 252 Z" fill="url(#brassDark)"/>
+        </g>
+        <g id="hand-min">
+          <path d="M240 96 L246.5 205 L240 234 L233.5 205 Z" fill="url(#brass)" stroke="#3a2c10" stroke-width="1.4"/>
+          <path d="M240 234 L243.5 262 L240 274 L236.5 262 Z" fill="url(#brassDark)"/>
+        </g>
+        <g id="hand-sec">
+          <line x1="240" y1="272" x2="240" y2="88" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="240" cy="272" r="6" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+        </g>
+        <circle cx="240" cy="240" r="11" fill="url(#brass)" stroke="#3a2c10" stroke-width="1.5"/>
+        <line x1="234" y1="240" x2="246" y2="240" stroke="#3a2c10" stroke-width="2"/>
+      </svg>
+      <div id="clock-caption">
+        <span id="caption-date" class="caption-date"></span>
+        <span id="caption-sub" class="caption-sub"></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ DASHBOARD DROP-DOWN ============ -->
+  <section id="dashboard" class="clay" aria-label="dashboard">
+    <header class="dash-head">
+      <div class="dash-title">
+        <span class="gothic dash-gothic">Horologium</span>
+        <span class="dash-sub">quickshell · dashboard</span>
+      </div>
+      <span class="msr dash-chev" title="collapse">expand_more</span>
+    </header>
+
+    <svg class="arch-divider" viewBox="0 0 356 20" aria-hidden="true">
+      <path d="M4 18 Q4 7 48 5 Q92 7 92 18 M132 18 Q132 7 178 5 Q224 7 224 18 M264 18 Q264 7 308 5 Q352 7 352 18"
+            fill="none" stroke="var(--brass)" stroke-width="1.5" opacity=".55" stroke-linecap="round"/>
+      <circle cx="178" cy="10" r="1.8" fill="var(--brass)" opacity=".7"/>
+    </svg>
+
+    <!-- media player -->
+    <div class="card clay-inset" id="media">
+      <div class="cover" id="cover"><span class="msr cover-gear">settings</span></div>
+      <div class="media-info">
+        <div class="track">Nunc Dimittis</div>
+        <div class="artist">The Clockwork Choir — Horologia</div>
+        <div class="progress"><div class="progress-fill" id="media-progress"></div></div>
+        <div class="ptime"><span>2:14</span><span>4:37</span></div>
+      </div>
+      <div class="media-controls">
+        <span class="msr ctrl" title="shuffle">shuffle</span>
+        <span class="msr ctrl" title="previous">skip_previous</span>
+        <span class="msr ctrl ctrl-play clay" title="play">play_arrow</span>
+        <span class="msr ctrl" title="next">skip_next</span>
+        <span class="msr ctrl ctrl-on" title="repeat">repeat</span>
+      </div>
+    </div>
+
+    <!-- system stats -->
+    <div class="stats">
+      <div class="stat clay-inset">
+        <svg viewBox="0 0 80 80" class="gauge">
+          <circle cx="40" cy="40" r="32" class="g-track"/>
+          <circle cx="40" cy="40" r="32" class="g-arc" id="g-cpu"/>
+        </svg>
+        <div class="stat-val" id="v-cpu">34%</div>
+        <div class="stat-name"><span class="msr">speed</span> CPU</div>
+      </div>
+      <div class="stat clay-inset">
+        <svg viewBox="0 0 80 80" class="gauge">
+          <circle cx="40" cy="40" r="32" class="g-track"/>
+          <circle cx="40" cy="40" r="32" class="g-arc" id="g-ram"/>
+        </svg>
+        <div class="stat-val" id="v-ram">57%</div>
+        <div class="stat-name"><span class="msr">memory</span> RAM</div>
+      </div>
+      <div class="stat clay-inset">
+        <svg viewBox="0 0 80 80" class="gauge">
+          <circle cx="40" cy="40" r="32" class="g-track"/>
+          <circle cx="40" cy="40" r="32" class="g-arc" id="g-temp"/>
+        </svg>
+        <div class="stat-val" id="v-temp">46°</div>
+        <div class="stat-name"><span class="msr">thermostat</span> TEMP</div>
+      </div>
+    </div>
+
+    <!-- calendar -->
+    <div class="card clay-inset" id="calendar">
+      <div class="cal-head">
+        <span class="cal-month" id="cal-month"></span>
+        <span class="msr cal-nav">expand_more</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ NOTIFICATIONS ============ -->
+  <section id="notifs" aria-label="notifications">
+    <div class="notif clay">
+      <span class="msr notif-ic">lock</span>
+      <div class="notif-body">
+        <div class="notif-title">Vault sealed</div>
+        <div class="notif-text">Nightly backup completed — 2.4 GB archived.</div>
+      </div>
+      <span class="notif-time">21:02</span>
+    </div>
+    <div class="notif clay">
+      <span class="msr notif-ic">mail</span>
+      <div class="notif-body">
+        <div class="notif-title">Two new letters</div>
+        <div class="notif-text">From the Guild of Watchmakers — “on escapements.”</div>
+      </div>
+      <span class="notif-time">19:44</span>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

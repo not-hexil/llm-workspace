@@ -1,0 +1,18 @@
+{
+  "category": "smoke",
+  "models": [
+    "qwen4-35b-a3b",
+    "gpt-oss-20b",
+    "gemma-4-12b"
+  ],
+  "repeats": 1,
+  "tasks": [
+    "smoke-exact",
+    "smoke-rubric",
+    "smoke-check"
+  ],
+  "task_file": "tasks/smoke.yaml",
+  "ctx": 32768,
+  "max_tokens": 4096,
+  "effort": "low"
+}

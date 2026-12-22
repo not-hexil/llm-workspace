@@ -1,0 +1,29 @@
+{
+  "category": "extraction",
+  "harness": "pi",
+  "models": [
+    "gemma-4-12b",
+    "lfm2.5-24b-a2b",
+    "gemma-4-e2b",
+    "nanbeige4.3-3b"
+  ],
+  "repeats": 2,
+  "tasks": [
+    "ex-01-acquisition",
+    "ex-02-advisory",
+    "ex-03-dependencies",
+    "ex-04-people",
+    "ex-05-incident",
+    "ex-06-research",
+    "ex-07-supply-chain",
+    "ex-08-open-source",
+    "ex-09-funding",
+    "ex-10-cloud-region",
+    "ex-11-denial",
+    "ex-12-vuln-chain"
+  ],
+  "task_file": "tasks/extraction.yaml",
+  "ctx": 32768,
+  "max_tokens": 8192,
+  "effort": "low"
+}

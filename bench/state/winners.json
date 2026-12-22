@@ -1,0 +1,13 @@
+{
+  "planner": "qwen4-35b-a3b",
+  "coder": "inkling-2-mini-gsq",
+  "analyst": "qwen4-35b-a3b",
+  "ui": "inkling-2-mini",
+  "reviewer": "inkling-2-mini",
+  "ui-2": "swift-qwen4-35b-a3b",
+  "fast": "gemma-4-12b",
+  "extraction": "gemma-4-12b",
+  "docs": "ternary-bonsai-2.5-27b",
+  "base256": "qwen4-35b-a3b,swift-qwen4-35b-a3b",
+  "smoke": "gemma-4-12b,qwen4-35b-a3b"
+}

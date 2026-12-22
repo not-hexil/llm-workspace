@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>Horologium — a dark-locked horological shell</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
+
+<div class="shell">
+
+  <!-- ───────── Top bar ───────── -->
+  <header class="topbar clay">
+    <div class="launcher">
+      <div class="medallion">
+        <span class="blackletter">H</span>
+        <span class="medallion-ring"></span>
+      </div>
+      <div class="wordmark">
+        <span class="wordmark-name">HOROLOGIUM</span>
+        <span class="wordmark-tag">a dark-locked timework</span>
+      </div>
+    </div>
+
+    <div class="date-block">
+      <span class="date-weekday" id="dateWeekday">TUESDAY</span>
+      <span class="date-line" id="dateLine">the 14th of May</span>
+    </div>
+
+    <div class="tray">
+      <span class="tray-chip temp" title="Ambient temperature">
+        <span class="mi">thermostat</span>
+        <span class="mono">21.8°</span>
+      </span>
+      <span class="tray-chip" title="Network"><span class="mi">wifi</span></span>
+      <span class="tray-chip" title="Sound"><span class="mi">volume_up</span></span>
+      <span class="tray-chip" title="Notifications"><span class="mi">notifications</span><span class="badge">2</span></span>
+      <span class="tray-sep"></span>
+      <span class="tray-chip" title="Battery 78%">
+        <span class="mi">battery_full</span>
+        <span class="mono">78%</span>
+      </span>
+      <span class="tray-chip" title="Night mode"><span class="mi accent-text">dark_mode</span></span>
+      <span class="tray-sep"></span>
+      <span class="tray-clock mono" id="trayClock">21:47</span>
+    </div>
+  </header>
+
+  <!-- ───────── Workspace rail ───────── -->
+  <nav class="rail clay" aria-label="Workspaces">
+    <div class="rail-workspaces" role="list">
+      <button class="ws" role="listitem" data-active="false" title="Workspace I">I</button>
+      <button class="ws" role="listitem" data-active="true" title="Workspace II">II
+        <span class="ws-dot"></span>
+      </button>
+      <button class="ws" role="listitem" data-active="false" title="Workspace III">III</button>
+      <button class="ws" role="listitem" data-active="false" title="Workspace IV">IV</button>
+    </div>
+    <div class="rail-sep"></div>
+    <button class="rail-btn" title="Settings"><span class="mi">settings</span></button>
+    <button class="rail-btn accent" title="Power"><span class="mi">power_settings_new</span></button>
+  </nav>
+
+  <!-- ───────── Hero: the clock ───────── -->
+  <main class="hero clay">
+    <svg class="arch" id="archSvg" aria-hidden="true"></svg>
+    <div class="rivet r-tl"></div><div class="rivet r-tr"></div>
+    <div class="rivet r-bl"></div><div class="rivet r-br"></div>
+    <svg class="gear gear-l" id="gearL" aria-hidden="true"></svg>
+    <svg class="gear gear-r" id="gearR" aria-hidden="true"></svg>
+
+    <div class="clock-wrap">
+      <svg id="clock" viewBox="0 0 480 480" role="img" aria-label="Analog clock"></svg>
+    </div>
+
+    <div class="readout">
+      <div class="digital mono" id="digitalTime">21:47</div>
+      <div class="subline" id="moonLine">Waxing gibbous · 14 May 2025</div>
+    </div>
+
+    <div class="world-strip" id="worldStrip">
+      <div class="world-cell"><span class="world-city">London</span><span class="world-time mono" data-tz="0">20:47</span></div>
+      <div class="world-sep"></div>
+      <div class="world-cell"><span class="world-city">Paris</span><span class="world-time mono" data-tz="1">21:47</span></div>
+      <div class="world-sep"></div>
+      <div class="world-cell"><span class="world-city">Tokyo</span><span class="world-time mono" data-tz="9">05:47</span></div>
+      <div class="world-sep"></div>
+      <div class="world-cell"><span class="world-city">Ganymede</span><span class="world-time mono accent" data-tz="9" data-moon="1">05:47</span></div>
+    </div>
+  </main>
+
+  <!-- ───────── Dashboard ───────── -->
+  <aside class="dashboard">
+
+    <div class="card clay calendar-card">
+      <div class="card-head">
+        <span class="dia"></span>
+        <span class="card-title" id="calMonth">MAY</span>
+        <span class="card-sub" id="calYear">2025</span>
+        <span class="dia"></span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="card clay media-card">
+      <div class="card-head">
+        <span class="dia"></span>
+        <span class="card-title">NOW PLAYING</span>
+        <span class="dia"></span>
+      </div>
+      <div class="media-body">
+        <div class="album" id="album">
+          <svg class="album-gear" viewBox="0 0 64 64" id="albumGear" aria-hidden="true"></svg>
+          <span class="album-sheen"></span>
+        </div>
+        <div class="media-info">
+          <div class="media-title">The Ninth Bell</div>
+          <div class="media-artist">Atelier du Minuit</div>
+          <div class="eq" id="eq"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="progress">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-times"><span class="mono">1:26</span><span class="mono">3:06</span></div>
+      </div>
+      <div class="transport">
+        <button class="tbtn" title="Previous"><span class="mi">skip_previous</span></button>
+        <button class="tbtn tbtn-main" title="Pause"><span class="mi">pause</span></button>
+        <button class="tbtn" title="Next"><span class="mi">skip_next</span></button>
+        <button class="tbtn tbtn-fav" title="Favorite"><span class="mi accent-text">favorite</span></button>
+      </div>
+    </div>
+
+    <div class="card clay gauges-card">
+      <div class="card-head">
+        <span class="dia"></span>
+        <span class="card-title">VITAL SIGNS</span>
+        <span class="dia"></span>
+      </div>
+      <div class="gauges" id="gauges"></div>
+    </div>
+
+    <div class="notifications">
+      <div class="notif clay">
+        <div class="notif-icon"><span class="mi">tune</span></div>
+        <div class="notif-body">
+          <div class="notif-top"><span class="notif-app">HOROLOGIUM</span><span class="notif-time">12m</span></div>
+          <div class="notif-title">Wristlet calibrated</div>
+          <div class="notif-text">The stranger's timepiece is true — drift 0.3s a day.</div>
+        </div>
+      </div>
+      <div class="notif clay">
+        <div class="notif-icon"><span class="mi">bedtime</span></div>
+        <div class="notif-body">
+          <div class="notif-top"><span class="notif-app">ASTRAL ALMANAC</span><span class="notif-time">1h</span></div>
+          <div class="notif-title">Autumn shower peaks tonight</div>
+          <div class="notif-text">The stars align at midnight — the brass almanac approves.</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

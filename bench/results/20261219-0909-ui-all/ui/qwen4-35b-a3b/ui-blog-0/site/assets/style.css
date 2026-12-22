@@ -1,0 +1,558 @@
+/* ============================================================
+   Field Notes from the Interior
+   A field-journal / survey-map theme: paper, ink, contour lines,
+   and noise that has learned to keep its edges.
+   ============================================================ */
+
+/* ---------- type ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('fonts/Fraunces.ttf') format('truetype-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('fonts/CormorantGaramond.ttf') format('truetype-variations');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('fonts/CormorantGaramond-Italic.ttf') format('truetype-variations');
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cinzel';
+  src: url('fonts/Cinzel.ttf') format('truetype-variations');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('fonts/IMFellEnglish.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  src: url('fonts/IMFellEnglish-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'UnifrakturMaguntia';
+  src: url('fonts/UnifrakturMaguntia.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- tokens ---------- */
+:root {
+  --paper: #f4efe2;
+  --paper-2: #ece4d0;
+  --ink: #2e2a20;
+  --ink-soft: #5f5847;
+  --rule: rgba(94, 86, 64, 0.55);
+  --rule-faint: rgba(94, 86, 64, 0.28);
+  --rust: #a04b26;
+  --rust-deep: #7c3a1e;
+  --contour: #8f8264;
+  --night: #26231b;
+  --cream: #f1ead8;
+  --cream-soft: #cfc6ae;
+  --grid: rgba(122, 106, 70, 0.075);
+  --serif-body: 'IM Fell English', 'Noto Serif', Georgia, serif;
+  --serif-display: 'Cormorant Garamond', 'Noto Serif', Georgia, serif;
+  --caps: 'Cinzel', 'Noto Serif', serif;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif-body);
+  font-size: 16px;
+  line-height: 1.7;
+  background-color: var(--paper);
+  /* faint paper grain over a surveyor's grid */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, transparent 0 95px, var(--grid) 95px 96px),
+    repeating-linear-gradient(90deg, transparent 0 95px, var(--grid) 95px 96px);
+  overflow-x: clip;
+}
+
+::selection { background: rgba(160, 75, 38, 0.22); }
+
+a:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+}
+
+svg { display: block; }
+
+/* ---------- the sheet (map neatline) ---------- */
+.sheet {
+  position: relative;
+  max-width: 1120px;
+  margin: clamp(10px, 2.5vw, 30px) auto;
+  border: 1px solid var(--rule);
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--rule-faint);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* edge ruler ticks, like the margin of a survey sheet */
+.ruler {
+  height: 13px;
+  margin: 20px clamp(20px, 5.5vw, 68px) 0;
+  background-image:
+    repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(90deg, rgba(94, 86, 64, 0.85) 0 1px, transparent 1px 60px);
+  background-size: auto 6px, auto 13px;
+  background-position: bottom left;
+  background-repeat: repeat-x;
+}
+
+/* ---------- masthead ---------- */
+.masthead {
+  position: relative;
+  overflow: hidden;
+  padding: 24px clamp(20px, 5.5vw, 68px) clamp(30px, 5vw, 56px);
+}
+.masthead > * { position: relative; z-index: 1; }
+
+.masthead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  font-family: var(--caps);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--rule-faint);
+  padding-bottom: 14px;
+}
+
+.bg-contours {
+  position: absolute;
+  z-index: 0;
+  top: -46px;
+  right: -60px;
+  width: min(540px, 62%);
+  height: auto;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+h1.site-title {
+  font-family: 'Fraunces', serif;
+  font-variation-settings: 'opsz' 144, 'WONK' 1;
+  font-weight: 560;
+  font-size: clamp(2.4rem, 7.2vw, 5.1rem);
+  line-height: 1.0;
+  letter-spacing: -0.015em;
+  margin: clamp(34px, 6vw, 66px) 0 0;
+}
+
+.tagline {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 44ch;
+  margin: 24px 0 0;
+}
+
+/* ---------- hero plate: noise resolving into contour ---------- */
+.hero-plate { margin: clamp(30px, 5vw, 52px) 0 0; }
+.hero-plate svg { width: 100%; height: auto; }
+.hero-plate figcaption {
+  margin-top: 12px;
+  font-family: var(--caps);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ---------- entries ---------- */
+.entries { padding: 10px clamp(20px, 5.5vw, 68px) clamp(44px, 6vw, 76px); }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 12px;
+}
+.section-head h2 {
+  margin: 0;
+  font-family: var(--caps);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.section-head span {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: clamp(14px, 3vw, 38px);
+  padding: clamp(28px, 4vw, 42px) 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.entry:last-of-type { border-bottom: 0; }
+
+.entry-no {
+  font-family: 'Fraunces', serif;
+  font-variation-settings: 'opsz' 60;
+  font-weight: 500;
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+.entry-no .no-label {
+  display: block;
+  font-family: var(--caps);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 8px;
+}
+.entry-no .no-sheet {
+  display: block;
+  font-family: var(--caps);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-top: 10px;
+}
+
+.entry h3 {
+  margin: 0;
+  font-family: var(--serif-display);
+  font-weight: 600;
+  font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+  line-height: 1.12;
+}
+.entry h3 a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(160, 75, 38, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.entry h3 a:hover { color: var(--rust-deep); text-decoration-color: var(--rust); }
+
+.entry-meta {
+  margin: 12px 0 0;
+  font-family: var(--caps);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.entry-excerpt {
+  margin: 14px 0 0;
+  max-width: 60ch;
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.entry-cta {
+  display: inline-block;
+  margin-top: 18px;
+  font-family: var(--caps);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rust);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(160, 75, 38, 0.45);
+  padding-bottom: 3px;
+}
+.entry-cta:hover { color: var(--rust-deep); border-bottom-color: var(--rust-deep); }
+
+.entry-status {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 6px 12px;
+  border: 1px dashed var(--rule);
+  font-family: var(--caps);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.entry.is-pending .entry-no { opacity: 0.75; }
+
+/* ---------- colophon / footer ---------- */
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 36px;
+  background: var(--night);
+  color: var(--cream);
+  padding: 30px clamp(20px, 5.5vw, 68px) 34px;
+  font-family: var(--caps);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.colophon a {
+  color: var(--cream);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(241, 234, 216, 0.4);
+  padding-bottom: 2px;
+}
+.colophon a:hover { color: #fff; border-bottom-color: #fff; }
+.colophon .fine {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--cream-soft);
+}
+
+/* ============================================================
+   POST PAGE
+   ============================================================ */
+.post-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule-faint);
+  font-family: var(--caps);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.back-link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(160, 75, 38, 0.5);
+  padding-bottom: 2px;
+}
+.back-link:hover { color: var(--rust-deep); border-bottom-color: var(--rust-deep); }
+
+.post-header {
+  position: relative;
+  overflow: hidden;
+  padding: 24px clamp(20px, 5.5vw, 68px) clamp(28px, 4.5vw, 48px);
+}
+.post-header > * { position: relative; z-index: 1; }
+
+.kicker {
+  margin: clamp(28px, 5vw, 48px) 0 0;
+  font-family: var(--caps);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.post-header h1 {
+  margin: 16px 0 0;
+  font-family: var(--serif-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 6vw, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  max-width: 17ch;
+}
+
+.post-meta {
+  margin: 20px 0 0;
+  font-family: var(--caps);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ---------- prose ---------- */
+.prose {
+  max-width: 37rem;
+  margin: 0 auto;
+  padding: clamp(30px, 5vw, 52px) clamp(20px, 5.5vw, 68px) clamp(44px, 6vw, 68px);
+  font-size: 1.19rem;
+  line-height: 1.85;
+}
+.prose p { margin: 0 0 1.35em; }
+
+.prose > p.first::first-letter {
+  font-family: 'UnifrakturMaguntia', serif;
+  font-size: 4.9em;
+  line-height: 0.78;
+  float: left;
+  padding: 0.07em 0.16em 0 0;
+  color: var(--rust-deep);
+}
+
+.prose strong { font-weight: 700; }
+
+/* marginalia: field notes in the gutter */
+.marginalia {
+  margin: 0 0 1.7em;
+  padding-left: 1em;
+  border-left: 2px solid var(--rust);
+  max-width: 30rem;
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.04rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.marginalia::before {
+  content: "✎ ";
+  font-style: normal;
+  color: var(--rust);
+}
+
+@media (min-width: 1100px) {
+  .marginalia {
+    float: right;
+    clear: right;
+    width: 12rem;
+    max-width: none;
+    margin: 0.4em -12.6rem 1.2em 2rem;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid rgba(160, 75, 38, 0.4);
+    padding-top: 0.65em;
+  }
+}
+
+/* the quoted field note */
+.prose blockquote {
+  margin: 2.4em 0;
+  padding: 1.5em 1.7em 1.6em;
+  background: var(--paper-2);
+  border-left: 3px solid var(--rust);
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+.prose blockquote .q-label {
+  display: block;
+  margin-bottom: 0.9em;
+  font-family: var(--caps);
+  font-style: normal;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+/* the practical list: numbered survey points */
+.prose ol.survey-list {
+  list-style: none;
+  counter-reset: point;
+  margin: 0 0 1.7em;
+  padding: 0;
+}
+.prose ol.survey-list li {
+  counter-increment: point;
+  position: relative;
+  padding-left: 3.1em;
+  margin-bottom: 1.05em;
+}
+.prose ol.survey-list li::before {
+  content: counter(point);
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 2em;
+  height: 2em;
+  border: 1px solid var(--ink-soft);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--caps);
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* finis ornament */
+.finis {
+  margin: 3.6em 0 0.5em;
+  text-align: center;
+}
+.finis svg { width: 88px; height: auto; margin: 0 auto; }
+.finis p {
+  margin: 16px 0 0;
+  font-family: var(--caps);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 700px) {
+  .entry { grid-template-columns: 1fr; gap: 10px; }
+  .entry-no { display: flex; align-items: baseline; gap: 12px; }
+  .entry-no .no-label, .entry-no .no-sheet { margin: 0; }
+  .bg-contours { width: 78%; top: -20px; right: -70px; opacity: 0.4; }
+}

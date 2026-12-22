@@ -1,0 +1,28 @@
+# Pipeline smoke test: one exact-answer task, one rubric task, one sandboxed Rust check.
+tasks:
+  - id: smoke-exact
+    prompt: |
+      A process has 3 threads. Each thread takes a ticket spinlock 4 times and releases it each time.
+      How many times in total is the lock acquired?
+    answer: ["12"]
+  - id: smoke-rubric
+    prompt: |
+      In 3 bullets, explain why a ticket spinlock is fairer than a test-and-set spinlock.
+    rubric:
+      - "Mentions FIFO ordering of waiters via next/serving counters"
+      - "Mentions that test-and-set lets a waiter starve"
+      - "No incorrect claims"
+  - id: smoke-check
+    files: [fixtures/coder/smoke-add/src/lib.rs]
+    prompt: |
+      Implement sat_add in src/lib.rs so the tests pass. Keep the tests module.
+      Return the COMPLETE src/lib.rs in one ```rust code block.
+    agent_prompt: |
+      Implement sat_add in src/lib.rs so the tests pass. Keep the tests module.
+    check:
+      fixture: fixtures/coder/smoke-add
+      file: src/lib.rs
+      cmd: cargo test --offline -q 2>&1
+      timeout: 180
+    rubric:
+      - "Uses u8::saturating_add or an equivalent overflow-safe check"

@@ -1,0 +1,157 @@
+# Every model the benchmark knows about. bench.py derives downloads, llama-swap entries and
+# prune safety from this file: a model is only deleted when no remaining category lists it
+# and it is not live.
+#
+#   source.hf:    "repo:TAG" loaded with -hf (downloaded by a throwaway CPU-only llama-server)
+#   source.files: hf-download include patterns + the -m / --ple paths under models/manual/<id>/
+#   moe_layers:   starting --n-cpu-moe (bench.py fit tunes it); omit for dense / all-GPU models
+#   family:       picks the reasoning-effort kwargs (EFFORT below)
+#   live:         part of the production lineup: never pruned, config entry never rewritten
+
+models:
+  # ---------------- live lineup ----------------
+  qwen4-35b-a3b:
+    live: true
+    source: {hf: "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL"}
+    family: qwen4
+    flags: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --no-mmproj"
+    moe_layers: 25
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0"
+  gpt-oss-20b:
+    source: {hf: "ggml-org/gpt-oss-20b-GGUF"}
+    family: gpt-oss
+    sampling: "--temp 1.0 --top-p 1.0 --top-k 0"
+  gemma-4-12b:
+    live: true
+    source: {hf: "unsloth/gemma-4-12b-it-GGUF:UD-Q4_K_XL"}
+    family: gemma4
+    vision: true
+    flags: "--spec-type draft-mtp --spec-draft-n-max 4"
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 64"
+
+  # ---------------- challengers ----------------
+  qwen4-35b-a3b-gsq:
+    source:
+      repo: ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF
+      include: ["*Q4_K_S*.gguf", "ngram/*BF16*"]
+      model: Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf
+      ple: ngram/Qwen4-35B-A3B-ngram-BF16.gguf
+    family: qwen4
+    flags: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --no-mmproj"
+    moe_layers: 25
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0"
+  swift-qwen4-35b-a3b:
+    live: true       # wired live 2026-12-22 (phase 1 winner)
+    source:          # FDM download into models/manual/swift-qwen4-35b-a3b/ (see state/fdm-urls.txt)
+      repo: ukisai/Swift-Qwen4-35B-A3B-GGUF
+      model: Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf
+      files: {Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf: 23664328672, Swift-Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf: 11520258240}
+    family: qwen4
+    flags: "--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --no-mmproj"
+    moe_layers: 25
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0"
+  inkling-2-mini:
+    live: true       # wired live 2026-12-22 (phase 1 winner)
+    source:          # FDM download into models/manual/inkling-2-mini/ (see state/fdm-urls.txt)
+      repo: unsloth/Inkling-2-Mini-GGUF
+      model: Inkling-2-Mini-UD-Q3_K_XL.gguf
+      files: {Inkling-2-Mini-UD-Q3_K_XL.gguf: 13631779296}
+    family: inkling
+    flags: "--no-mmproj"
+    sampling: "--temp 1.0"                              # generation_config.json
+  inkling-2-mini-gsq:
+    live: true       # wired live 2026-12-22 (phase 1 winner)
+    source: {hf: "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF:IQ3_S"}
+    family: inkling
+    flags: "--no-mmproj"
+    sampling: "--temp 1.0"
+  gemma-4-26b-a4b:
+    source:          # FDM download into models/manual/gemma-4-26b-a4b/ (see state/fdm-urls.txt)
+      repo: unsloth/gemma-4-26B-A4B-it-GGUF
+      model: gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+      files: {gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf: 17010980576}
+    family: gemma4
+    flags: "--no-mmproj"
+    moe_layers: 8
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 64"
+  gemma-4-26b-a4b-gpu:
+    source: {hf: "unsloth/gemma-4-26B-A4B-it-GGUF:UD-Q3_K_XL"}
+    family: gemma4
+    flags: "--no-mmproj"
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 64"
+  ornith-1.5-35b-a3b:
+    source:          # FDM download into models/manual/ornith-1.5-35b-a3b/ (see state/fdm-urls.txt)
+      repo: ornith-ai/Ornith-1.5-35B-A3B-GGUF
+      model: Ornith-1.5-35B-Q4_K_M.gguf
+      files: {Ornith-1.5-35B-Q4_K_M.gguf: 21713463040}
+    family: ornith
+    flags: "--no-mmproj"
+    moe_layers: 20
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 20"     # generation_config.json
+  flint-v1.1:
+    source: {hf: "unsloth/flint-v1.1-GGUF:UD-Q4_K_XL"}
+    family: flint
+    moe_layers: 14
+    sampling: ""
+  ternary-bonsai-2.5-27b:
+    live: true       # wired live 2026-12-22 as docs (best phase 1 document writer)
+    source: {hf: "prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Q2_0-mtp"}
+    family: qwen3.8
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0"
+  muse-glimmer-30b:
+    source: {hf: "unsloth/Muse-Glimmer-30B-GGUF:UD-Q3_K_XL"}
+    family: glimmer
+    flags: "--no-mmproj --cache-type-k q8_0 --cache-type-v q8_0"
+    sampling: ""
+  gemma-4-e2b:
+    source: {hf: "unsloth/gemma-4-E2B-it-GGUF:Q8_0"}
+    family: gemma4
+    vision: true
+    sampling: "--temp 1.0 --top-p 0.95 --top-k 64"
+  lfm2.5-24b-a2b:
+    source: {hf: "unsloth/LFM2.5-24B-A2B-GGUF:UD-Q3_K_XL"}
+    family: lfm
+    sampling: ""
+  nanbeige4.3-3b:
+    source: {hf: "Nanbeige/Nanbeige4.3-3B-GGUF:Q8_0"}
+    family: nanbeige
+    sampling: ""
+
+# Reasoning-effort kwargs per family. Families not listed run with their template default;
+# fit records what each template supports, and entries get added before a category runs.
+effort:
+  qwen4:   {off: {reasoning_effort: "off"}, low: {reasoning_effort: low}, medium: {reasoning_effort: high},
+            high: {reasoning_effort: high}, max: {reasoning_effort: xhigh}}
+  qwen3.8: {off: {enable_thinking: false}, low: {reasoning_effort: low}, medium: {reasoning_effort: medium},
+            high: {reasoning_effort: xhigh}, max: {reasoning_effort: xhigh}}
+  # Gemma 4: thinking is on/off only (enable_thinking). Off for low effort, on from medium up.
+  gemma4:  {off: {enable_thinking: false}, low: {enable_thinking: false}, medium: {enable_thinking: true},
+            high: {enable_thinking: true}, max: {enable_thinking: true}}
+  gpt-oss: {off: {reasoning_effort: low}, low: {reasoning_effort: low}, medium: {reasoning_effort: medium},
+            high: {reasoning_effort: high}, max: {reasoning_effort: high}}
+
+# Category order, context (fixed for every model in a category), output budget, and members.
+# The first member is the incumbent ("none" categories have no incumbent).
+categories:
+  planner:   {ctx: 65536,  max_tokens: 32768, effort: high,
+              models: [qwen4-35b-a3b, qwen4-35b-a3b-gsq, swift-qwen4-35b-a3b, inkling-2-mini, gemma-4-26b-a4b, ornith-1.5-35b-a3b]}
+  coder:     {ctx: 65536,  max_tokens: 32768, effort: high, repeats: 1,
+              models: [flint-v1.1, inkling-2-mini, inkling-2-mini-gsq, ornith-1.5-35b-a3b, swift-qwen4-35b-a3b, qwen4-35b-a3b]}
+  analyst:   {ctx: 65536,  max_tokens: 32768, effort: high,
+              models: [qwen4-35b-a3b, swift-qwen4-35b-a3b, ternary-bonsai-2.5-27b]}
+  reviewer:  {ctx: 65536,  max_tokens: 32768, effort: high,
+              models: [gpt-oss-20b, gemma-4-26b-a4b-gpu, muse-glimmer-30b, inkling-2-mini, inkling-2-mini-gsq, ternary-bonsai-2.5-27b]}
+  ui:        {ctx: 65536,  max_tokens: 32768, effort: medium, repeats: 3,   # only 2 tasks: more samples
+              models: [qwen4-35b-a3b, swift-qwen4-35b-a3b, gemma-4-26b-a4b, muse-glimmer-30b, inkling-2-mini, ornith-1.5-35b-a3b]}
+  # Speed-only categories (no tasks): 256K context, MTP (built-in next-token head) on vs off.
+  mtp256:    {ctx: 262144, max_tokens: 512, effort: off, extra: "--spec-type draft-mtp",
+              models: [qwen4-35b-a3b, qwen4-35b-a3b-gsq, swift-qwen4-35b-a3b]}
+  base256:   {ctx: 262144, max_tokens: 512, effort: off,
+              models: [qwen4-35b-a3b, qwen4-35b-a3b-gsq, swift-qwen4-35b-a3b]}
+  fast:      {ctx: 131072, max_tokens: 8192,  effort: low,
+              models: [gemma-4-12b, gemma-4-e2b, lfm2.5-24b-a2b, ternary-bonsai-2.5-27b],   # nanbeige dropped 2026-12-22: looped 44-layer KV needs ~12.5 GB at 128K, spills to CPU (5.8 tok/s)
+              text_only: [lfm2.5-24b-a2b, ternary-bonsai-2.5-27b]}
+  extraction: {ctx: 32768, max_tokens: 8192,  effort: low,
+              models: [gemma-4-12b, lfm2.5-24b-a2b, gemma-4-e2b, nanbeige4.3-3b]}
+  smoke:     {ctx: 32768,  max_tokens: 4096,  effort: low,
+              models: [qwen4-35b-a3b, gpt-oss-20b, gemma-4-12b]}

@@ -1,0 +1,144 @@
+{"task_id": "pl-p01-frame-allocator", "label": "A", "items": [2,2,2,1,2,2], "notes": "Shadow-mode migration, trailing_zeros decomposition, sub-4GiB second instance; locking only implied by lock() call."}
+{"task_id": "pl-p01-frame-allocator", "label": "B", "items": [1,1,2,0,2,1], "notes": "Page array allocated via bitmap; power-of-two split ignores alignment; no SMP; no DMA zone."}
+{"task_id": "pl-p01-frame-allocator", "label": "C", "items": [1,1,2,1,1,0], "notes": "Wrong buddy formula (XOR 2^k-1); order 10 called 1GiB (false); split ignores alignment; dual allocator switch good."}
+{"task_id": "pl-p01-frame-allocator", "label": "D", "items": [1,2,2,0,2,1], "notes": "Solid aligned split and proptest invariants; no locking; no DMA zone; order-18 size misstated."}
+{"task_id": "pl-p01-frame-allocator", "label": "E", "items": [2,2,2,0,1,1], "notes": "Static state table, correct XOR merge code; no host tests, no SMP, no DMA zone."}
+{"task_id": "pl-p01-frame-allocator", "label": "F", "items": [2,1,2,1,2,2], "notes": "DMA zone, shadow mismatch mode, metadata carved first; coalesce snippet buggy; SMP only as a note."}
+{"task_id": "pl-p01-frame-allocator", "label": "G", "items": [1,1,2,1,2,0], "notes": "Uses std::alloc in kernel M1; 2^24 frames wrong; huge-page orders wrong (order 9 = 1 MiB); confused DMA contiguity."}
+{"task_id": "pl-p01-frame-allocator", "label": "H", "items": [2,2,2,1,2,2], "notes": "Static BSS metadata, greedy aligned init, facade with cmdline backend, 4GiB DMA zone; single-CPU lock only."}
+{"task_id": "pl-p01-frame-allocator", "label": "I", "items": [0,2,1,0,2,1], "notes": "BTreeSet free lists need a heap inside the frame allocator (bootstrap violation); no SMP; no DMA zone."}
+{"task_id": "pl-p01-frame-allocator", "label": "J", "items": [2,2,2,1,2,1], "notes": "Static per-order bitmaps, correct split/merge math, staged backend switch; single global lock; no DMA zone."}
+{"task_id": "pl-p01-frame-allocator", "label": "K", "items": [1,2,2,0,2,2], "notes": "Trait seam, dma32 zone split at 4GiB, sanity gate; bitmap storage origin unstated; no locking."}
+{"task_id": "pl-p01-frame-allocator", "label": "L", "items": [1,1,2,0,2,2], "notes": "16MiB DMA pool, LAST flag against hole merges; coalesce condition wrong; no SMP; unaligned head handled by order-0 runs."}
+{"task_id": "pl-p02-async-runtime", "label": "A", "items": [0,0,0,0,0,0], "notes": "No answer: stopped after 'Let me check the Rust version directly.'"}
+{"task_id": "pl-p02-async-runtime", "label": "B", "items": [0,0,0,0,0,0], "notes": "Error: context overflow, no answer."}
+{"task_id": "pl-p02-async-runtime", "label": "C", "items": [1,1,1,1,0,0], "notes": "Generic component list; no shutdown, no single-thread-first order, no tests."}
+{"task_id": "pl-p02-async-runtime", "label": "D", "items": [0,2,1,2,1,2], "notes": "Drops epoll for blocking I/O; excellent wake state machine and Send bounds, phased tests."}
+{"task_id": "pl-p02-async-runtime", "label": "E", "items": [1,1,2,1,1,1], "notes": "Good lost-wakeup and ET/LT discussion; raw-pointer waker; no shutdown or Send bounds."}
+{"task_id": "pl-p02-async-runtime", "label": "F", "items": [1,1,2,2,1,1], "notes": "Solid invariants and Send; fd-keyed map; build order starts at reactor; no shutdown plan."}
+{"task_id": "pl-p02-async-runtime", "label": "G", "items": [1,1,2,1,1,1], "notes": "Good hang/UB list incl. EINTR; task modeled as FnMut oddly; no Send bounds."}
+{"task_id": "pl-p02-async-runtime", "label": "H", "items": [1,2,2,1,2,2], "notes": "Correct Arc vtable, LT vs ET, shutdown order, single-thread block_on first; no Send bounds."}
+{"task_id": "pl-p02-async-runtime", "label": "I", "items": [0,2,1,2,2,2], "notes": "Thread-per-connection bridges instead of epoll; excellent waker vtable, race windows, shutdown."}
+{"task_id": "pl-p02-async-runtime", "label": "J", "items": [1,1,2,1,2,1], "notes": "register(fd, token, interest) but waker unparks threads; good risk table and shutdown ordering."}
+{"task_id": "pl-p02-async-runtime", "label": "K", "items": [2,1,2,1,2,2], "notes": "Generation tokens in data.u64, timer/epoll timeout, shutdown order, Miri on mock reactor; no Send bounds."}
+{"task_id": "pl-p02-async-runtime", "label": "L", "items": [1,1,1,1,0,0], "notes": "Claims libc accessible via std (false); mpsc receiver for a pool; no shutdown or tests."}
+{"task_id": "pl-p03-journaling", "label": "A", "items": [2,2,1,1,1,1], "notes": "Clean layout and data-first barriers; idempotence, full-journal handling and exhaustive crash points missing."}
+{"task_id": "pl-p03-journaling", "label": "B", "items": [2,1,2,2,2,1], "notes": "Good layout/recovery/checkpoint; lifecycle muddled (copies old contents, contradicts ordering); phase-based crash tests."}
+{"task_id": "pl-p03-journaling", "label": "C", "items": [1,0,1,1,2,1], "notes": "Misdefines ordered mode (slot reuse, not data-before-commit); single flush after commit; odd descriptor layout."}
+{"task_id": "pl-p03-journaling", "label": "D", "items": [2,2,2,2,2,2], "notes": "Rigorous: R1-R8 barriers, absolute-image idempotent replay, force-checkpoint before wrap, crash at every flush plus TLA+."}
+{"task_id": "pl-p03-journaling", "label": "E", "items": [1,2,2,2,1,2], "notes": "No journal head/tail superblock by design; good barrier sequence and write-log crash enumeration with missing-barrier mutant."}
+{"task_id": "pl-p03-journaling", "label": "F", "items": [2,2,2,1,2,2], "notes": "Strong overall, but journals the pre-image (before copy) while replaying it as redo: recovery would revert committed metadata."}
+{"task_id": "pl-p03-journaling", "label": "G", "items": [1,2,2,2,2,2], "notes": "Commit point is a dual JSB update instead of commit blocks; thorough barriers and exhaustive barrier-cut sweeps."}
+{"task_id": "pl-p03-journaling", "label": "H", "items": [2,2,1,0,1,1], "notes": "Recovery writes commit blocks itself and replays descriptors without checking for a commit (wrong); stores old blocks."}
+{"task_id": "pl-p03-journaling", "label": "I", "items": [2,2,2,2,1,1], "notes": "Correct ordering table and recovery; space reclamation and crash enumeration thin."}
+{"task_id": "pl-p03-journaling", "label": "J", "items": [0,0,0,0,0,0], "notes": "No answer: only a preamble saying it will write the plan."}
+{"task_id": "pl-p03-journaling", "label": "K", "items": [2,2,2,2,2,1], "notes": "Complete jbd2-style design incl. freed-block reuse hazard and orphan list; named crash points rather than every write."}
+{"task_id": "pl-p03-journaling", "label": "L", "items": [2,2,1,1,1,1], "notes": "Correct basic flow but waits on I/O completion instead of FLUSH/FUA; recovery and checkpointing thin."}
+{"task_id": "pl-p04-riscv-port", "label": "A", "items": [0,2,1,0,0,1], "notes": "M-mode boot with mhartid, no OpenSBI; claims PL011 UART on virt (false, it is ns16550); no HSM/sfence.vma."}
+{"task_id": "pl-p04-riscv-port", "label": "B", "items": [0,1,1,0,0,1], "notes": "a0/a1 swapped; PL011 at a made-up address; 'Sv48 3-level 39-bit' wrong; nonsense CSR names."}
+{"task_id": "pl-p04-riscv-port", "label": "C", "items": [2,2,2,1,2,1], "notes": "Accurate virt map and abstraction table, HSM and sfence.vma; hardcodes devices before DTB; no GDB step."}
+{"task_id": "pl-p04-riscv-port", "label": "D", "items": [2,2,2,2,2,1], "notes": "Correct a0/a1, OpenSBI S-mode decision, DTB + 16550, Sstc, HSM; CI on both but no GDB."}
+{"task_id": "pl-p04-riscv-port", "label": "E", "items": [0,2,2,1,0,0], "notes": "Generic table; no SBI boot, DT, HSM or CI."}
+{"task_id": "pl-p04-riscv-port", "label": "F", "items": [1,2,2,2,2,1], "notes": "Good DT parser and HSM; S-mode entry only implied; minor scause code error."}
+{"task_id": "pl-p04-riscv-port", "label": "G", "items": [0,2,1,1,1,1], "notes": "Machine-mode kernel, wrong firmware address; no DT or HSM."}
+{"task_id": "pl-p04-riscv-port", "label": "H", "items": [1,2,2,2,1,2], "notes": "Correct a0/a1, DTB memory, GDB stub and dual-arch CI; leans to bare M-mode; no HSM."}
+{"task_id": "pl-p04-riscv-port", "label": "I", "items": [0,2,1,1,1,1], "notes": "Claims riscv64gc has no F/D (false); M-mode only, no SBI or DT."}
+{"task_id": "pl-p04-riscv-port", "label": "J", "items": [1,2,1,1,0,1], "notes": "OpenSBI vs bare decision noted; 'harts via PLIC boot config' wrong; no DT parsing."}
+{"task_id": "pl-p04-riscv-port", "label": "K", "items": [0,2,2,1,0,0], "notes": "Brief; self-managed M-to-S transition, no DT, SMP, or CI."}
+{"task_id": "pl-p04-riscv-port", "label": "L", "items": [1,2,2,1,1,1], "notes": "Correct a0/a1 and abstraction seams, GDB check; DTB optional, no HSM, no dual-arch CI."}
+{"task_id": "pl-p05-smp-bringup", "label": "A", "items": [1,2,1,1,2,2], "notes": "Good per-CPU GS/GDT/TSS and lockdep; AP wake protocol vague (no INIT-SIPI-SIPI or real-mode trampoline); no TLB shootdown."}
+{"task_id": "pl-p05-smp-bringup", "label": "B", "items": [2,1,1,1,1,1], "notes": "Strong MADT, 0x8000 trampoline, INIT-SIPI-SIPI and LAPIC timer switch; keeps GDT/TSS shared; scheduler and lockdep thin."}
+{"task_id": "pl-p05-smp-bringup", "label": "C", "items": [2,2,2,1,1,2], "notes": "Thorough: per-CPU TSS/GDT, IPI and TLB shootdown, memory-ordering handshake, lockdep plus MTTCG stress; no irq-disable/sleep rule."}
+{"task_id": "pl-p05-smp-bringup", "label": "D", "items": [2,2,2,1,2,2], "notes": "Complete ordered plan; global sched lock first, TLB shootdown, -smp 1/2/4/8 sweep, gdb; lock rules generic."}
+{"task_id": "pl-p05-smp-bringup", "label": "E", "items": [1,2,1,1,2,1], "notes": "SIPI vector math wrong (>>8); IRQ-safe spinlocks noted; no TLB shootdown; no lockdep."}
+{"task_id": "pl-p05-smp-bringup", "label": "F", "items": [2,2,0,1,0,1], "notes": "Good trampoline and per-CPU detail; no LAPIC timer, TLB shootdown or scheduler run-queues."}
+{"task_id": "pl-p05-smp-bringup", "label": "G", "items": [1,2,2,1,2,1], "notes": "Good checkpoints and TLB shootdown; INIT/SIPI details wrong (3 SIPIs, BSP APIC ID); no lockdep."}
+{"task_id": "pl-p05-smp-bringup", "label": "H", "items": [1,1,0,1,1,1], "notes": "Invents CPUID long-mode-startup bit and a 'deferred startup' method; wrong INIT vector; no LAPIC timer or TLB shootdown."}
+{"task_id": "pl-p05-smp-bringup", "label": "I", "items": [1,1,1,1,2,1], "notes": "CPUID not MADT; generic; TLB shootdown and lock graph mentioned; no LAPIC timer or QEMU testing."}
+{"task_id": "pl-p05-smp-bringup", "label": "J", "items": [1,1,1,1,2,1], "notes": "Generic; no MADT; KASAN/lockdep suggested without hobby feasibility; no QEMU -smp."}
+{"task_id": "pl-p05-smp-bringup", "label": "K", "items": [0,0,0,0,0,0], "notes": "Empty answer."}
+{"task_id": "pl-p05-smp-bringup", "label": "L", "items": [0,0,0,0,0,0], "notes": "Only a preamble; no plan delivered."}
+{"task_id": "pl-p06-cap-ipc", "label": "A", "items": [2,1,2,2,1,2], "notes": "Solid CSpace/rights, phased shim with leaf-first migration, strong tests; no explicit reply cap; inline words but no register fast path."}
+{"task_id": "pl-p06-cap-ipc", "label": "B", "items": [2,1,1,2,0,2], "notes": "Strong cap table and tests; endpoints send/recv only, transfer by syscall not message; no fast path."}
+{"task_id": "pl-p06-cap-ipc", "label": "C", "items": [1,2,1,1,0,2], "notes": "Badges and reply caps right; attenuation implicit; migration brief; no fast path."}
+{"task_id": "pl-p06-cap-ipc", "label": "D", "items": [2,2,1,1,0,2], "notes": "Reply cap, transfer via IPC; revocation hedged; migration lacks per-server order; no fast path."}
+{"task_id": "pl-p06-cap-ipc", "label": "E", "items": [2,1,0,2,1,2], "notes": "Good shim with PID badge and adapters; no revocation strategy; 256B inline plus VMO."}
+{"task_id": "pl-p06-cap-ipc", "label": "F", "items": [2,1,1,2,0,2], "notes": "Clear rights lattice and server-by-server migration; transfer via grant syscall only; no fast path."}
+{"task_id": "pl-p06-cap-ipc", "label": "G", "items": [2,1,2,2,1,2], "notes": "Caps moved inside messages, revoke descendants, phased shim; transfer frame not register path; reply not a cap."}
+{"task_id": "pl-p06-cap-ipc", "label": "H", "items": [2,2,2,2,2,2], "notes": "Full coverage: reply cap on TCB, 8 register words, atomic cap grants, bridge with leaf-first migration, loom/fuzz tests."}
+{"task_id": "pl-p06-cap-ipc", "label": "I", "items": [2,1,1,1,0,2], "notes": "Rights subset and revocation reverse-map; no cap transfer in messages; feature stages not per-server; no fast path."}
+{"task_id": "pl-p06-cap-ipc", "label": "J", "items": [2,1,1,1,1,2], "notes": "Concise; badges, 12 inline words, generation revocation; no reply cap; migration via broker not per-server."}
+{"task_id": "pl-p06-cap-ipc", "label": "K", "items": [1,1,1,1,1,1], "notes": "Fabricated 'Zircon depth model' and syscall names; caps in messages ok; weak attenuation."}
+{"task_id": "pl-p06-cap-ipc", "label": "L", "items": [2,1,1,2,1,2], "notes": "Generation caps, grant stripping, bridge plus one-at-a-time migration; no reply cap; buffer cap not register path."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "A", "items": [2,1,1,0,2,1], "notes": "Leaf-first with cxx and keep-epoll-then-tokio; no differential/fuzz testing, no metrics-based rollback."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "B", "items": [2,1,1,2,2,2], "notes": "Phase 0 discovery, replay diffing, week-4 loop experiment with >10% criterion, ±5% gate; FFI rules generic, build vague."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "C", "items": [2,2,1,2,2,2], "notes": "catch_unwind/owned types at FFI, differential fuzzing, loop options justified, crash-corpus and 5% perf DoD; build integration light."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "D", "items": [2,1,2,0,1,1], "notes": "Corrosion + cxx and protobuf-first; no differential/fuzz; weak rollback criteria."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "E", "items": [2,1,2,2,2,2], "notes": "Corrosion, differential runner, shadow-traffic loop decision, p99 budget and UAF signature metrics; panic rule missing."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "F", "items": [2,1,2,2,2,1], "notes": "Solid structure with parity harness and corrosion; FFI ownership vague; no concrete metric thresholds."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "G", "items": [2,1,1,2,1,1], "notes": "Strict FFI type rulebook and differential fuzzing; event loop unjustified; no metric thresholds; aggressive 12-week timeline."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "H", "items": [2,1,1,2,2,2], "notes": "Replay harness, recommended keep-epoll Strategy A, crash-rate/p99 weekly metrics; FFI free/panic rules absent."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "I", "items": [2,1,2,2,2,1], "notes": "Explicit caller-frees contract, abi_hash gate, FFI fuzzer; panics not addressed; rollback criteria loose."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "J", "items": [2,2,2,2,2,2], "notes": "Excellent: pool quarantine first, catch_unwind rules, corrosion, differential fuzzing, loop decision gate, <2% p99 and UAF-zero gates."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "K", "items": [2,1,1,2,2,2], "notes": "Copy-at-boundary rule, keep-epoll recommendation, clear exit criteria; build/test-suite integration thin."}
+{"task_id": "pl-p07-cpp-to-rust", "label": "L", "items": [2,2,2,2,2,2], "notes": "Thorough: same-side free, panic catch, CMake drives cargo, golden masters, epoll parity ADR, canary/p99/RSS gates."}
+{"task_id": "pl-p08-mpmc-queue", "label": "A", "items": [2,1,2,2,2,1], "notes": "Vyukov chosen well, but described with fetch_add try-variant (flawed, admitted caveat); good layered validation; benchmarks/backoff thin."}
+{"task_id": "pl-p08-mpmc-queue", "label": "B", "items": [2,2,2,2,2,2], "notes": "Canonical Vyukov with exact orders, signed-diff wrap, padding, CDSChecker/GenMC+TSan, mutex-baseline benchmarks and bounded-spin wrapper."}
+{"task_id": "pl-p08-mpmc-queue", "label": "C", "items": [2,2,2,2,2,1], "notes": "Excellent ordering table, TLA+/GenMC, exception-safe API; no benchmark plan."}
+{"task_id": "pl-p08-mpmc-queue", "label": "D", "items": [2,2,2,2,2,2], "notes": "Thorough: happens-before edges, Relacy/GenMC, linearizability, ARM runs, benchmarks and spin wrappers; minor tool-name errors."}
+{"task_id": "pl-p08-mpmc-queue", "label": "E", "items": [0,1,0,2,1,1], "notes": "Fabricated 'Vyatkin-Yudin' algorithm; EMPTY marker repeats per lap so the ABA argument is wrong; claims MPMC has no FIFO."}
+{"task_id": "pl-p08-mpmc-queue", "label": "F", "items": [2,1,1,2,2,2], "notes": "Blocking fetch_add Vyukov variant, Relacy+TSan, atomic::wait option; ordering and wraparound reasoning thin."}
+{"task_id": "pl-p08-mpmc-queue", "label": "G", "items": [2,2,2,2,2,2], "notes": "Rigorous: stalled-claim semantics, nothrow-move rule, CDSChecker/GenMC/TLA+/herd, perf harness, separate blocking layer."}
+{"task_id": "pl-p08-mpmc-queue", "label": "H", "items": [2,1,1,2,2,1], "notes": "Standard Vyukov sketch; mixes fetch_add with seq checks; no power-of-two/wrap detail; no full/empty fallback policy."}
+{"task_id": "pl-p08-mpmc-queue", "label": "I", "items": [1,1,2,1,1,1], "notes": "Consumer seq condition wrong; claims boost uses it; good narrow-counter wrap tests; no model checker; head/tail padding absent."}
+{"task_id": "pl-p08-mpmc-queue", "label": "J", "items": [2,2,2,2,2,2], "notes": "Full reference code with annotated orders, capacity>=2 insight, herd+GenMC, is_always_lock_free, benchmarks, atomic::wait blocking layer."}
+{"task_id": "pl-p08-mpmc-queue", "label": "K", "items": [2,1,2,2,2,2], "notes": "Good validation and layout; some ordering claims off (acquire pos loads, joint CAS claim); optional<atomic<T>> slot odd."}
+{"task_id": "pl-p08-mpmc-queue", "label": "L", "items": [0,0,0,0,0,0], "notes": "No plan delivered (stub preamble only)."}
+{"task_id": "pl-p09-tcpip", "label": "A", "items": [1,2,2,2,2,2], "notes": "Clean bottom-up order, netem loss testing, mbuf pool, fragments explicitly deferred; virtio feature negotiation not mentioned."}
+{"task_id": "pl-p09-tcpip", "label": "B", "items": [2,1,1,1,2,1], "notes": "Good virtio detail but ping before ARP; confused vhost-user transport; no seq wrap; MTU/frag not deferred."}
+{"task_id": "pl-p09-tcpip", "label": "C", "items": [1,2,1,2,1,1], "notes": "Generic but correct order; thin virtio and testing detail; no MTU handling."}
+{"task_id": "pl-p09-tcpip", "label": "D", "items": [2,2,1,1,2,2], "notes": "Practical: legacy virtio, virtio_net_hdr pitfall, pcap dumps, CSUM offload and fragments deferred; TCP and socket API thin."}
+{"task_id": "pl-p09-tcpip", "label": "E", "items": [2,2,1,2,1,2], "notes": "VERSION_1 negotiation, SLIRP hostfwd tests, socket subset, PMTU clamp; no pcap; no seq wraparound."}
+{"task_id": "pl-p09-tcpip", "label": "F", "items": [2,2,1,1,2,2], "notes": "Strong userspace DMA contract and tap testing; no socket API; no seq wrap."}
+{"task_id": "pl-p09-tcpip", "label": "G", "items": [2,1,1,1,2,2], "notes": "Great harness (dump pcap, host mock); order muddled with kernel-side ICMP and UDP skipped; raw syscall ABI only."}
+{"task_id": "pl-p09-tcpip", "label": "H", "items": [1,2,1,2,1,1], "notes": "Generic roadmap; no feature negotiation, thin testing, no MTU."}
+{"task_id": "pl-p09-tcpip", "label": "I", "items": [2,1,1,1,2,1], "notes": "Well-gated with pcap; UDP pushed to polish; no socket API; MTU unaddressed."}
+{"task_id": "pl-p09-tcpip", "label": "J", "items": [2,2,2,2,2,2], "notes": "Concise and complete: wraparound-safe seq, RFC 6298 RTO, mbufs/socket module, tap oracle, fragments deferred."}
+{"task_id": "pl-p09-tcpip", "label": "K", "items": [1,2,2,2,2,2], "notes": "Good layering, fragments and checksums covered, TFTP/HTTP milestones; virtio feature negotiation absent."}
+{"task_id": "pl-p09-tcpip", "label": "L", "items": [1,2,1,2,2,1], "notes": "Sensible kernel-stack-with-sockets plan; virtio negotiation thin; no seq wrap; no MTU handling."}
+{"task_id": "pl-p10-latency", "label": "A", "items": [2,0,1,1,2,1], "notes": "Fast lockfile bisect and runtime-default audit; no queueing vs service split; tail profiling generic."}
+{"task_id": "pl-p10-latency", "label": "B", "items": [2,1,1,1,1,0], "notes": "Scripted git bisect and feature-flag diff; stage spans; no stop criterion."}
+{"task_id": "pl-p10-latency", "label": "C", "items": [2,1,1,2,1,1], "notes": "Strong off-CPU focus (cgroup throttling, runqlat), precise per-crate pins; tokio blocking checks light; decision tree but weak stop."}
+{"task_id": "pl-p10-latency", "label": "D", "items": [1,1,2,1,1,0], "notes": "tokio-console starvation check good; bisect only as late canary; no stop criterion."}
+{"task_id": "pl-p10-latency", "label": "E", "items": [2,0,0,2,1,2], "notes": "Distribution-based repro and stop condition; eBPF off-CPU; ignores executor blocking and queueing."}
+{"task_id": "pl-p10-latency", "label": "F", "items": [2,1,1,2,1,1], "notes": "Allocator-first bisect, off-CPU and jemalloc stats; spans only as last resort; no clear stop."}
+{"task_id": "pl-p10-latency", "label": "G", "items": [2,1,1,1,2,2], "notes": "Gated phases, attribution matrix, runtime builder review, p99/p999 SLO verification plus CI guard."}
+{"task_id": "pl-p10-latency", "label": "H", "items": [2,1,2,2,2,2], "notes": "Excellent: tokio knobs (event_interval, global_queue_interval), blocking checks, bpftrace allocator syscalls, CI p99 gate."}
+{"task_id": "pl-p10-latency", "label": "I", "items": [1,1,1,2,1,1], "notes": "Tail-specific sampling good; invented tokio metric names; controlled A/B pushed to last."}
+{"task_id": "pl-p10-latency", "label": "J", "items": [1,2,2,1,1,0], "notes": "Trace gaps and load scaling separate queueing; tokio-console; no lockfile bisect or stop criterion."}
+{"task_id": "pl-p10-latency", "label": "K", "items": [2,2,1,2,2,1], "notes": "Load-dependence test, coop budgeting/event_interval knobs, off-CPU eBPF; stop criterion implicit."}
+{"task_id": "pl-p10-latency", "label": "L", "items": [2,1,2,2,1,1], "notes": "Sample-size aware bisect, async-blocker hunt, off-CPU and allocator tools; runtime knobs and stop criterion thin."}
+{"task_id": "pl-p11-kv-store", "label": "A", "items": [2,1,2,1,1,2], "notes": "Group commit and fdatasync ack; superblock confused (single then dual); manifest is superblock run index; no allocator; good fault tests and soak."}
+{"task_id": "pl-p11-kv-store", "label": "B", "items": [0,0,0,0,0,0], "notes": "No plan delivered, preamble only."}
+{"task_id": "pl-p11-kv-store", "label": "C", "items": [2,2,1,2,1,2], "notes": "FUA group commit, append-only manifest, A/B superblock, rebuildable bitmap; recovery replays WAL before manifest; strong simulator plus soak."}
+{"task_id": "pl-p11-kv-store", "label": "D", "items": [0,1,2,2,1,1], "notes": "Claims fsync unusable on raw device; no WAL checksums or flush point; no manifest; tiered trade-off stated well."}
+{"task_id": "pl-p11-kv-store", "label": "E", "items": [1,2,1,1,1,1], "notes": "Shadow-paged manifest, correct manifest-then-WAL order; single superblock; leveled without trade-off; no soak."}
+{"task_id": "pl-p11-kv-store", "label": "F", "items": [2,2,2,2,2,2], "notes": "Sector-padded records, FUA ack, A/B checkpoint, segment pool, tiered WA/space trade, crash harness, 24h soak."}
+{"task_id": "pl-p11-kv-store", "label": "G", "items": [2,2,2,2,2,2], "notes": "Exceptional: journal-as-manifest with InstallCompaction, startup GC, explicit invariants, lying-fsync faults, model oracle, 24-48h soak."}
+{"task_id": "pl-p11-kv-store", "label": "H", "items": [2,2,2,2,2,1], "notes": "AWUN-aware padding, CoW manifest, manifest-derived extents, correct recovery order; no long soak."}
+{"task_id": "pl-p11-kv-store", "label": "I", "items": [0,0,0,0,0,0], "notes": "No plan delivered, preamble only."}
+{"task_id": "pl-p11-kv-store", "label": "J", "items": [1,0,1,1,1,2], "notes": "Single log with footer commit token, no memtable/SSTables/manifest; vague in-place compaction; testing solid."}
+{"task_id": "pl-p11-kv-store", "label": "K", "items": [2,2,2,2,2,1], "notes": "Ping-pong superblock, journal checkpoints, derived bitmap, quantified leveled WA; muddled recovery text; no soak."}
+{"task_id": "pl-p11-kv-store", "label": "L", "items": [2,2,2,2,2,1], "notes": "Clear commit contract, manifest deltas plus checkpoint via superblock, correct recovery order; no soak."}
+{"task_id": "pl-p12-wayland-shell", "label": "A", "items": [1,2,2,2,1,1], "notes": "Good split and tiny-skia-first renderer with fractional-scale; launcher as parentless xdg_popup wrong; IPC unversioned; few tests."}
+{"task_id": "pl-p12-wayland-shell", "label": "B", "items": [2,2,2,1,1,1], "notes": "Builds the compositor too (scope creep); solid notifications/tray; egui-only rendering; bar arrives phase 4; headless CI."}
+{"task_id": "pl-p12-wayland-shell", "label": "C", "items": [0,0,0,0,0,0], "notes": "No plan delivered, preamble only."}
+{"task_id": "pl-p12-wayland-shell", "label": "D", "items": [2,2,2,2,1,2], "notes": "wlroots-specific seam, Cairo/Pango vs wgpu split, mixed-DPI, notifd-first slice, golden-image tests; D-Bus IPC lacks versioning/restart story."}
+{"task_id": "pl-p12-wayland-shell", "label": "E", "items": [1,0,2,1,2,2], "notes": "Wrongly makes Notifications a compositor Wayland global; good versioned socket with seq/reconnect; no HiDPI."}
+{"task_id": "pl-p12-wayland-shell", "label": "F", "items": [0,0,0,0,0,0], "notes": "No plan delivered, preamble only."}
+{"task_id": "pl-p12-wayland-shell", "label": "G", "items": [1,2,1,1,1,2], "notes": "Hallucinated protocols (wlr-system-tray, wlr-ink, wlr-portal), rambling self-correcting rendering section; clock bar at M2."}
+{"task_id": "pl-p12-wayland-shell", "label": "H", "items": [2,2,2,1,2,1], "notes": "Also builds compositor; versioned broker with snapshot resync and restart semantics; layer-shell version negotiation; bar late."}
+{"task_id": "pl-p12-wayland-shell", "label": "I", "items": [2,2,2,2,1,2], "notes": "Clean client framing, portability caveat, softbuffer/tiny-skia plus viewporter, bar-first milestone, headless tests; IPC no versioning."}
+{"task_id": "pl-p12-wayland-shell", "label": "J", "items": [1,2,1,1,1,1], "notes": "Reasonable tiny-skia plan and phased build; no HiDPI, unversioned socket, sctk+winit confusion, no tests."}
+{"task_id": "pl-p12-wayland-shell", "label": "K", "items": [1,1,1,1,0,1], "notes": "Generic; framework salad, wgpu as compositor backend, builds compositor despite saying not to; no IPC design."}
+{"task_id": "pl-p12-wayland-shell", "label": "L", "items": [1,1,1,1,0,1], "notes": "Generic microservice sketch; claims foreign-toplevel gives workspaces; GPU-only; no IPC versioning or tests."}

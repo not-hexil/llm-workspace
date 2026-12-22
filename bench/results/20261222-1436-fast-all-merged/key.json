@@ -1,0 +1,342 @@
+{
+  "fa-01-log-incidents": {
+    "A": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    }
+  },
+  "fa-02-rfc-summary": {
+    "A": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    }
+  },
+  "fa-03-code-summary": {
+    "A": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    }
+  },
+  "fa-04-meeting-actions": {
+    "A": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    }
+  },
+  "fa-05-release-notes": {
+    "A": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    }
+  },
+  "fa-06-readme": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    }
+  },
+  "fa-07-migration-guide": {
+    "A": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "F": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    }
+  },
+  "fa-08-api-reference": {
+    "A": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "B": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "E": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "G": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    }
+  },
+  "fa-09-pr-description": {
+    "A": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "C": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "H": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    }
+  },
+  "fa-10-postmortem": {
+    "A": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 1
+    },
+    "B": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 1
+    },
+    "C": {
+      "model": "gemma-4-e2b",
+      "repeat": 1
+    },
+    "D": {
+      "model": "ternary-bonsai-2.5-27b",
+      "repeat": 0
+    },
+    "E": {
+      "model": "gemma-4-12b",
+      "repeat": 1
+    },
+    "F": {
+      "model": "gemma-4-12b",
+      "repeat": 0
+    },
+    "G": {
+      "model": "lfm2.5-24b-a2b",
+      "repeat": 0
+    },
+    "H": {
+      "model": "gemma-4-e2b",
+      "repeat": 0
+    }
+  }
+}

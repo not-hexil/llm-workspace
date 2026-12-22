@@ -1,0 +1,32 @@
+{
+  "category": "fast",
+  "harness": "pi",
+  "models": [
+    "gemma-4-12b",
+    "gemma-4-e2b",
+    "lfm2.5-24b-a2b",
+    "ternary-bonsai-2.5-27b"
+  ],
+  "repeats": 2,
+  "tasks": [
+    "fa-01-log-incidents",
+    "fa-02-rfc-summary",
+    "fa-03-code-summary",
+    "fa-04-meeting-actions",
+    "fa-05-release-notes",
+    "fa-06-readme",
+    "fa-07-migration-guide",
+    "fa-08-api-reference",
+    "fa-09-pr-description",
+    "fa-10-postmortem",
+    "fa-11-chart",
+    "fa-12-diagram",
+    "fa-13-terminal",
+    "fa-14-table",
+    "fa-15-line-chart"
+  ],
+  "task_file": "tasks/fast.yaml",
+  "ctx": 131072,
+  "max_tokens": 8192,
+  "effort": "low"
+}

@@ -1,0 +1,423 @@
+@font-face {
+    font-family: 'Cinzel';
+    src: url('assets/fonts/Cinzel.ttf');
+}
+@font-face {
+    font-family: 'CormorantGaramond';
+    src: url('assets/fonts/CormorantGaramond.ttf');
+}
+@font-face {
+    font-family: 'Fraunces';
+    src: url('assets/fonts/Fraunces.ttf');
+}
+@font-face {
+    font-family: 'IMFellEnglish';
+    src: url('assets/fonts/IMFellEnglish.ttf');
+}
+@font-face {
+    font-family: 'UnifrakturMaguntia';
+    src: url('assets/fonts/UnifrakturMaguntia.ttf');
+}
+
+:root {
+    --bg-color: #121212;
+    --accent-color: #d4af37;
+    --surface-color: #1e1e1e;
+    --text-color: #e0e0e0;
+    --text-dim: rgba(224, 224, 224, 0.6);
+    --shadow-light: rgba(255, 255, 255, 0.03);
+    --shadow-dark: rgba(0, 0, 0, 0.6);
+    --clay-shadow-out: 10px 10px 20px var(--shadow-dark), -5px -5px 15px var(--shadow-light);
+    --clay-shadow-in: inset 6px 6px 12px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light);
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#desktop {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+#wallpaper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+}
+
+#shell {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Side Bar */
+#side-bar {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    bottom: 24px;
+    width: 64px;
+    background: var(--surface-color);
+    border-radius: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    pointer-events: auto;
+    box-shadow: var(--clay-shadow-out);
+}
+
+.workspaces {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+}
+
+.workspace {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--surface-color);
+    box-shadow: var(--clay-shadow-in);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.workspace.active {
+    background: var(--accent-color);
+    box-shadow: 0 0 12px var(--accent-color);
+    transform: scale(1.1);
+}
+
+.tray {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.tray .material-symbols-rounded {
+    font-size: 26px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.tray .material-symbols-rounded:hover {
+    color: var(--text-color);
+}
+
+.menu-trigger {
+    margin-top: auto;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.menu-trigger:hover {
+    background: var(--shadow-light);
+}
+
+/* Dashboard */
+#dashboard {
+    position: absolute;
+    left: 104px;
+    top: 24px;
+    width: 380px;
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    pointer-events: auto;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+}
+
+#dashboard.hidden {
+    transform: translateX(-20px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.dashboard-panel {
+    background: var(--surface-color);
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: var(--clay-shadow-out);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Rivet effect */
+.dashboard-panel::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05), 100px 0 0 0 rgba(255, 255, 255, 0.1), 0 100px 0 0 rgba(255, 255, 255, 0.1), 100px 100px 0 0 rgba(255, 255, 255, 0.1);
+    /* This is a hacky way to do multiple rivets. Better to use multiple elements or a background pattern. */
+}
+
+/* Panels Titles */
+.panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    margin: 0 0 16px 0;
+    opacity: 0.6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Clock Panel */
+.clock-panel {
+    text-align: center;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.gear-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.gear {
+    position: absolute;
+    border: 4px dashed var(--accent-color);
+    border-radius: 50%;
+}
+
+.gear-large {
+    width: 200px;
+    height: 200px;
+    top: -50px;
+    left: -50px;
+    animation: rotate 20s linear infinite;
+}
+
+.gear-small {
+    width: 100px;
+    height: 100px;
+    bottom: -20px;
+    right: -20px;
+    animation: rotate-reverse 15s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes rotate-reverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+.clock-display {
+    font-family: 'Cinzel', serif;
+    font-size: 3.5rem;
+    margin-bottom: 4px;
+    z-index: 1;
+}
+
+.date-display {
+    font-family: 'CormorantGaramond', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    opacity: 0.8;
+    z-index: 1;
+}
+
+/* Media Panel */
+.media-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.album-art {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent-color), #555);
+    box-shadow: var(--clay-shadow-in);
+}
+
+.track-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 2px;
+}
+
+.artist-name {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.media-controls {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.media-controls .material-symbols-rounded {
+    font-size: 32px;
+    color: var(--text-dim);
+    cursor: pointer;
+}
+
+.media-controls .material-symbols-rounded:hover {
+    color: var(--accent-color);
+}
+
+/* Stats Panel */
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.stat-item:last-child {
+    margin-bottom: 0;
+}
+
+.stat-item span {
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+.gauge {
+    width: 100%;
+    height: 8px;
+    background: var(--surface-color);
+    border-radius: 4px;
+    box-shadow: var(--clay-shadow-in);
+    overflow: hidden;
+}
+
+.gauge-fill {
+    height: 100%;
+    background: var(--accent-color);
+    width: 0;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Calendar Panel */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    text-align: center;
+}
+
+.calendar-day {
+    font-size: 0.8rem;
+    padding: 6px 0;
+    border-radius: 8px;
+}
+
+.calendar-day.weekday {
+    font-weight: bold;
+    opacity: 0.5;
+    font-size: 0.7rem;
+}
+
+.calendar-day.today {
+    background: var(--accent-color);
+    color: #000;
+    font-weight: bold;
+}
+
+/* Notifications */
+#notifications {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    pointer-events: none;
+}
+
+.notification {
+    background: var(--surface-color);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--clay-shadow-out);
+    display: flex;
+    gap: 16px;
+    animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes slideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.notif-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent-color);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--clay-shadow-in);
+}
+
+.notif-icon .material-symbols-rounded {
+    font-size: 24px;
+    color: #000;
+}
+
+.notif-content {
+    flex: 1;
+}
+
+.notif-title {
+    font-weight: bold;
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+
+.notif-body {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    line-height: 1.4;
+}

@@ -1,0 +1,34 @@
+{
+  "category": "reviewer",
+  "harness": "pi",
+  "models": [
+    "gpt-oss-20b",
+    "gemma-4-26b-a4b-gpu",
+    "muse-glimmer-30b",
+    "inkling-2-mini",
+    "inkling-2-mini-gsq",
+    "ternary-bonsai-2.5-27b"
+  ],
+  "repeats": 2,
+  "tasks": [
+    "rv-01-rust-rawbuf",
+    "rv-02-rust-oncebox",
+    "rv-03-rust-ffi",
+    "rv-04-cpp-cache",
+    "rv-05-cpp-spsc",
+    "rv-06-cpp-worker",
+    "rv-07-kernel-irq-lock",
+    "rv-08-kernel-rcu",
+    "rv-09-kernel-dma-ring",
+    "rv-10-design-lease-lock",
+    "rv-11-design-cache",
+    "rv-12-design-idempotency",
+    "rv-13-rust-async",
+    "rv-14-cpp-ub",
+    "rv-15-rust-bank"
+  ],
+  "task_file": "tasks/reviewer.yaml",
+  "ctx": 65536,
+  "max_tokens": 32768,
+  "effort": "high"
+}

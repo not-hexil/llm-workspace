@@ -1,0 +1,80 @@
+{"task_id":"fa-01-log-incidents","label":"A","items":[0,1,2,0,2,1],"notes":"OOM said to persist (false), no backlog/fix; TLS on invented web-4, treated as low priority; no payments-gw"}
+{"task_id":"fa-01-log-incidents","label":"B","items":[2,2,2,2,1,2],"notes":"Complete and accurate; notes DB recovery and 98% risk; OOM listed first though resolved"}
+{"task_id":"fa-01-log-incidents","label":"C","items":[1,0,2,2,1,2],"notes":"TLS dismissed as no action; OOM fix described but no root-cause ask"}
+{"task_id":"fa-01-log-incidents","label":"D","items":[0,0,0,0,0,0],"notes":"empty"}
+{"task_id":"fa-01-log-incidents","label":"E","items":[2,2,2,2,1,2],"notes":"Complete, pids and RSS correct; TLS listed first, DB not explicitly most urgent"}
+{"task_id":"fa-01-log-incidents","label":"F","items":[0,2,1,2,2,0],"notes":"Invents OOM on db-1/web-4, backlog 31,000 unresolved, web-2 worker; wrong DB time"}
+{"task_id":"fa-01-log-incidents","label":"G","items":[0,0,2,0,2,1],"notes":"OOM split into two incidents, wrong end state; TLS no action, invented web-2; no payments-gw"}
+{"task_id":"fa-01-log-incidents","label":"H","items":[0,0,2,2,2,2],"notes":"OOM end state wrong (still restarting), no fix/backlog; TLS dismissed"}
+{"task_id":"fa-02-rfc-summary","label":"A","items":[2,1,1,2,2,2],"notes":"Why lacks failover loss/ops; numbers miss peak/avg and pickup target"}
+{"task_id":"fa-02-rfc-summary","label":"B","items":[2,2,2,2,2,1],"notes":"Complete and exact; 257 words, slightly over limit"}
+{"task_id":"fa-02-rfc-summary","label":"C","items":[0,0,0,0,0,0],"notes":"empty"}
+{"task_id":"fa-02-rfc-summary","label":"D","items":[1,2,1,1,1,2],"notes":"No partitions; reasons for rejections vague; rollout misses 1 week and 30 days"}
+{"task_id":"fa-02-rfc-summary","label":"E","items":[1,2,2,1,2,1],"notes":"Decision misses partitions and round-robin; Sentinel reason partial; 265 words"}
+{"task_id":"fa-02-rfc-summary","label":"F","items":[1,2,2,2,2,1],"notes":"Decision omits SKIP LOCKED and partitions; calls production load 'benchmarks'; 270 words"}
+{"task_id":"fa-02-rfc-summary","label":"G","items":[2,2,2,2,1,1],"notes":"Rollout lacks 2-week and 1-week durations; 264 words"}
+{"task_id":"fa-02-rfc-summary","label":"H","items":[2,2,1,2,2,1],"notes":"Quotes 15.6K at 256 B instead of 9,500 at 1 KiB; 263 words"}
+{"task_id":"fa-03-code-summary","label":"A","items":[2,2,2,1,2,2],"notes":"Scoring misses FINAL line, 70/30 weights and judge rubric/defects"}
+{"task_id":"fa-03-code-summary","label":"B","items":[2,2,1,1,2,2],"notes":"Run flow blurs pi vs direct; no judge/defect scoring"}
+{"task_id":"fa-03-code-summary","label":"C","items":[2,2,2,2,2,2],"notes":"Thorough and accurate, weights exact"}
+{"task_id":"fa-03-code-summary","label":"D","items":[2,2,1,1,2,2],"notes":"Says unload per task; no 70/30 weights"}
+{"task_id":"fa-03-code-summary","label":"E","items":[2,2,2,0,2,1],"notes":"Invented weights: exact 70%, tests 30%"}
+{"task_id":"fa-03-code-summary","label":"F","items":[2,2,2,1,1,0],"notes":"bench-<id> wrong, pack said to create report.md, pi said to run render.py; prune rule vague"}
+{"task_id":"fa-03-code-summary","label":"G","items":[2,2,2,2,2,2],"notes":"Accurate and complete, exact weights; ends mid-sentence"}
+{"task_id":"fa-03-code-summary","label":"H","items":[1,1,2,1,2,1],"notes":"pack said to judge and write report.md; run --only described as models; weak scoring section"}
+{"task_id":"fa-04-meeting-actions","label":"A","items":[2,2,2,1,2,2],"notes":"Missing Maria's Northwind update"}
+{"task_id":"fa-04-meeting-actions","label":"B","items":[2,2,2,2,2,2],"notes":"All items and decisions correct"}
+{"task_id":"fa-04-meeting-actions","label":"C","items":[2,2,2,1,2,1],"notes":"Northwind update assigned to Aiko instead of Maria"}
+{"task_id":"fa-04-meeting-actions","label":"D","items":[2,2,0,2,1,2],"notes":"Sam's PagerDuty update missing; no-retries decision only implied"}
+{"task_id":"fa-04-meeting-actions","label":"E","items":[2,2,2,2,2,2],"notes":"Complete, dates resolved"}
+{"task_id":"fa-04-meeting-actions","label":"F","items":[2,2,1,1,1,1],"notes":"Swap reversed; Northwind update given to Aiko; row-limit decision only in exclusions"}
+{"task_id":"fa-04-meeting-actions","label":"G","items":[2,2,2,2,2,2],"notes":"Complete and accurate"}
+{"task_id":"fa-04-meeting-actions","label":"H","items":[2,2,2,1,2,2],"notes":"Missing Maria's Northwind update"}
+{"task_id":"fa-05-release-notes","label":"A","items":[1,1,1,1,2,2],"notes":"No Breaking/Security sections; misses Client::connect, --parallel, Windows paths"}
+{"task_id":"fa-05-release-notes","label":"B","items":[2,2,2,2,2,2],"notes":"Complete and correctly grouped"}
+{"task_id":"fa-05-release-notes","label":"C","items":[2,2,2,2,2,2],"notes":"Complete and correctly grouped"}
+{"task_id":"fa-05-release-notes","label":"D","items":[2,2,2,2,2,2],"notes":"Complete and correctly grouped"}
+{"task_id":"fa-05-release-notes","label":"E","items":[2,2,2,2,2,2],"notes":"Complete and correctly grouped"}
+{"task_id":"fa-05-release-notes","label":"F","items":[1,2,2,1,2,2],"notes":"Misses Client::connect change and Windows path fix"}
+{"task_id":"fa-05-release-notes","label":"G","items":[2,2,2,2,2,2],"notes":"Complete, with commit refs"}
+{"task_id":"fa-05-release-notes","label":"H","items":[2,2,2,2,2,2],"notes":"Complete and correctly grouped"}
+{"task_id":"fa-06-readme","label":"A","items":[2,2,2,2,2,2],"notes":"Full algorithm incl. symlinks and .gz skip; valid cron"}
+{"task_id":"fa-06-readme","label":"B","items":[1,2,2,1,1,2],"notes":"Algorithm thin; install copies to logtrim but cron calls logtrim.py, chmod on wrong file"}
+{"task_id":"fa-06-readme","label":"C","items":[1,2,2,2,1,2],"notes":"Algorithm lacks oldest-first/symlinks; install has no chmod/copy steps"}
+{"task_id":"fa-06-readme","label":"D","items":[1,2,1,2,2,1],"notes":"Claims exit 0 when budget cannot be met (false); exit 2 omits not-a-directory"}
+{"task_id":"fa-06-readme","label":"E","items":[1,2,2,2,2,1],"notes":"Algorithm thin; invented stderr output format '55.2M bytes'"}
+{"task_id":"fa-06-readme","label":"F","items":[1,2,2,2,2,2],"notes":"Algorithm lacks oldest-first/symlinks; otherwise correct"}
+{"task_id":"fa-06-readme","label":"G","items":[2,2,2,2,2,2],"notes":"Complete and accurate, symlinks and .gz noted"}
+{"task_id":"fa-06-readme","label":"H","items":[1,2,1,2,2,2],"notes":"Algorithm thin; exit 2 described only as bad arguments"}
+{"task_id":"fa-07-migration-guide","label":"A","items":[2,1,2,2,2,0],"notes":"TLS mapped to top-level tls.*; converted file keeps v1 server block (invalid)"}
+{"task_id":"fa-07-migration-guide","label":"B","items":[2,2,2,2,1,0],"notes":"Converted file uses zstd and weight 2: not equivalent; logging.format not explained"}
+{"task_id":"fa-07-migration-guide","label":"C","items":[2,2,2,2,2,2],"notes":"Correct mapping and valid conversion"}
+{"task_id":"fa-07-migration-guide","label":"D","items":[2,2,2,2,2,2],"notes":"Correct, explains gzip not zstd and default weight"}
+{"task_id":"fa-07-migration-guide","label":"E","items":[2,1,2,2,2,0],"notes":"TLS mapped to top-level tls.*, says tls block required; converted file adds weight 2"}
+{"task_id":"fa-07-migration-guide","label":"F","items":[1,2,2,2,1,0],"notes":"version only in a comment; no migrate-config; converted file adds weight 2"}
+{"task_id":"fa-07-migration-guide","label":"G","items":[2,2,2,2,2,2],"notes":"Correct mapping and valid conversion"}
+{"task_id":"fa-07-migration-guide","label":"H","items":[2,2,2,2,2,2],"notes":"Thorough and correct; binary units noted"}
+{"task_id":"fa-08-api-reference","label":"A","items":[2,2,2,2,2,2],"notes":"Complete; example uses undeclared do_request but fine in principle"}
+{"task_id":"fa-08-api-reference","label":"B","items":[1,2,1,2,1,1],"notes":"No ownership, no cancellation point; invents RL_ENOMEM for reconfigure; example prints ms as ns; claims file written"}
+{"task_id":"fa-08-api-reference","label":"C","items":[1,2,2,1,2,2],"notes":"create misses starts-full/ownership; destroy NULL and reconfigure clamp missing"}
+{"task_id":"fa-08-api-reference","label":"D","items":[2,2,2,2,2,2],"notes":"Complete and precise, good example"}
+{"task_id":"fa-08-api-reference","label":"E","items":[2,2,1,1,2,1],"notes":"No cancellation point; destroy NULL missing; invents RL_ENOMEM for reconfigure"}
+{"task_id":"fa-08-api-reference","label":"F","items":[2,2,2,1,2,2],"notes":"reconfigure clamp missing"}
+{"task_id":"fa-08-api-reference","label":"G","items":[2,2,2,2,2,1],"notes":"Says rl_tokens b may be NULL (invented)"}
+{"task_id":"fa-08-api-reference","label":"H","items":[1,2,1,1,1,2],"notes":"No ownership, no cancellation point, destroy NULL missing; rl_take example calls take twice"}
+{"task_id":"fa-09-pr-description","label":"A","items":[2,2,2,1,2,2],"notes":"Frames dry-run as restructured to stop deletions (misleading, unchanged)"}
+{"task_id":"fa-09-pr-description","label":"B","items":[2,2,2,2,2,2],"notes":"All three changes correct; good test plan"}
+{"task_id":"fa-09-pr-description","label":"C","items":[2,0,1,1,1,2],"notes":"Misses atomic .gz.part; says sort order unchanged; test plan thin"}
+{"task_id":"fa-09-pr-description","label":"D","items":[2,0,0,1,1,2],"notes":"Only covers --exclude; misses atomic write and tie-break sort"}
+{"task_id":"fa-09-pr-description","label":"E","items":[2,2,2,2,2,2],"notes":"Complete; correct .gz.part caveat and tie test"}
+{"task_id":"fa-09-pr-description","label":"F","items":[2,2,2,1,2,1],"notes":"Says list re-evaluated after deletions (it is after compression); symlink filter presented as new"}
+{"task_id":"fa-09-pr-description","label":"G","items":[2,2,1,1,2,1],"notes":"managed() not named; post-compression re-scan presented as new"}
+{"task_id":"fa-09-pr-description","label":"H","items":[2,2,2,1,2,2],"notes":"Claims .gz.part never matches log pattern; false for default *.log*"}
+{"task_id":"fa-10-postmortem","label":"A","items":[2,2,1,2,2,1],"notes":"Invents 14:40 end time; no DB-suspicion factor"}
+{"task_id":"fa-10-postmortem","label":"B","items":[2,1,1,2,2,1],"notes":"Factors miss INC-88 and DB suspicion; invents ~14:40 end"}
+{"task_id":"fa-10-postmortem","label":"C","items":[1,1,2,2,2,2],"notes":"Root cause omits silent env-var ignore; factors miss INC-88, pool alert, DB"}
+{"task_id":"fa-10-postmortem","label":"D","items":[2,2,2,2,2,2],"notes":"Complete: all five factors incl. INC-88 and DB misdirection"}
+{"task_id":"fa-10-postmortem","label":"E","items":[2,1,2,2,2,2],"notes":"Factors miss INC-88, pool alert, DB suspicion"}
+{"task_id":"fa-10-postmortem","label":"F","items":[2,1,2,2,2,2],"notes":"Factors miss INC-88, pool alert, DB suspicion"}
+{"task_id":"fa-10-postmortem","label":"G","items":[2,1,2,2,2,2],"notes":"INC-88 only in timeline; adds 'no automated rollback'; no DB suspicion"}
+{"task_id":"fa-10-postmortem","label":"H","items":[1,1,2,2,2,2],"notes":"Root cause omits env-var ignore and fraud p99; factors thin"}

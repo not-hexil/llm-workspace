@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horologium</title>
+<style>
+@font-face{font-family:'Cinzel';src:url('assets/fonts/Cinzel.ttf') format('truetype');}
+@font-face{font-family:'Cormorant';src:url('assets/fonts/CormorantGaramond.ttf') format('truetype');}
+@font-face{font-family:'CormorantItalic';src:url('assets/fonts/CormorantGaramond-Italic.ttf') format('truetype');}
+@font-face{font-family:'Fraunces';src:url('assets/fonts/Fraunces.ttf') format('truetype');}
+@font-face{font-family:'IMFell';src:url('assets/fonts/IMFellEnglish.ttf') format('truetype');}
+@font-face{font-family:'IMFellItalic';src:url('assets/fonts/IMFellEnglish-Italic.ttf') format('truetype');}
+@font-face{font-family:'Unifraktur';src:url('assets/fonts/UnifrakturMaguntia.ttf') format('truetype');}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:#e8e6e0;font-family:'Fraunces',serif}
+:root{
+  --bg:#0b0b0f;
+  --surface:#14141a;
+  --surface-2:#181820;
+  --text:#e8e6e0;
+  --muted:#9aa0a6;
+  --accent:#b8860b;
+  --accent-soft:rgba(184,134,11,0.18);
+  --shadow-dark:rgba(0,0,0,0.65);
+  --shadow-light:rgba(255,255,255,0.06);
+}
+body{position:relative}
+#wallpaper{
+  position:fixed;inset:0;
+  background-size:cover;background-position:center;
+  filter:brightness(0.55) contrast(1.05) saturate(0.9);
+}
+#wallpaper::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0.75));
+}
+.dock{
+  position:fixed;left:18px;top:50%;transform:translateY(-50%);
+  width:64px;height:420px;
+  background:var(--surface);
+  border-radius:18px;
+  box-shadow:10px 10px 20px var(--shadow-dark), -10px -10px 20px var(--shadow-light);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:14px 0;
+  backdrop-filter:blur(6px);
+}
+.workspaces{display:flex;flex-direction:column;gap:8px}
+.ws{
+  width:44px;height:8px;border-radius:6px;background:#2a2a35;
+  box-shadow:inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+}
+.ws.active{background:var(--accent);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.4);}
+.tray{display:flex;flex-direction:column;gap:12px;color:var(--muted);font-size:18px}
+.tray span{cursor:pointer}
+.clock-wrap{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:360px;height:360px;
+}
+.clock-face{
+  position:relative;width:100%;height:100%;
+  background:radial-gradient(circle at 30% 30%, #1e1e28, #0f0f14);
+  border-radius:50%;
+  box-shadow:12px 12px 24px var(--shadow-dark), -12px -12px 24px var(--shadow-light),
+            inset 0 0 60px rgba(0,0,0,0.8);
+  border:8px solid #2a241a;
+  overflow:hidden;
+}
+.clock-bezel{
+  position:absolute;inset:-14px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#3a2f22,#1f1812);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,0.9), inset 0 -2px 6px rgba(255,255,255,0.05);
+}
+.gear{
+  position:absolute;width:70px;height:70px;opacity:0.25;
+  background:radial-gradient(circle,#3a2f22,#1a140e);
+  border-radius:50%;border:4px solid #4a3a2a;
+}
+.gear::before{content:'';position:absolute;inset:8px;border-radius:50%;border:4px solid #2a1f14}
+.gear.g1{top:20px;left:20px}
+.gear.g2{bottom:30px;right:30px;transform:rotate(30deg)}
+.hour-mark{position:absolute;left:50%;top:18px;width:2px;height:18px;background:linear-gradient(#d6c9b6,#8a7a64);transform-origin:bottom;transform:translateX(-50%)}
+.hour-label{position:absolute;left:50%;top:6px;font-family:'Cinzel',serif;font-size:14px;color:#d6c9b6;transform:translateX(-50%);}
+.hand{position:absolute;left:50%;bottom:50%;width:4px;height:120px;background:linear-gradient(#d9c9a8,#7a6650);border-radius:2px;transform-origin:bottom;transform:translateX(-50%) rotate(0deg);box-shadow:0 0 8px rgba(0,0,0,0.6)}
+.hand.min{height:140px;width:3px;background:linear-gradient(#c9bfa1,#5a4e3a)}
+.hand.sec{height:150px;width:2px;background:linear-gradient(#b8860b,#5a3e0a)}
+.center-cap{position:absolute;left:50%;bottom:50%;width:22px;height:22px;background:radial-gradient(circle,#d9c9a8,#7a6650);border-radius:50%;transform:translate(-50%,50%);border:2px solid #1f1812;box-shadow:0 0 10px rgba(0,0,0,0.8)}
+.complications{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:-110px;
+  display:flex;gap:22px;font-family:'Cormorant',serif;font-size:14px;color:var(--muted)
+}
+.complications .item{white-space:nowrap}
+.gothic-title{
+  position:absolute;top:-60px;left:50%;transform:translateX(-50%);
+  font-family:'Unifraktur',cursive;font-size:28px;letter-spacing:2px;color:#d6c9b6;text-shadow:0 2px 6px rgba(0,0,0,0.8)
+}
+.dashboard{
+  position:fixed;right:24px;bottom:24px;width:340px;
+  background:var(--surface-2);
+  border-radius:16px;
+  box-shadow:10px 10px 20px var(--shadow-dark), -10px -10px 20px var(--shadow-light);
+  padding:16px;
+  font-family:'Fraunces',serif;
+}
+.dashboard h3{font-family:'Cinzel',serif;font-size:16px;margin-bottom:8px;color:#d6c9b6}
+.media{border-top:1px solid rgba(255,255,255,0.06);padding-top:10px;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:var(--surface);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.stat .val{color:var(--text);font-weight:600}
+.notifications{
+  position:fixed;top:24px;right:24px;display:flex;flex-direction:column;gap:10px;
+}
+.notif{
+  background:var(--surface);
+  border-radius:12px;padding:10px 14px;
+  box-shadow:6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+  font-size:13px;color:var(--muted);max-width:260px;
+}
+.notif strong{color:var(--text)}
+</style>
+</head>
+<body>
+<div id="wallpaper"></div>
+
+<div class="dock">
+  <div class="workspaces">
+    <div class="ws active"></div>
+    <div class="ws"></div>
+    <div class="ws"></div>
+    <div class="ws"></div>
+    <div class="ws"></div>
+  </div>
+  <div class="tray">
+    <span>📶</span>
+    <span>🔋</span>
+    <span>🔊</span>
+  </div>
+</div>
+
+<div class="clock-wrap">
+  <div class="gothic-title">HOROLOGIUM</div>
+  <div class="clock-face">
+    <div class="clock-bezel"></div>
+    <div class="gear g1"></div>
+    <div class="gear g2"></div>
+    <!-- hour marks 12 -->
+    <script>
+      for(let i=0;i<12;i++){
+        const mark=document.createElement('div');
+        mark.className='hour-mark';
+        mark.style.transform=`translateX(-50%) rotate(${i*30}deg)`;
+        mark.style.transformOrigin='bottom';
+        const label=document.createElement('div');
+        label.className='hour-label';
+        label.style.transform=`translateX(-50%) rotate(${i*30}deg)`;
+        label.textContent=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i];
+        document.currentScript.parentNode.appendChild(mark);
+        document.currentScript.parentNode.appendChild(label);
+      }
+    </script>
+    <div class="hand hour" id="hourHand"></div>
+    <div class="hand min" id="minHand"></div>
+    <div class="hand sec" id="secHand"></div>
+    <div class="center-cap"></div>
+  </div>
+  <div class="complications">
+    <div class="item"><span id="dateStr">—</span></div>
+    <div class="item">Moon <span id="moon">🌙</span></div>
+    <div class="item">UTC +0</div>
+  </div>
+</div>
+
+<div class="dashboard">
+  <h3>Dashboard</h3>
+  <div class="media">
+    <div style="font-size:13px;color:var(--muted)">Now Playing</div>
+    <div style="color:var(--text);margin-top:4px">Eternal Brass — Nocturne in Brass</div>
+    <div style="height:4px;background:#2a2a35;border-radius:2px;margin-top:8px;overflow:hidden"><div style="width:42%;height:100%;background:var(--accent)"></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat">CPU <div class="val">34%</div></div>
+    <div class="stat">RAM <div class="val">6.2 GB</div></div>
+    <div class="stat">Temp <div class="val">58°C</div></div>
+    <div class="stat">Disk <div class="val">71%</div></div>
+  </div>
+</div>
+
+<div class="notifications">
+  <div class="notif"><strong>Update</strong> — Horologium sync complete</div>
+  <div class="notif">Calendar — Meeting in 15 min</div>
+</div>
+
+<script>
+(function(){
+  const params=new URLSearchParams(location.search);
+  const wall=params.get('wall')||'1';
+  const timeParam=params.get('time');
+  const wallpaper=document.getElementById('wallpaper');
+  wallpaper.style.backgroundImage=`url('assets/wall-${wall}.jpg')`;
+  // palette extraction
+  const img=new Image();
+  img.src=`assets/wall-${wall}.jpg`;
+  img.onload=()=>{
+    const c=document.createElement('canvas');
+    c.width=64;c.height=64;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(img,0,0,64,64);
+    const data=ctx.getImageData(0,0,64,64).data;
+    let r=0,g=0,b=0,n=0;
+    for(let i=0;i<data.length;i+=4){r+=data[i];g+=data[i+1];b+=data[i+2];n++;}
+    r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);
+    // convert to HSL
+    const rgb=[r/255,g/255,b/255];
+    const max=Math.max(...rgb),min=Math.min(...rgb);
+    let h=0,s=0,l=(max+min)/2;
+    if(max!==min){
+      const d=max-min;
+      s=l>0.5?d/(2-max-min):d/(max+min);
+      switch(max){
+        case rgb[0]:h=(rgb[1]-rgb[2])/d+(rgb[1]<rgb[2]?6:0);break;
+        case rgb[1]:h=(rgb[2]-rgb[0])/d+2;break;
+        case rgb[2]:h=(rgb[0]-rgb[1])/d+4;break;
+      }
+      h/=6;
+    }
+    const accentHue=Math.round(h*360);
+    const accent=`hsl(${accentHue},70%,55%)`;
+    document.documentElement.style.setProperty('--accent',accent);
+    document.documentElement.style.setProperty('--accent-soft',`rgba(${r},${g},${b},0.18)`);
+  };
+  // time handling
+  function getTime(){
+    if(timeParam){
+      const [h,m]=timeParam.split(':').map(Number);
+      const d=new Date();d.setHours(h||0,d?m:0,0,0);
+      return d;
+    }
+    return new Date();
+  }
+  function updateClock(){
+    const now=getTime();
+    const h=now.getHours()%12;
+    const m=now.getMinutes();
+    const s=now.getSeconds();
+    const hourDeg=h*30+m*0.5;
+    const minDeg=m*6+s*0.1;
+    const secDeg=s*6;
+    document.getElementById('hourHand').style.transform=`translateX(-50%) rotate(${hourDeg}deg)`;
+    document.getElementById('minHand').style.transform=`translateX(-50%) rotate(${minDeg}deg)`;
+    document.getElementById('secHand').style.transform=`translateX(-50%) rotate(${secDeg}deg)`;
+    if(!timeParam){
+      const dateStr=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+      document.getElementById('dateStr').textContent=dateStr;
+    }else{
+      document.getElementById('dateStr').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    }
+  }
+  updateClock();
+  if(!timeParam){setInterval(updateClock,1000);}
+})();
+</script>
+</body>
+</html>

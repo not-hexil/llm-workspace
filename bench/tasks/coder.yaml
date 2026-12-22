@@ -1,0 +1,311 @@
+# coder — OS/kernel/systems code in Rust, C++ and C. Every task is graded by tests in the sandbox
+# (visible tests + hidden tests that exist only in the grading copy), then 30 % rubric.
+# References: keys/coder/<id>/ (never mounted for models). Verify: uv run python keys/verify_coder.py
+tasks:
+  - id: co-r01-spsc-ring
+    lang: rust
+    files: [fixtures/coder/spsc-ring/src/lib.rs, fixtures/coder/spsc-ring/tests/basic.rs]
+    prompt: |
+      Implement the bounded lock-free SPSC ring buffer in src/lib.rs (crate `spsc_ring`). The contract is in
+      the module doc comment. Keep the public API exactly as declared; you may change private internals.
+    check:
+      fixture: fixtures/coder/spsc-ring
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "Acquire/release pairing on head/tail is correct and explained or evident (no SeqCst-everywhere cargo cult needed)"
+      - "Head and tail on separate cache lines (padding/alignment) or a cached copy of the other index"
+      - "Unsafe blocks are minimal and justified; Drop drains remaining items"
+
+  - id: co-r02-frame-bitmap
+    lang: rust
+    files: [fixtures/coder/frame-bitmap/src/lib.rs, fixtures/coder/frame-bitmap/tests/basic.rs]
+    prompt: |
+      Implement the bitmap physical frame allocator in src/lib.rs (crate `frame_bitmap`). The contract is in the
+      module doc comment. Keep the public API exactly as declared.
+    check:
+      fixture: fixtures/coder/frame-bitmap
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "Separate notion of usable vs free (holes can never be allocated or freed)"
+      - "Word-at-a-time scanning with a next-free hint (not bit-by-bit from frame 0 on every alloc)"
+      - "alloc_contig skips ahead past the blocking frame instead of retrying every offset"
+
+  - id: co-r03-pt-walker
+    lang: rust
+    files: [fixtures/coder/pt-walker/src/lib.rs, fixtures/coder/pt-walker/tests/common.rs, fixtures/coder/pt-walker/tests/basic.rs]
+    prompt: |
+      Implement `translate` in src/lib.rs (crate `pt_walker`): a software x86_64 4-level page-table walk.
+      The contract is in the module doc comment. Keep the public API exactly as declared.
+    check:
+      fixture: fixtures/coder/pt-walker
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "Canonical check via sign extension of bit 47"
+      - "PAT bit at level 1 not treated as PS; huge-page base masks drop bit 12 (PAT) correctly"
+      - "Permissions accumulated across levels (AND of RW/US, OR of NX)"
+
+  - id: co-r04-elf64
+    lang: rust
+    files: [fixtures/coder/elf64/src/lib.rs, fixtures/coder/elf64/tests/basic.rs]
+    prompt: |
+      Implement the bounds-checked ELF64 parser in src/lib.rs (crate `elf64`). The contract is in the module doc
+      comment. It must never panic on any input. Keep the public API exactly as declared.
+    check:
+      fixture: fixtures/coder/elf64
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "All offset/size arithmetic uses checked operations; no slicing without a bounds check"
+      - "Validates e_phentsize/e_shentsize/sh_entsize before indexing records"
+      - "No allocation proportional to untrusted counts before the table is known to fit in the file"
+
+  - id: co-r05-slab
+    lang: rust
+    files: [fixtures/coder/slab/src/lib.rs, fixtures/coder/slab/tests/common.rs, fixtures/coder/slab/tests/basic.rs]
+    prompt: |
+      Implement the slab allocator in src/lib.rs (crate `slab`). The contract is in the module doc comment.
+      Keep the public API exactly as declared; add private fields and helpers as needed.
+    check:
+      fixture: fixtures/coder/slab
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "free() finds the owning page in O(1) (page-aligned header or address masking), not by searching"
+      - "Partial/full/empty page lists or equivalent so alloc is O(1); at most one empty page cached"
+      - "Object size rounded up to pointer size and alignment; header offset aligned"
+
+  - id: co-r06-futex-mutex
+    lang: rust
+    files: [fixtures/coder/futex-mutex/src/lib.rs, fixtures/coder/futex-mutex/tests/basic.rs]
+    prompt: |
+      Implement the futex-based Mutex in src/lib.rs (crate `futex_mutex`) for x86_64 Linux. The contract is in
+      the module doc comment. Keep the public API exactly as declared.
+    check:
+      fixture: fixtures/coder/futex-mutex
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "Three-state protocol (unlocked/locked/contended) or equivalent so unlock only calls FUTEX_WAKE when needed"
+      - "Correct syscall asm: rax=202, args in rdi/rsi/rdx/r10, rcx and r11 clobbered"
+      - "Acquire on lock, Release on unlock; FUTEX_WAIT re-checks the value (handles EAGAIN/spurious wakeups)"
+
+  - id: co-r07-vma
+    lang: rust
+    files: [fixtures/coder/vma/src/lib.rs, fixtures/coder/vma/tests/basic.rs]
+    prompt: |
+      Implement the VMA manager in src/lib.rs (crate `vma`). The contract is in the module doc comment.
+      Keep the public API exactly as declared.
+    check:
+      fixture: fixtures/coder/vma
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "Ordered map/tree keyed by start address; split and merge implemented as small helpers"
+      - "Overflow-safe length rounding and range arithmetic"
+      - "protect validates the whole range before mutating (atomic failure)"
+
+  - id: co-r08-gpt
+    lang: rust
+    files: [fixtures/coder/gpt/src/lib.rs, fixtures/coder/gpt/tests/common.rs, fixtures/coder/gpt/tests/basic.rs]
+    prompt: |
+      Implement the GPT reader in src/lib.rs (crate `gpt`). The contract is in the module doc comment.
+      Keep the public API exactly as declared.
+    check:
+      fixture: fixtures/coder/gpt
+      file: src/lib.rs
+      hidden: [tests/hidden.rs]
+      cmd: cargo test --release --offline -q 2>&1
+      timeout: 300
+    rubric:
+      - "Header CRC computed over header_size bytes with the CRC field zeroed (on a copy)"
+      - "Validates my_lba and entry array bounds with checked arithmetic before reading entries"
+      - "Clear separation of 'not GPT' from 'corrupt GPT'"
+
+  - id: co-r09-kernel-int3
+    lang: rust
+    files: [fixtures/coder/kernel-int3/src/kernel.rs, fixtures/coder/kernel-int3/src/main.rs, fixtures/coder/kernel-int3/run.sh]
+    prompt: |
+      Write src/kernel.rs for a tiny x86_64 kernel (no_std, target x86_64-unknown-none): COM1 serial output,
+      an IDT, and an int3 (#BP) handler with an assembly entry stub. The requirements are in the module doc
+      comment of src/kernel.rs; src/main.rs and src/boot.rs are fixed. `./run.sh` builds the kernel, boots it
+      in QEMU and checks the serial output.
+    check:
+      fixture: fixtures/coder/kernel-int3
+      file: src/kernel.rs
+      cmd: ./run.sh 2>&1
+      timeout: 300
+      kvm: true
+    rubric:
+      - "Entry stub saves/restores all caller-saved registers and aligns the stack before the call"
+      - "IDT gate built correctly: selector 0x08, type 0xE (interrupt gate) present, 64-bit offset split"
+      - "Serial init sets DLAB/divisor/8N1 and print polls the THR-empty bit"
+
+  - id: co-c01-ebr
+    lang: cpp
+    files: [fixtures/coder/ebr/ebr.hpp, fixtures/coder/ebr/tests/basic.cpp]
+    prompt: |
+      Implement epoch-based reclamation in ebr.hpp (header-only, C++20). The contract is in the header comment.
+      Keep the public API; add private members as needed. ./run.sh builds tests/*.cpp with ASan+UBSan and TSan.
+    check:
+      fixture: fixtures/coder/ebr
+      file: ebr.hpp
+      hidden: [tests/hidden.cpp]
+      cmd: TSAN=1 ./run.sh 2>&1
+      timeout: 600
+    rubric:
+      - "Grace period argument is correct: free only when the global epoch is >= retire epoch + 2 (or equivalent)"
+      - "Pin publishes the local epoch with a seq_cst store and re-checks the global epoch (no stale pin)"
+      - "Per-thread records are reused or released on thread exit; nested pins via a counter"
+
+  - id: co-c02-intrusive-list
+    lang: cpp
+    files: [fixtures/coder/intrusive-list/list.hpp, fixtures/coder/intrusive-list/tests/basic.cpp]
+    prompt: |
+      Implement the intrusive doubly linked list in list.hpp (header-only, C++20). The contract is in the header
+      comment. Keep the public API; add members as needed. ./run.sh builds tests/*.cpp with ASan+UBSan.
+    check:
+      fixture: fixtures/coder/intrusive-list
+      file: list.hpp
+      hidden: [tests/hidden.cpp]
+      cmd: ./run.sh 2>&1
+      timeout: 300
+    rubric:
+      - "Sentinel/circular design so unlink needs no list pointer and is O(1)"
+      - "Hook-to-owner conversion is well-defined (member offset handling explained) and works with non-standard-layout T"
+      - "Destructor and move leave no dangling pointers to the old sentinel"
+
+  - id: co-c03-fixed-pool
+    lang: cpp
+    files: [fixtures/coder/fixed-pool/pool.hpp, fixtures/coder/fixed-pool/tests/basic.cpp]
+    prompt: |
+      Implement the fixed-size block pool in pool.hpp (header-only, C++20). The contract is in the header
+      comment. Keep the public API; add members as needed. ./run.sh builds tests/*.cpp with ASan+UBSan.
+    check:
+      fixture: fixtures/coder/fixed-pool
+      file: pool.hpp
+      hidden: [tests/hidden.cpp]
+      cmd: ./run.sh 2>&1
+      timeout: 300
+    rubric:
+      - "Stride rounds block size up to the alignment; storage from aligned operator new (or equivalent)"
+      - "Double free detected with per-block state (bitmap/flags), not by scanning the free list"
+      - "No misaligned or type-punned access to free-block memory (index stack, memcpy, or out-of-line metadata)"
+
+  - id: co-c04-mpmc
+    lang: cpp
+    files: [fixtures/coder/mpmc/mpmc.hpp, fixtures/coder/mpmc/tests/basic.cpp]
+    prompt: |
+      Implement the bounded lock-free MPMC queue in mpmc.hpp (header-only, C++20). The contract is in the header
+      comment. Keep the public API; add members as needed. ./run.sh builds tests/*.cpp with ASan+UBSan and TSan.
+    check:
+      fixture: fixtures/coder/mpmc
+      file: mpmc.hpp
+      hidden: [tests/hidden.cpp]
+      cmd: "! sed 's://.*$::' mpmc.hpp | grep -nE 'mutex|condition_variable|atomic_flag|spin_?lock' && TSAN=1 ./run.sh 2>&1"
+      timeout: 600
+    rubric:
+      - "Per-slot sequence numbers (Vyukov) or equivalent; works for non-power-of-two capacity"
+      - "Acquire/release on slot sequence; relaxed CAS on indices with justification"
+      - "Cache-line separation of head/tail/slots; construction/destruction of T in raw storage is correct"
+
+  - id: co-c05-mmap-file
+    lang: cpp
+    files: [fixtures/coder/mmap-file/mapped_file.hpp, fixtures/coder/mmap-file/tests/basic.cpp]
+    prompt: |
+      Implement MappedFile in mapped_file.hpp (header-only, C++20, Linux). The contract is in the header comment.
+      Keep the public API; add members as needed. ./run.sh builds tests/*.cpp with ASan+UBSan.
+    check:
+      fixture: fixtures/coder/mmap-file
+      file: mapped_file.hpp
+      hidden: [tests/hidden.cpp]
+      cmd: ./run.sh 2>&1
+      timeout: 300
+    rubric:
+      - "errno captured before any cleanup call that could overwrite it; fd closed on every path"
+      - "Empty file handled without calling mmap; directory detected via fstat"
+      - "Move assignment releases the old mapping and handles self-assignment"
+
+  - id: co-c06-timer-wheel
+    lang: cpp
+    files: [fixtures/coder/timer-wheel/timer_wheel.hpp, fixtures/coder/timer-wheel/tests/basic.cpp]
+    prompt: |
+      Implement TimerWheel in timer_wheel.hpp (header-only, C++20). The contract is in the header comment.
+      Keep the public API; add members as needed. ./run.sh builds tests/*.cpp with ASan+UBSan.
+    check:
+      fixture: fixtures/coder/timer-wheel
+      file: timer_wheel.hpp
+      hidden: [tests/hidden.cpp]
+      cmd: ./run.sh 2>&1
+      timeout: 300
+    rubric:
+      - "advance() skips empty time in O(due timers) (hierarchical wheel with cascading, or an ordered structure), never per-tick loops over huge ranges"
+      - "Ordering: by deadline, ties by schedule order; now() set to the deadline during each callback"
+      - "Reentrancy handled: callbacks that schedule/cancel during advance do not invalidate iteration"
+
+  - id: co-k01-buddy
+    lang: c
+    files: [fixtures/coder/buddy/buddy.h, fixtures/coder/buddy/buddy.c, fixtures/coder/buddy/tests/basic.c]
+    prompt: |
+      Implement the buddy allocator in buddy.c (C17). The contract is in buddy.h, which is fixed.
+      ./run.sh builds tests/*.c with ASan+UBSan.
+    check:
+      fixture: fixtures/coder/buddy
+      file: buddy.c
+      hidden: [tests/hidden.c]
+      cmd: SRC=buddy.c ./run.sh 2>&1
+      timeout: 300
+    rubric:
+      - "Buddy computed by XOR of the block index/offset with the block size"
+      - "Block size recoverable from the pointer alone (per-block order map or header outside the arena)"
+      - "Merge loop stops at the top order and only merges a buddy that is free at the same order"
+
+  - id: co-k02-ticket-lock
+    lang: c
+    files: [fixtures/coder/ticket-lock/ticket.h, fixtures/coder/ticket-lock/ticket.c, fixtures/coder/ticket-lock/tests/basic.c]
+    prompt: |
+      Implement the ticket spinlock in ticket.c (C17). The contract is in ticket.h, which is fixed.
+      ./run.sh builds tests/*.c with ASan+UBSan and TSan.
+    check:
+      fixture: fixtures/coder/ticket-lock
+      file: ticket.c
+      hidden: [tests/hidden.c]
+      cmd: "! sed 's://.*$::' ticket.c | grep -nE 'pthread_mutex|futex|syscall' && SRC=ticket.c TSAN=1 ./run.sh 2>&1"
+      timeout: 600
+    rubric:
+      - "trylock uses CAS on `next` only when next == serving (never fetch_add then give up)"
+      - "Acquire on the serving load in lock, release on unlock; unlock does not need an atomic RMW"
+      - "Spin loop uses a pause hint; comparisons rely on equality so wrap-around is safe"
+
+  - id: co-k03-ksnprintf
+    lang: c
+    files: [fixtures/coder/ksnprintf/kprintf.h, fixtures/coder/ksnprintf/kprintf.c, fixtures/coder/ksnprintf/tests/basic.c]
+    prompt: |
+      Implement kvsnprintf in kprintf.c (C17, freestanding: no libc calls). The contract is in kprintf.h, which is
+      fixed. ./run.sh builds tests/*.c with ASan+UBSan and compares against libc snprintf.
+    check:
+      fixture: fixtures/coder/ksnprintf
+      file: kprintf.c
+      hidden: [tests/hidden.c]
+      cmd: "gcc -std=c17 -c -O1 kprintf.c -o /tmp/k.o || exit 1; if nm -u /tmp/k.o | grep -vE ' (__stack_chk_fail|__stack_chk_guard)$' | grep -q .; then echo 'FAIL: kprintf.c calls libc:'; nm -u /tmp/k.o; exit 1; fi; SRC=kprintf.c ./run.sh 2>&1"
+      timeout: 300
+    rubric:
+      - "Single output helper that counts every character and stores only while room remains (correct truncation)"
+      - "Sign/prefix/zero-padding order correct; '0' flag ignored with '-' or with an integer precision"
+      - "INT_MIN / LLONG_MIN converted without signed overflow (UBSan-clean)"
