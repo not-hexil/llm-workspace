@@ -1,0 +1,3 @@
+# Keep model-written bench output and test fixtures out of the language stats
+bench/results/** linguist-generated
+bench/fixtures/** linguist-vendored
