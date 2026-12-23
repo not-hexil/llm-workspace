@@ -1,6 +1,8 @@
 # Plan: VoltaXceed-style speed for Qwen4-35B-A3B on one RTX 5070 Ti
 
-Status: started 2026-12-22. Done: A1 (MTP n-max 4 best), A2 (DFlash2: no gain over MTP), A3 (ngram-mod: edits 2.4–2.7×), A4 (no gain), B0 (11/11 tests, planner OK), B1 (sm_120a build, kcheck 0 failures), B2 and B3 (see table rows), quality screen. Track A best: `draft-mtp,ngram-mod`, n-max 4, 27 CPU layers. Results in `docs/benchmark.md` section 8. Lossless gate revised: see 4.0.
+**Halted 2026-12-23.** Basalt and Strata are being tested instead; see `docs/benchmark.md` section 8.
+
+Status before the halt: started 2026-12-22. Done: A1 (MTP n-max 4 best), A2 (DFlash2: no gain over MTP), A3 (ngram-mod: edits 2.4–2.7×), A4 (no gain), B0 (11/11 tests, planner OK), B1 (sm_120a build, kcheck 0 failures), B2 and B3 (see table rows), quality screen. Track A best: `draft-mtp,ngram-mod`, n-max 4, 27 CPU layers. Results in `docs/benchmark.md` section 8. Lossless gate revised: see 4.0.
 
 Source analysed: `~/Projects/VoltaXceed` (was `ext/VoltaXceed`; moved 2026-12-22) (github.com/not-hexil/VoltaXceed, v0.3.7, commit 368e8b3). All VoltaXceed numbers below are the project's own claims from its docs; none are verified here.
 

@@ -44,11 +44,11 @@ Each role was benchmarked against several candidates. Scores are blind-judged ru
 | --- | --- | --- | --- | --- |
 | planner / analyst | Qwen4 35B-A3B (UD-Q4_K_XL) | 128K | ~70 tok/s | planner 86.7, analyst 84.7 (best of 3) |
 | coder | Inkling-2-Mini GSQ-RCO (IQ3_S) | 64K | ~100–120 tok/s | 82.5, 15/18 test suites passed (Rust, C++, C, a no_std kernel in QEMU) |
-| reviewer | Inkling-2-Mini (UD-Q3_K_XL) | 64K | ~73 tok/s | 97.6, found 97 % of planted defects |
-| ui | Inkling-2-Mini (UD), same loaded model as reviewer | 64K | ~73 tok/s | 84.1 |
-| ui-2 | Swift-Qwen4 35B-A3B (Q4_K_M) | 64K | ~75 tok/s | 88.5, best ui score, kept as the second draft |
+| reviewer | Inkling-2-Mini GSQ-RCO, same loaded model as coder | 64K | ~100–120 tok/s | 95.6, found 94 % of planted defects |
+| ui | Inkling-2-Mini GSQ-RCO, same loaded model as coder | 64K | ~100–120 tok/s | not tested on ui yet |
+| ui-2 | Qwen4 35B-A3B, same loaded model as planner | 128K | ~70 tok/s | 74.5 |
 | fast / vision / extraction | Gemma 4 12B | 128K | ~90–180 tok/s | fast 91.7, extraction F1 98.1 |
-| docs | Ternary Bonsai 2.5 27B | 128K | ~50–85 tok/s, ~1 min per answer | 92.1 on documents |
+| docs | Gemma 4 12B, same loaded model as fast | 128K | ~90–180 tok/s | 87.7 on documents |
 
 Also tested and dropped: GPT-OSS 20B, Gemma 4 26B-A4B, Gemma 4 E2B, Qwen4 GSQ-RCO, Ornith 1.5, Flint v1.1, Muse-Glimmer 30B, LFM2.5-24B-A2B and Nanbeige4.3-3B (see the model cards in the methodology doc).
 
@@ -65,4 +65,4 @@ src/     llama.cpp checkout (not tracked)
 
 ## Next
 
-Make [VoltaXceed](https://github.com/not-hexil/VoltaXceed) fast on this GPU: bring its block-drafter speculative decoding and per-expert offload to Qwen4-35B-A3B on one 16 GB card, keeping greedy output identical to plain decoding. The draft plan is in [ext/plan.md](ext/plan.md); the repository lives next to this one in `~/Projects/VoltaXceed`.
+Find the fastest engine for Qwen4-35B-A3B on this GPU that does not lose answer quality. llama.cpp, [Basalt](https://github.com/jesdga95/basalt) and [Strata](https://github.com/Niko1221/Strata) are being tested on the same GGUF file. Work on the [VoltaXceed fork](https://github.com/not-hexil/VoltaXceed) is halted since 2026-12-23; its results are in [docs/voltaxceed-benchmark.md](docs/voltaxceed-benchmark.md) and the old plan in [ext/plan.md](ext/plan.md).

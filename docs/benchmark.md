@@ -430,7 +430,9 @@ Observations:
 
 ---
 
-## 8. Qwen4 speed (VoltaXceed plan, Track A)
+## 8. Qwen4 speed (VoltaXceed plan, Tracks A and B)
+
+Short version of the VoltaXceed results: `docs/voltaxceed-benchmark.md`.
 
 Plan: `ext/plan.md`. Script: `bench/spec_sweep.py`. It starts `llama-server` directly on port 8091 with the live Qwen4 flags (128K context, q8_0 KV) and runs 7 greedy prompts: 2 code, 2 JSON, 2 prose, and a 16K-token code continuation. Each prompt gets 256 tokens, thinking off, best of 2 after a warm-up.
 
@@ -600,6 +602,25 @@ Base: default mode + MTP, `--no-relax`, expert skipping off, `reserve_extra_mb=1
 - The CPU lane did no expert work in any run (`cpu items 0.0`).
 - The PLE table cannot be locked in RAM yet: the locked-memory limit is 8 MB.
 
+### coder-mini: llama.cpp vs VoltaXceed (2026-12-23)
+
+12 short self-scoring coding tasks, direct chat harness, thinking effort medium, temperature 1.0, 128K context, one attempt per task and setup. Runs: `results/*-mini-{llama,vxorig,vxtuned}-128k`, and `results/*-cut32-*` for the reruns.
+
+- **Setups:** llama.cpp with the live flags and no speculation; VoltaXceed "original" (expert skipping on); VoltaXceed "tuned" (skipping off). Both VoltaXceed setups use MTP and `reserve_extra_mb=1200;grow=512`.
+- **Limits:** first run 16,384 answer tokens including thinking, and 5 minutes per task. Tasks that hit the token limit were rerun with 32,768 tokens and 15 minutes. The suite now uses 32,768.
+
+| | llama.cpp | VoltaXceed original | VoltaXceed tuned |
+| --- | --- | --- | --- |
+| Passed, first run (16,384-token limit) | 8/12 | 4/12 | 5/12 |
+| Cut off at the limit | 4 | 7 | 5 |
+| **Passed, cut-off tasks rerun with a 32,768-token limit** | **9/12** | **7/12** | **6/12** |
+| First run: time, tokens | 1973 s, 137,844 | 828 s, 151,322 | 885 s, 151,938 |
+| First run: tokens per second of total time | 70 | 183 | 172 |
+
+In 15 of the 16 cut-off answers the model was still thinking and had not started its answer. Each rerun is a fresh attempt, which slightly favours the setups with more cut-offs. With one attempt per task at temperature 1.0, a gap of one or two tasks can be chance. Both VoltaXceed setups finished `cm-04` and `cm-09` and got them wrong, while llama.cpp passed both. This was not repeated, so it is a hint of lower accuracy and not proof. The planned 64K round was cancelled.
+
+**Decision:** VoltaXceed work is halted. Basalt already has Blackwell kernels, and its users report higher speeds on the same card. Next: llama.cpp, Basalt and Strata on our `UD-Q4_K_XL` file, then Basalt with its own NVFP4 model, using [Local-LLM-Benchmark](https://github.com/Maximo101/Local-LLM-Benchmark).
+
 ### B0: VoltaXceed host-only build (2026-12-22)
 
 Built from commit 368e8b3 with `-DVX_CUDA=OFF`, GCC 16, inside bwrap (no network, source read-only, only `build-host/` writable). `ctest`: 11/11 passed. `vx plan` on our UD-Q4_K_XL for one 16 GB card, 48 GB RAM and 128K context accepts the model:
@@ -610,6 +631,9 @@ Built from commit 368e8b3 with `-DVX_CUDA=OFF`, GCC 16, inside bwrap (no network
 
 ## Changelog
 
+- 2026-12-23: Removed three models that overlapped with others: Inkling-2-Mini UD, Swift-Qwen4 and Ternary Bonsai. Their roles moved to Inkling GSQ (reviewer, ui), Qwen4 (ui-2) and Gemma 4 12B (docs). Inkling GSQ still needs a ui test.
+- 2026-12-23: `coder-mini` finished at 128K: llama.cpp 9/12, VoltaXceed original 7/12, tuned 6/12. Cancelled the 64K round, raised the suite's answer limit to 32,768 tokens, and halted VoltaXceed.
+- 2026-12-23: Started `coder-mini` on llama.cpp, original and tuned VoltaXceed. Added `docs/voltaxceed-benchmark.md`, a summary of all VoltaXceed results, also kept in the VoltaXceed repo.
 - 2026-12-23: B5 tuning: 64K context gives 11-13 % over 128K; other settings gave nothing. Memory stress test passed.
 - 2026-12-23: VoltaXceed with expert skipping off: 7-22 % slower, 2.3-3.3x live, output matches its strict mode on 7/9 prompts. Found the PLE page-cache slowdown.
 - 2026-12-23: Three-way quality gate (section 8): no-MTP 29/34, llama.cpp MTP 29/34, VoltaXceed 30/34. Added the `coder-mini` suite (12 short self-scoring tasks, not run yet). Fixed comment handling in the `co-k02` and `co-c04` checks.

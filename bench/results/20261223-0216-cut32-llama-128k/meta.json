@@ -1,0 +1,18 @@
+{
+  "category": "coder-mini",
+  "harness": "direct",
+  "models": [
+    "qwen4-35b-a3b"
+  ],
+  "repeats": 1,
+  "tasks": [
+    "cm-05-small-vec",
+    "cm-07-prune-backups",
+    "cm-10-safe-extract",
+    "cm-11-e820"
+  ],
+  "task_file": "tasks/coder-mini.yaml",
+  "ctx": 65536,
+  "max_tokens": 32768,
+  "effort": "medium"
+}

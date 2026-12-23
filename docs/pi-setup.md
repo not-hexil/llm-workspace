@@ -30,7 +30,7 @@ Installed 2026-12-22. Pi 1.11.0 runs as a coding agent on the llama-swap models,
 | --- | --- | --- |
 | scout | `local/gemma-4-12b` | read, grep, find, ls, bash |
 | planner | `local/qwen4-35b-a3b:high` | read, grep, find, ls |
-| reviewer | `local/inkling-2-mini:high` | read, grep, find, ls, bash |
+| reviewer | `local/inkling-2-mini-gsq:high` | read, grep, find, ls, bash |
 | worker | `local/inkling-2-mini-gsq:medium` | all |
 
 Workflows: `/implement <task>` (scout → planner → worker), `/scout-and-plan <task>`, `/implement-and-review <task>` (worker → reviewer → worker). Each change of model in a chain is a llama-swap swap (planner ~1 min). Subagents load the guard too, and without a UI it blocks risky bash instead of asking. Project agents in `.pi/agents/` load only when the agent is called with `agentScope` "both" or "project".
@@ -99,12 +99,12 @@ Tested 2026-12-22 from `llm-workspace` with a dummy second project:
 | Role | Model | Thinking |
 | --- | --- | --- |
 | coder (default) | inkling-2-mini-gsq | medium |
-| reviewer | inkling-2-mini | high |
-| ui | inkling-2-mini | medium |
-| ui-2 | swift-qwen4-35b-a3b | medium |
+| reviewer | inkling-2-mini-gsq | high |
+| ui | inkling-2-mini-gsq | medium |
+| ui-2 | qwen4-35b-a3b | medium |
 | planner, analyst | qwen4-35b-a3b | high |
 | fast, vision | gemma-4-12b | off (no thinking) |
-| docs | ternary-bonsai-2.5-27b | medium |
+| docs | gemma-4-12b | off |
 
 ## Thinking levels → chat template
 
@@ -112,7 +112,6 @@ Pi uses `thinkingFormat: "chat-template"` and sends `chat_template_kwargs`:
 
 - Inkling: `reasoning_effort` = none / low / medium / high / xhigh / max. `off` still yields a short thought (~40 tokens): the template's level 0.0 is not zero.
 - Qwen4 and Swift-Qwen4: `enable_thinking` plus `reasoning_effort` (off, low, high, xhigh; Pi's medium sends high). Both keys are needed for off. llama-server otherwise sends `enable_thinking=true`, and the template raises "Conflicting thinking settings". The same bug was in the MCP bridge (`ask_local effort=off` on planner/ui-2 gave HTTP 500) and is fixed in `mcp/server.py`. With thinking off under Pi's long agent prompt, Qwen4 still writes "Thinking Process:" as plain text, so keep planner at low or higher.
-- Bonsai: `enable_thinking`, plus `reasoning_effort` low / medium / xhigh when on.
 - Gemma: no thinking.
 
 ## Checks run 2026-12-22

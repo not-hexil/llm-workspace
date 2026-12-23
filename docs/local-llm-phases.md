@@ -39,6 +39,8 @@ Each phase below is written for the **recommended** option. Nothing here is buil
 
 **Status (2026-12-22): phase 1 is complete.** Results per category are in `benchmark.md`; how the benchmark was run and each model's details are in `benchmark-methodology.md`. Live lineup B:
 
+**2026-12-23:** Inkling UD, Swift-Qwen4 and Ternary Bonsai were removed. Inkling GSQ now also does reviewer and ui, Qwen4 does ui-2, and Gemma 4 12B does docs. The table shows the phase 1 results.
+
 | Role | Model | Phase 1 score |
 | --- | --- | --- |
 | planner / analyst | qwen4-35b-a3b (UD-Q4_K_XL) | planner 86.7, analyst 84.7 |

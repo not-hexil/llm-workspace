@@ -12,12 +12,9 @@ Phases 1–4 (benchmarking, agentic workflow, RAG, shared graph memory) are in `
 
 | Role | llama-swap id | Aliases | Quant | Placement | Context |
 | --- | --- | --- | --- | --- | --- |
-| Planner / architect / analyst | `qwen4-35b-a3b` | `planner`, `architect`, `analyst` | Unsloth UD-Q4_K_XL (36.2 GB download, ~24.7 GB resident) | MoE experts split GPU/RAM, n-gram table read from SSD | 128K |
-| Reviewer, ui | `inkling-2-mini` | `reviewer`, `review`, `ui` | Unsloth UD-Q3_K_XL (13.6 GB) | 100% GPU (14.4 GB at 64K) | 64K |
-| Coder | `inkling-2-mini-gsq` | `coder`, `code` | ISTA GSQ-RCO IQ3_S (11.4 GB) | 100% GPU (12.6 GB at 64K) | 64K |
-| Second ui model | `swift-qwen4-35b-a3b` | `ui-2` | Q4_K_M (35.2 GB in 2 parts, manual download) | MoE experts split GPU/RAM, `--n-cpu-moe 21` | 64K |
-| Docs (long-form writing) | `ternary-bonsai-2.5-27b` | `docs` | prism-ml Q2_0-mtp (7.9 GB) | 100% GPU (14.1 GB at 128K) | 128K |
-| Fast / vision / extraction | `gemma-4-12b` | `fast`, `vision`, `extraction` | Unsloth UD-Q4_K_XL (~7.5 GB) + mmproj (~175 MB) + MTP drafter | 100% GPU | 128K |
+| Planner / architect / analyst | `qwen4-35b-a3b` | `planner`, `architect`, `analyst`, `ui-2` | Unsloth UD-Q4_K_XL (36.2 GB download, ~24.7 GB resident) | MoE experts split GPU/RAM, n-gram table read from SSD | 128K |
+| Coder, reviewer, ui | `inkling-2-mini-gsq` | `coder`, `code`, `reviewer`, `review`, `ui` | ISTA GSQ-RCO IQ3_S (11.4 GB) | 100% GPU (12.6 GB at 64K) | 64K |
+| Fast / vision / extraction | `gemma-4-12b` | `fast`, `vision`, `extraction`, `docs` | Unsloth UD-Q4_K_XL (~7.5 GB) + mmproj (~175 MB) + MTP drafter | 100% GPU | 128K |
 
 `analyst` stays an alias of the planner: phase 1 tested dedicated analysts and Qwen4 won (84.7 vs 72.6). The roles were chosen by the phase 1 benchmark: results in `benchmark.md`, method and per-model details in `benchmark-methodology.md`. Lineup A (2026-12-17) had gpt-oss-20b as reviewer; it lost to Inkling-2-Mini (74.9 vs 97.6) and was deleted on 2026-12-22.
 
@@ -29,19 +26,16 @@ local-llm MCP bridge  ── ~/Projects/llm-workspace/mcp/server.py
    │  HTTP, OpenAI-compatible
    ▼
 llama-swap :8080  ── loads/unloads one llama-server at a time
-   ├─ qwen4-35b-a3b        (planner / analyst)
-   ├─ inkling-2-mini       (reviewer / ui)
-   ├─ inkling-2-mini-gsq   (coder)
-   ├─ swift-qwen4-35b-a3b  (ui-2)
-   ├─ gemma-4-12b          (fast / vision / extraction)
-   └─ ternary-bonsai-2.5-27b (docs)
+   ├─ qwen4-35b-a3b        (planner / analyst / ui-2)
+   ├─ inkling-2-mini-gsq   (coder / reviewer / ui)
+   └─ gemma-4-12b          (fast / vision / extraction / docs)
 ```
 
 Rules this setup follows:
 
 - **One chat model loaded at a time.** llama-swap's default group already enforces this; no `groups:` block is needed yet. Phase 3 adds an always-on CPU group for embeddings.
 - **VRAM target: peak ≈ 14.5 GB during a long prompt.** Hyprland, the browser and the compositor take the rest.
-- **Disk ≈ 112 GB** for the six models (Qwen4 36 GB, Swift-Qwen4 35 GB, Inkling UD 14 GB, Inkling GSQ 11 GB, Bonsai 8 GB, Gemma 12B 7 GB). Keep the cache on the Linux partition of the SSD: Qwen4 reads its n-gram table from disk during inference.
+- **Disk ≈ 54 GB** for the three models (Qwen4 36 GB, Inkling GSQ 11 GB, Gemma 12B 7 GB). Keep the cache on the Linux partition of the SSD: Qwen4 reads its n-gram table from it.
 - **llama.cpp b12969 or newer** (3 Dec 2026, first build with Qwen4 support).
 - New flags (`--load-mode`, `--lazy-mode`, `--spec-type draft-mtp`, `--offline`, `--fit`) were checked against build b13423 with `llama-server --help`. Recheck after updating llama.cpp: flags get renamed.
 
@@ -243,8 +237,8 @@ macros:
 models:
   # Planner / architect — MoE (3B active). Experts split GPU/RAM, n-gram table read from SSD.
   "qwen4-35b-a3b":
-    name: "Qwen4 35B-A3B — planner"
-    aliases: ["planner", "architect", "analyst"]
+    name: "Qwen4 35B-A3B — planner, ui-2"
+    aliases: ["planner", "architect", "analyst", "ui-2"]
     ttl: 1800
     cmd: |
       ${server} ${common}
@@ -257,10 +251,10 @@ models:
       -c 131072 -np 1
       -ctk q8_0 -ctv q8_0
       --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
-  # Fast / docs / vision — fully on GPU, MTP speculative decoding, vision always on (mmproj ~175 MB).
+  # Fast / vision / extraction — fully on GPU, MTP speculative decoding, vision always on (mmproj ~175 MB).
   "gemma-4-12b":
-    name: "Gemma 4 12B — fast"
-    aliases: ["fast", "vision", "extraction"]
+    name: "Gemma 4 12B — fast, docs"
+    aliases: ["fast", "vision", "extraction", "docs"]
     ttl: 1800
     cmd: |
       ${server} ${common}
@@ -271,27 +265,11 @@ models:
       -ctk q8_0 -ctv q8_0
       --temp 1.0 --top-p 0.95 --top-k 64
 
-  # Reviewer + ui — Inkling-2-Mini UD (MoE 26B / 3.4B active), all on GPU (14.4 GB at 64K).
-  # Phase 1: reviewer 97.6 (found 97 % of planted defects), ui 84.1. Verbose: give it token room.
-  "inkling-2-mini":
-    name: "Inkling-2-Mini UD — reviewer, ui"
-    aliases: ["reviewer", "review", "ui"]
-    ttl: 1800
-    cmd: |
-      ${server} ${common}
-      --port ${PORT}
-      -m ${env.HOME}/Projects/llm-workspace/models/manual/inkling-2-mini/Inkling-2-Mini-UD-Q3_K_XL.gguf
-      --no-mmproj
-      -fitt 1536
-      -c 65536 -np 1
-      -ctk q8_0 -ctv q8_0
-      --temp 1.0
-
   # Coder — Inkling-2-Mini GSQ-RCO IQ3_S, all on GPU (12.6 GB at 64K, ~100–120 tok/s).
-  # Phase 1: coder 82.5, best on concurrency; weak on bare-metal (ask ui-2 for a second attempt there).
+  # Phase 1: coder 82.5, best on concurrency, weak on bare-metal; reviewer 95.6. Not tested on ui yet.
   "inkling-2-mini-gsq":
-    name: "Inkling-2-Mini GSQ — coder"
-    aliases: ["coder", "code"]
+    name: "Inkling-2-Mini GSQ — coder, reviewer, ui"
+    aliases: ["coder", "code", "reviewer", "review", "ui"]
     ttl: 1800
     cmd: |
       ${server} ${common}
@@ -302,39 +280,6 @@ models:
       -c 65536 -np 1
       -ctk q8_0 -ctv q8_0
       --temp 1.0
-
-  # Second ui model — Swift-Qwen4 35B-A3B Q4_K_M, experts split GPU/RAM (14.3 GB at 64K).
-  # Phase 1: ui 88.5 (best), coder 80.3 (only pass on the QEMU kernel and ksnprintf tasks).
-  "swift-qwen4-35b-a3b":
-    name: "Swift-Qwen4 35B-A3B — ui-2"
-    aliases: ["ui-2"]
-    ttl: 1800
-    cmd: |
-      ${server} ${common}
-      --port ${PORT}
-      -m ${env.HOME}/Projects/llm-workspace/models/manual/swift-qwen4-35b-a3b/Swift-Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf
-      --load-mode mmap --lazy-mode on
-      -ot per_layer_token_embd=CPU
-      --n-cpu-moe 21
-      --no-mmproj
-      -c 65536 -np 1
-      -ctk q8_0 -ctv q8_0
-      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
-
-  # Docs — Ternary Bonsai 2.5 27B (ternary Qwen3.8-27B, 1.76 bpw), dense, all on GPU (14.2 GB at 128K).
-  # Phase 1: best document writer (92.1 on the 10 docs tasks) but slow (~65 s per answer, ~47 tok/s at 128K), text only.
-  "ternary-bonsai-2.5-27b":
-    name: "Ternary Bonsai 2.5 27B — docs"
-    aliases: ["docs"]
-    ttl: 1800
-    cmd: |
-      ${server} ${common}
-      --port ${PORT}
-      -hf prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Q2_0-mtp
-      -fitt 1536
-      -c 131072 -np 1
-      -ctk q8_0 -ctv q8_0
-      --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
 ```
 
 Why each choice:
@@ -346,7 +291,7 @@ Why each choice:
 - **Reasoning effort is set per request** by the bridge (`chat_template_kwargs`), not in `cmd`. That way one loaded model serves both quick and deep calls without a reload.
 - **Gemma has no separate vision entry.** Unlike the old plan, its encoder-free mmproj is tiny, so vision stays on in the main entry.
 - **Reviewer, coder and ui models run at 64K context.** A high-effort review of a ~10K-token file used 16–20K tokens on reasoning alone. 64K leaves room for the file plus `max_tokens` ≈ 32K. This is also the context they were benchmarked at.
-- **Inkling entries use `-fitt 1536`** (llama.cpp auto-fit, 1.5 GB kept free) instead of a fixed layer split; both fit fully on the GPU at 64K. Swift-Qwen4 uses `--n-cpu-moe 21`, the value the phase 1 fit found for a 14.5 GB peak.
+- **Inkling entries use `-fitt 1536`** (llama.cpp auto-fit, 1.5 GB kept free) instead of a fixed layer split; both fit fully on the GPU at 64K. (Removed 2026-12-23: Swift-Qwen4.) It used `--n-cpu-moe 21`, the value the phase 1 fit found for a 14.5 GB peak.
 - **Inkling thinks long.** Its template defaults to thinking level 0.9 (`high`); phase 1 measured it there. Median output was 11–25K tokens on planning, review and code tasks and much more on ui work, so give it `max_tokens` ≈ 32K and time.
 - **`--threads 8`** matches the 9700X's 8 physical cores.
 - **`apiKeys`**: every request must send `Authorization: Bearer <key>`. The key comes from `~/.config/llama-swap/env` through the unit's `EnvironmentFile=` (section 6). Listening on 127.0.0.1 keeps the LAN out; the key also keeps out other local users and web pages.
@@ -510,24 +455,21 @@ ROLES: dict[str, str] = {
     "planner": "qwen4-35b-a3b",
     "architect": "qwen4-35b-a3b",
     "analyst": "qwen4-35b-a3b",         # phase 1 kept the planner as analyst (84.7 vs 72.6)
-    "reviewer": "inkling-2-mini",       # phase 1: 97.6 (gpt-oss-20b 74.9)
+    "reviewer": "inkling-2-mini-gsq",   # phase 1: 95.6 (the dropped UD build had 97.6)
     "coder": "inkling-2-mini-gsq",      # phase 1: 82.5, best on concurrency; weak on bare-metal
-    "ui": "inkling-2-mini",
-    "ui-2": "swift-qwen4-35b-a3b",      # phase 1 ui score 88.5; also a second opinion on bare-metal code
+    "ui": "inkling-2-mini-gsq",         # not tested on ui yet
+    "ui-2": "qwen4-35b-a3b",            # phase 1 ui score 74.5; also a second opinion on bare-metal code
     "fast": "gemma-4-12b",
     "vision": "gemma-4-12b",
     "extraction": "gemma-4-12b",       # phase 1: F1 98.1
-    "docs": "ternary-bonsai-2.5-27b",   # phase 1: best document writer (92.1), slow (~65 s), text only
+    "docs": "gemma-4-12b",              # phase 1: docs 87.7
 }
 
 # Must match -c in config.yaml.
 MODEL_CTX: dict[str, int] = {
     "qwen4-35b-a3b": 131072,
     "gemma-4-12b": 131072,
-    "inkling-2-mini": 65536,
     "inkling-2-mini-gsq": 65536,
-    "swift-qwen4-35b-a3b": 65536,
-    "ternary-bonsai-2.5-27b": 131072,
 }
 
 Effort = Literal["off", "low", "medium", "high", "max"]
@@ -546,25 +488,14 @@ EFFORT_KWARGS: dict[str, dict[str, dict]] = {
     },
     # Inkling's template maps names to a 0-0.99 thinking level (none 0, low 0.2, medium 0.7,
     # high 0.9, max 0.99); with no setting it uses 0.9, which is what phase 1 measured.
-    "inkling-2-mini": {
+    "inkling-2-mini-gsq": {
         "off": {"reasoning_effort": "none"},
         "low": {"reasoning_effort": "low"},
         "medium": {"reasoning_effort": "medium"},
         "high": {"reasoning_effort": "high"},
         "max": {"reasoning_effort": "max"},
     },
-    # Same mapping as the bench's qwen3.8 family (Bonsai is a ternary Qwen3.8-27B).
-    "ternary-bonsai-2.5-27b": {
-        "off": {"enable_thinking": False},
-        "low": {"reasoning_effort": "low"},
-        "medium": {"reasoning_effort": "medium"},
-        "high": {"reasoning_effort": "xhigh"},
-        "max": {"reasoning_effort": "xhigh"},
-    },
 }
-
-EFFORT_KWARGS["inkling-2-mini-gsq"] = EFFORT_KWARGS["inkling-2-mini"]
-EFFORT_KWARGS["swift-qwen4-35b-a3b"] = EFFORT_KWARGS["qwen4-35b-a3b"]   # same Qwen4 template
 
 # Model-card sampling for Qwen with thinking off (the config.yaml defaults are the thinking-mode ones).
 QWEN_NON_THINKING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0, "presence_penalty": 1.5}
@@ -625,7 +556,7 @@ def _build_body(model_id: str, prompt: str, system: str | None, files: list[str]
     kwargs = EFFORT_KWARGS.get(model_id, {}).get(effort)
     if kwargs:
         body["chat_template_kwargs"] = kwargs
-    if effort == "off" and "qwen" in model_id:   # qwen4-*, swift-qwen4-*
+    if effort == "off" and "qwen" in model_id:   # qwen4-*
         body.update(QWEN_NON_THINKING)
     return body
 
@@ -708,10 +639,9 @@ async def ask_local(
 ) -> str:
     """Send one task to a local model and return its answer.
 
-    model: role — planner / analyst (Qwen4 35B-A3B, 128K ctx), reviewer / ui (Inkling-2-Mini UD,
-           64K ctx, verbose), coder (Inkling-2-Mini GSQ, 64K), ui-2 (Swift-Qwen4, 64K),
-           fast / vision / extraction (Gemma 4 12B, 128K ctx, best for summarising big files),
-           docs (Ternary Bonsai 27B, 128K, best long-form writer, ~1 min per answer)
+    model: role — planner / analyst / ui-2 (Qwen4 35B-A3B, 128K ctx),
+           coder / reviewer / ui (Inkling-2-Mini GSQ, 64K ctx, verbose),
+           fast / vision / extraction / docs (Gemma 4 12B, 128K ctx, best for summarising big files)
            — or a raw llama-swap model id.
     max_tokens: clamped to the model's context minus the prompt. Effort high on a whole file
                 can spend 16–20K tokens on reasoning alone: use ~32768 there.
@@ -841,19 +771,19 @@ Claude Code reads this file in every session. Append it to your existing user-le
 # Local models (local-llm MCP)
 
 Local models run behind llama-swap on this machine (RTX 5070 Ti 16 GB). Only ONE is loaded at a time;
-switching costs a swap (seconds for fast/reviewer/coder, ~1 min for planner and ui-2). Tools: `ask_local`, `ask_panel`,
+switching costs a swap (seconds for fast/reviewer/coder, ~1 min for planner/ui-2). Tools: `ask_local`, `ask_panel`,
 `local_status`, `unload_local`.
 
-## Roles (phase 1 winners, 2026-12-22)
+## Roles (phase 1, 2026-12-22; three models removed 2026-12-23)
 | Role | Model | Context | Speed | Use for |
 | --- | --- | --- | --- | --- |
 | planner / analyst | Qwen4 35B-A3B | 128K | ~70 tok/s | First-draft plans, architecture options, system design, long-context reading |
-| reviewer | Inkling-2-Mini UD | 64K | ~73 tok/s | Independent critique of a plan or code (different vendor from Qwen); found 97 % of planted defects |
+| reviewer | Inkling-2-Mini GSQ | 64K | ~100–120 tok/s | Independent critique of a plan or code (different vendor from Qwen); found 94 % of planted defects |
 | coder | Inkling-2-Mini GSQ | 64K | ~100–120 tok/s | First-draft code, concurrency; weak on bare-metal (ask ui-2 for a second attempt there) |
-| ui | Inkling-2-Mini UD | 64K | ~73 tok/s | HTML/CSS/JS drafts; very verbose, give it time |
-| ui-2 | Swift-Qwen4 35B-A3B | 64K | ~75 tok/s | Second ui draft (best ui score), second opinion on bare-metal code |
+| ui | Inkling-2-Mini GSQ | 64K | ~100–120 tok/s | HTML/CSS/JS drafts; not tested on ui yet, verbose |
+| ui-2 | Qwen4 35B-A3B | 128K | ~70 tok/s | Second ui draft, second opinion on bare-metal code |
 | fast / extraction | Gemma 4 12B, vision | 128K | ~90–180 tok/s | Summaries of big files, short drafts, boilerplate, screenshots/diagrams, entity/relation extraction to JSON |
-| docs | Ternary Bonsai 27B | 128K | ~50–85 tok/s, ~1 min per answer | Long-form docs where quality beats speed: READMEs, API references, postmortems, migration guides |
+| docs | Gemma 4 12B | 128K | ~90–180 tok/s | Long-form docs: READMEs, API references, postmortems, migration guides |
 reviewer and ui are the same loaded model, so switching between them costs nothing.
 
 ## When to delegate

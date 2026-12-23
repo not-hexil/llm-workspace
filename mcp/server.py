@@ -29,24 +29,21 @@ ROLES: dict[str, str] = {
     "planner": "qwen4-35b-a3b",
     "architect": "qwen4-35b-a3b",
     "analyst": "qwen4-35b-a3b",         # phase 1 kept the planner as analyst (84.7 vs 72.6)
-    "reviewer": "inkling-2-mini",       # phase 1: 97.6 (gpt-oss-20b 74.9)
+    "reviewer": "inkling-2-mini-gsq",   # phase 1: 95.6 (the dropped UD build had 97.6)
     "coder": "inkling-2-mini-gsq",      # phase 1: 82.5, best on concurrency; weak on bare-metal
-    "ui": "inkling-2-mini",
-    "ui-2": "swift-qwen4-35b-a3b",      # phase 1 ui score 88.5; also a second opinion on bare-metal code
+    "ui": "inkling-2-mini-gsq",         # not tested on ui yet
+    "ui-2": "qwen4-35b-a3b",            # phase 1 ui score 74.5; also a second opinion on bare-metal code
     "fast": "gemma-4-12b",
     "vision": "gemma-4-12b",
     "extraction": "gemma-4-12b",       # phase 1: F1 98.1
-    "docs": "ternary-bonsai-2.5-27b",   # phase 1: best document writer (92.1), slow (~65 s), text only
+    "docs": "gemma-4-12b",              # phase 1: docs 87.7
 }
 
 # Must match -c in config.yaml.
 MODEL_CTX: dict[str, int] = {
     "qwen4-35b-a3b": 131072,
     "gemma-4-12b": 131072,
-    "inkling-2-mini": 65536,
     "inkling-2-mini-gsq": 65536,
-    "swift-qwen4-35b-a3b": 65536,
-    "ternary-bonsai-2.5-27b": 131072,
 }
 
 Effort = Literal["off", "low", "medium", "high", "max"]
@@ -65,25 +62,14 @@ EFFORT_KWARGS: dict[str, dict[str, dict]] = {
     },
     # Inkling's template maps names to a 0-0.99 thinking level (none 0, low 0.2, medium 0.7,
     # high 0.9, max 0.99); with no setting it uses 0.9, which is what phase 1 measured.
-    "inkling-2-mini": {
+    "inkling-2-mini-gsq": {
         "off": {"reasoning_effort": "none"},
         "low": {"reasoning_effort": "low"},
         "medium": {"reasoning_effort": "medium"},
         "high": {"reasoning_effort": "high"},
         "max": {"reasoning_effort": "max"},
     },
-    # Same mapping as the bench's qwen3.8 family (Bonsai is a ternary Qwen3.8-27B).
-    "ternary-bonsai-2.5-27b": {
-        "off": {"enable_thinking": False},
-        "low": {"reasoning_effort": "low"},
-        "medium": {"reasoning_effort": "medium"},
-        "high": {"reasoning_effort": "xhigh"},
-        "max": {"reasoning_effort": "xhigh"},
-    },
 }
-
-EFFORT_KWARGS["inkling-2-mini-gsq"] = EFFORT_KWARGS["inkling-2-mini"]
-EFFORT_KWARGS["swift-qwen4-35b-a3b"] = EFFORT_KWARGS["qwen4-35b-a3b"]   # same Qwen4 template
 
 # Model-card sampling for Qwen with thinking off (the config.yaml defaults are the thinking-mode ones).
 QWEN_NON_THINKING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0, "presence_penalty": 1.5}
@@ -144,7 +130,7 @@ def _build_body(model_id: str, prompt: str, system: str | None, files: list[str]
     kwargs = EFFORT_KWARGS.get(model_id, {}).get(effort)
     if kwargs:
         body["chat_template_kwargs"] = kwargs
-    if effort == "off" and "qwen" in model_id:   # qwen4-*, swift-qwen4-*
+    if effort == "off" and "qwen" in model_id:   # qwen4-*
         body.update(QWEN_NON_THINKING)
     return body
 
@@ -227,10 +213,9 @@ async def ask_local(
 ) -> str:
     """Send one task to a local model and return its answer.
 
-    model: role — planner / analyst (Qwen4 35B-A3B, 128K ctx), reviewer / ui (Inkling-2-Mini UD,
-           64K ctx, verbose), coder (Inkling-2-Mini GSQ, 64K), ui-2 (Swift-Qwen4, 64K),
-           fast / vision / extraction (Gemma 4 12B, 128K ctx, best for summarising big files),
-           docs (Ternary Bonsai 27B, 128K, best long-form writer, ~1 min per answer)
+    model: role — planner / analyst / ui-2 (Qwen4 35B-A3B, 128K ctx),
+           coder / reviewer / ui (Inkling-2-Mini GSQ, 64K ctx, verbose),
+           fast / vision / extraction / docs (Gemma 4 12B, 128K ctx, best for summarising big files)
            — or a raw llama-swap model id.
     max_tokens: clamped to the model's context minus the prompt. Effort high on a whole file
                 can spend 16–20K tokens on reasoning alone: use ~32768 there.
